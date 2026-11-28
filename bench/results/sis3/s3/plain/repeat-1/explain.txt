@@ -1,0 +1,253 @@
+#### прогон 1 (сразу после рестарта и восстановления, кэш холодный)
+=== CLAIM: SELECT ... WHERE processed_at IS NULL AND attempts < 5 ORDER BY id LIMIT 100 FOR UPDATE SKIP LOCKED (ROLLBACK) ===
+BEGIN
+                                                                          QUERY PLAN                                                                          
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.29..11.30 rows=100 width=14) (actual time=1453.591..1498.215 rows=100 loops=1)
+   Buffers: shared hit=199 read=1261 dirtied=96
+   ->  LockRows  (cost=0.29..5242.01 rows=47595 width=14) (actual time=1453.589..1498.183 rows=100 loops=1)
+         Buffers: shared hit=199 read=1261 dirtied=96
+         ->  Index Scan using outbox_pending_idx on outbox_events  (cost=0.29..4766.06 rows=47595 width=14) (actual time=1452.207..1495.744 rows=100 loops=1)
+               Filter: ((processed_at IS NULL) AND (attempts < 5))
+               Rows Removed by Filter: 1184
+               Buffers: shared read=1260
+ Planning:
+   Buffers: shared hit=94 read=6
+ Planning Time: 21.028 ms
+ Execution Time: 1500.649 ms
+(12 rows)
+
+ROLLBACK
+=== MARK: UPDATE processed_at по 100 id из claim (ROLLBACK) ===
+BEGIN
+                                                                                QUERY PLAN                                                                                 
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Update on outbox_events  (cost=10.73..58.80 rows=0 width=0) (actual time=142.488..142.490 rows=0 loops=1)
+   Buffers: shared hit=2879 read=193 dirtied=162
+   InitPlan 1 (returns $0)
+     ->  Limit  (cost=0.29..10.30 rows=100 width=8) (actual time=16.249..16.321 rows=100 loops=1)
+           Buffers: shared hit=1260
+           ->  Index Scan using outbox_pending_idx on outbox_events outbox_events_1  (cost=0.29..4766.06 rows=47595 width=8) (actual time=16.247..16.312 rows=100 loops=1)
+                 Filter: (attempts < 5)
+                 Rows Removed by Filter: 1184
+                 Buffers: shared hit=1260
+   ->  Index Scan using outbox_events_pkey on outbox_events  (cost=0.43..48.50 rows=10 width=18) (actual time=18.727..25.338 rows=100 loops=1)
+         Index Cond: (id = ANY ($0))
+         Buffers: shared hit=1631 read=28
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.509 ms
+ Execution Time: 147.522 ms
+(16 rows)
+
+ROLLBACK
+=== READ by aggregate_id=12345 (ORDER BY id DESC LIMIT 50) ===
+                                                                       QUERY PLAN                                                                        
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.43..120.93 rows=29 width=39) (actual time=0.740..24.912 rows=25 loops=1)
+   Buffers: shared hit=8 read=24
+   ->  Index Scan Backward using outbox_aggregate_idx on outbox_events  (cost=0.43..120.93 rows=29 width=39) (actual time=0.738..24.894 rows=25 loops=1)
+         Index Cond: (aggregate_id = 12345)
+         Buffers: shared hit=8 read=24
+ Planning:
+   Buffers: shared hit=15
+ Planning Time: 0.231 ms
+ Execution Time: 24.966 ms
+(9 rows)
+
+=== READ окно по created_at, 5 минут, 2 суток назад (pruning до одной партиции) ===
+                                                                           QUERY PLAN                                                                           
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.43..22.66 rows=200 width=39) (actual time=4.240..10.130 rows=200 loops=1)
+   Buffers: shared hit=1 read=18
+   ->  Index Scan using outbox_created_idx on outbox_events  (cost=0.43..40.67 rows=362 width=39) (actual time=4.238..10.107 rows=200 loops=1)
+         Index Cond: ((created_at >= '2026-11-25 17:06:51+00'::timestamp with time zone) AND (created_at < '2026-11-25 17:11:51+00'::timestamp with time zone))
+         Buffers: shared hit=1 read=18
+ Planning:
+   Buffers: shared hit=8
+ Planning Time: 0.269 ms
+ Execution Time: 10.155 ms
+(9 rows)
+
+=== READ окно по created_at, 5 минут, в старом дне (до порога очистки) ===
+                                                                                       QUERY PLAN                                                                                        
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.43..23.54 rows=200 width=39) (actual time=1.683..4.458 rows=200 loops=1)
+   Buffers: shared hit=1 read=18
+   ->  Index Scan using outbox_created_idx on outbox_events  (cost=0.43..36.71 rows=314 width=39) (actual time=1.681..4.438 rows=200 loops=1)
+         Index Cond: ((created_at >= '2026-11-16 00:00:00+00'::timestamp with time zone) AND (created_at < ('2026-11-16 00:00:00+00'::timestamp with time zone + '00:05:00'::interval)))
+         Buffers: shared hit=1 read=18
+ Planning Time: 0.138 ms
+ Execution Time: 4.486 ms
+(7 rows)
+
+=== INSERT одной строки (ROLLBACK) ===
+BEGIN
+                                              QUERY PLAN                                               
+-------------------------------------------------------------------------------------------------------
+ Insert on outbox_events  (cost=0.00..0.01 rows=1 width=100) (actual time=4.223..4.225 rows=1 loops=1)
+   Buffers: shared hit=13 read=9 dirtied=5
+   ->  Result  (cost=0.00..0.01 rows=1 width=100) (actual time=2.402..2.403 rows=1 loops=1)
+         Buffers: shared hit=6 read=4 dirtied=1
+ Planning Time: 0.032 ms
+ Execution Time: 4.254 ms
+(6 rows)
+
+ROLLBACK
+=== DELETE очистки: один батч 10000 обработанных старше порога (ROLLBACK) ===
+BEGIN
+                                                                                           QUERY PLAN                                                                                           
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Delete on outbox_events  (cost=2506.35..60140.53 rows=10000 width=38) (actual time=338.234..470.138 rows=10000 loops=1)
+   Buffers: shared hit=60718 read=742 dirtied=716
+   ->  Nested Loop  (cost=2506.35..60140.53 rows=10000 width=38) (actual time=338.000..357.778 rows=10000 loops=1)
+         Buffers: shared hit=40003 read=742
+         ->  HashAggregate  (cost=2505.92..2605.92 rows=10000 width=40) (actual time=337.903..339.800 rows=10000 loops=1)
+               Group Key: "ANY_subquery".id
+               Batches: 1  Memory Usage: 1169kB
+               Buffers: shared hit=3 read=742
+               ->  Subquery Scan on "ANY_subquery"  (cost=0.43..2480.92 rows=10000 width=40) (actual time=1.136..321.580 rows=10000 loops=1)
+                     Buffers: shared hit=3 read=742
+                     ->  Limit  (cost=0.43..2380.92 rows=10000 width=8) (actual time=0.734..315.713 rows=10000 loops=1)
+                           Buffers: shared hit=3 read=742
+                           ->  Index Scan using outbox_events_pkey on outbox_events outbox_events_1  (cost=0.43..143398.13 rows=602386 width=8) (actual time=0.731..312.559 rows=10000 loops=1)
+                                 Index Cond: (id > 0)
+                                 Filter: ((processed_at IS NOT NULL) AND (created_at < '2026-11-20 00:00:00+00'::timestamp with time zone))
+                                 Buffers: shared hit=3 read=742
+         ->  Index Scan using outbox_events_pkey on outbox_events  (cost=0.43..5.79 rows=1 width=14) (actual time=0.002..0.002 rows=1 loops=10000)
+               Index Cond: (id = "ANY_subquery".id)
+               Buffers: shared hit=40000
+ Planning:
+   Buffers: shared hit=24 read=4
+ Planning Time: 1.829 ms
+ Execution Time: 475.293 ms
+(23 rows)
+
+ROLLBACK
+
+#### прогон 2 (тёплый)
+=== CLAIM: SELECT ... WHERE processed_at IS NULL AND attempts < 5 ORDER BY id LIMIT 100 FOR UPDATE SKIP LOCKED (ROLLBACK) ===
+BEGIN
+                                                                        QUERY PLAN                                                                        
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.29..11.30 rows=100 width=14) (actual time=16.659..18.360 rows=100 loops=1)
+   Buffers: shared hit=1360
+   ->  LockRows  (cost=0.29..5242.01 rows=47595 width=14) (actual time=16.657..18.349 rows=100 loops=1)
+         Buffers: shared hit=1360
+         ->  Index Scan using outbox_pending_idx on outbox_events  (cost=0.29..4766.06 rows=47595 width=14) (actual time=15.793..17.081 rows=100 loops=1)
+               Filter: ((processed_at IS NULL) AND (attempts < 5))
+               Rows Removed by Filter: 1184
+               Buffers: shared hit=1260
+ Planning:
+   Buffers: shared hit=100
+ Planning Time: 0.556 ms
+ Execution Time: 18.552 ms
+(12 rows)
+
+ROLLBACK
+=== MARK: UPDATE processed_at по 100 id из claim (ROLLBACK) ===
+BEGIN
+                                                                               QUERY PLAN                                                                                
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Update on outbox_events  (cost=10.73..58.80 rows=0 width=0) (actual time=4.831..4.833 rows=0 loops=1)
+   Buffers: shared hit=3272 read=8 dirtied=8
+   InitPlan 1 (returns $0)
+     ->  Limit  (cost=0.29..10.30 rows=100 width=8) (actual time=1.082..1.155 rows=100 loops=1)
+           Buffers: shared hit=1260
+           ->  Index Scan using outbox_pending_idx on outbox_events outbox_events_1  (cost=0.29..4766.06 rows=47595 width=8) (actual time=1.081..1.147 rows=100 loops=1)
+                 Filter: (attempts < 5)
+                 Rows Removed by Filter: 1184
+                 Buffers: shared hit=1260
+   ->  Index Scan using outbox_events_pkey on outbox_events  (cost=0.43..48.50 rows=10 width=18) (actual time=1.279..1.608 rows=100 loops=1)
+         Index Cond: (id = ANY ($0))
+         Buffers: shared hit=1863
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.937 ms
+ Execution Time: 4.992 ms
+(16 rows)
+
+ROLLBACK
+=== READ by aggregate_id=12345 (ORDER BY id DESC LIMIT 50) ===
+                                                                       QUERY PLAN                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.43..120.93 rows=29 width=39) (actual time=0.075..0.280 rows=25 loops=1)
+   Buffers: shared hit=32
+   ->  Index Scan Backward using outbox_aggregate_idx on outbox_events  (cost=0.43..120.93 rows=29 width=39) (actual time=0.074..0.277 rows=25 loops=1)
+         Index Cond: (aggregate_id = 12345)
+         Buffers: shared hit=32
+ Planning:
+   Buffers: shared hit=15
+ Planning Time: 0.192 ms
+ Execution Time: 0.292 ms
+(9 rows)
+
+=== READ окно по created_at, 5 минут, 2 суток назад (pruning до одной партиции) ===
+                                                                           QUERY PLAN                                                                           
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.43..22.66 rows=200 width=39) (actual time=0.022..0.204 rows=200 loops=1)
+   Buffers: shared hit=19
+   ->  Index Scan using outbox_created_idx on outbox_events  (cost=0.43..40.67 rows=362 width=39) (actual time=0.022..0.175 rows=200 loops=1)
+         Index Cond: ((created_at >= '2026-11-25 17:06:51+00'::timestamp with time zone) AND (created_at < '2026-11-25 17:11:51+00'::timestamp with time zone))
+         Buffers: shared hit=19
+ Planning:
+   Buffers: shared hit=8
+ Planning Time: 0.144 ms
+ Execution Time: 0.220 ms
+(9 rows)
+
+=== READ окно по created_at, 5 минут, в старом дне (до порога очистки) ===
+                                                                                       QUERY PLAN                                                                                        
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.43..23.54 rows=200 width=39) (actual time=0.015..0.129 rows=200 loops=1)
+   Buffers: shared hit=19
+   ->  Index Scan using outbox_created_idx on outbox_events  (cost=0.43..36.71 rows=314 width=39) (actual time=0.015..0.114 rows=200 loops=1)
+         Index Cond: ((created_at >= '2026-11-16 00:00:00+00'::timestamp with time zone) AND (created_at < ('2026-11-16 00:00:00+00'::timestamp with time zone + '00:05:00'::interval)))
+         Buffers: shared hit=19
+ Planning Time: 0.035 ms
+ Execution Time: 0.145 ms
+(7 rows)
+
+=== INSERT одной строки (ROLLBACK) ===
+BEGIN
+                                              QUERY PLAN                                               
+-------------------------------------------------------------------------------------------------------
+ Insert on outbox_events  (cost=0.00..0.01 rows=1 width=100) (actual time=0.148..0.149 rows=1 loops=1)
+   Buffers: shared hit=22
+   ->  Result  (cost=0.00..0.01 rows=1 width=100) (actual time=0.056..0.056 rows=1 loops=1)
+         Buffers: shared hit=10
+ Planning Time: 0.061 ms
+ Execution Time: 0.169 ms
+(6 rows)
+
+ROLLBACK
+=== DELETE очистки: один батч 10000 обработанных старше порога (ROLLBACK) ===
+BEGIN
+                                                                                          QUERY PLAN                                                                                          
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Delete on outbox_events  (cost=2506.35..60140.53 rows=10000 width=38) (actual time=8.259..28.225 rows=10000 loops=1)
+   Buffers: shared hit=60745
+   ->  Nested Loop  (cost=2506.35..60140.53 rows=10000 width=38) (actual time=8.225..23.438 rows=10000 loops=1)
+         Buffers: shared hit=40745
+         ->  HashAggregate  (cost=2505.92..2605.92 rows=10000 width=40) (actual time=8.199..9.683 rows=10000 loops=1)
+               Group Key: "ANY_subquery".id
+               Batches: 1  Memory Usage: 1169kB
+               Buffers: shared hit=745
+               ->  Subquery Scan on "ANY_subquery"  (cost=0.43..2480.92 rows=10000 width=40) (actual time=0.077..5.981 rows=10000 loops=1)
+                     Buffers: shared hit=745
+                     ->  Limit  (cost=0.43..2380.92 rows=10000 width=8) (actual time=0.045..4.620 rows=10000 loops=1)
+                           Buffers: shared hit=745
+                           ->  Index Scan using outbox_events_pkey on outbox_events outbox_events_1  (cost=0.43..143398.13 rows=602386 width=8) (actual time=0.038..3.935 rows=10000 loops=1)
+                                 Index Cond: (id > 0)
+                                 Filter: ((processed_at IS NOT NULL) AND (created_at < '2026-11-20 00:00:00+00'::timestamp with time zone))
+                                 Buffers: shared hit=745
+         ->  Index Scan using outbox_events_pkey on outbox_events  (cost=0.43..5.79 rows=1 width=14) (actual time=0.001..0.001 rows=1 loops=10000)
+               Index Cond: (id = "ANY_subquery".id)
+               Buffers: shared hit=40000
+ Planning:
+   Buffers: shared hit=30
+ Planning Time: 0.458 ms
+ Execution Time: 29.934 ms
+(23 rows)
+
+ROLLBACK

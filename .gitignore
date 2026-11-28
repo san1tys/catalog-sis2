@@ -1,2 +1,10 @@
 /bin/
 .DS_Store
+
+# SIS3: сырые данные прогонов
+bench/results/sis3/**/raw.csv
+bench/results/sis3/**/resources.csv
+bench/results/sis3/**/*.log
+ben
+  ch/results/sis3/**/pgconn.csv
+bench/results/sis3/**/dbstat-*.csv

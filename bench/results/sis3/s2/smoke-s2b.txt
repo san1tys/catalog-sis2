@@ -1,0 +1,30 @@
+Catalog: REST http://[::]:8080, gRPC [::]:50051; store: postgres catalog@pgbouncer:6432/catalog pool(max=20 min=0 lifetime=1h0m0s idle=30m0s simple=true) (пул соединений)
+OK   404 /v1/products/1
+OK   404 /v1/products/2
+OK   404 /v1/products/3
+OK   404 /v1/products/500
+OK   200 /v1/products/123456
+OK   200 /v1/products/1030927
+OK   404 /v1/products/999999999
+OK   200 /v1/categories
+OK   200 /v1/search?category_id=5&sort=price_asc&limit=24
+OK   200 /v1/search?category_id=5&sort=newest&limit=24
+OK   200 /v1/search?brand_id=3&price_min=150000&price_max=350000&sort=price_asc&limit=24
+OK   200 /v1/search?q=a&limit=24
+--- CRUD через B (pgbouncer), чтение с A
+create B: 201  replay A: 200
+id=1031768
+OK   200 /v1/products/1031768
+replay==original: yes
+patch B: 200
+OK   200 /v1/products/1031768
+patch stale B (ожидается 412/409): 412
+delete B: 204
+OK   404 /v1/products/1031768
+--- 200 запросов подряд через B (малая нагрузка), коды:
+    194 200
+      6 404
+--- логи API-B (диагностика)
+Catalog: REST http://[::]:8080, gRPC [::]:50051; store: postgres catalog@pgbouncer:6432/catalog pool(max=20 min=0 lifetime=1h0m0s idle=30m0s simple=true) (пул соединений)
+diag-summary: n503=0 n504(deadline/cancel)=0 classes{} sites{} pool{acquired=0 idle=1 total=1 max=20 acquire_count=1 empty_acquire=1 canceled_acquire=0 acquire_dur_total=41ms new_conns=1 lifetime_destroy=0 idle_destroy=0}
+final diag-summary: n503=0 n504(deadline/cancel)=0 classes{} sites{} pool{acquired=0 idle=1 total=1 max=20 acquire_count=220 empty_acquire=1 canceled_acquire=0 acquire_dur_total=41ms new_conns=1 lifetime_destroy=0 idle_destroy=0}

@@ -1,0 +1,2 @@
+net/ipv4/ip_local_port_range=32768 60999
+net/ipv4/tcp_fin_timeout=60

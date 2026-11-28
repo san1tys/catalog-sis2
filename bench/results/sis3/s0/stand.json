@@ -1,0 +1,11 @@
+{
+  "container": "catalog-sis3-bench-20261127-182842",
+  "image": "postgres:16 (16.16), настройки по умолчанию образа",
+  "host_port": 60897,
+  "volume": "catalog-sis3-bench-20261127-182842-pgdata",
+  "databases": {"catalog_seed": "эталон, 1 030 927 товаров (1 000 000 active + 30 927 hidden)", "catalog": "рабочая, пересоздаётся из catalog_seed перед каждым повтором"},
+  "other_container_untouched": "catalog-sis3-pg (127.0.0.1:5433, том catalog-sis3_pgdata)",
+  "host": "Apple M1, 8 ядер, 8 ГБ RAM, macOS 26.3.1 (Darwin 25.3.0)",
+  "docker": "Docker Desktop, Engine 28.3.3, VM: 8 CPU, ~8.3 ГБ",
+  "colocation": "клиент (loadgen), сервер каталога и PostgreSQL в Docker-VM делят одну машину"
+}

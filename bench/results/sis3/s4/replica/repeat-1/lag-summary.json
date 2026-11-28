@@ -1,0 +1,109 @@
+{
+  "window_epoch": [
+    1795807579.9985535,
+    1795807700
+  ],
+  "primary_view": {
+    "samples": 121,
+    "state_not_streaming": 0,
+    "bytes_behind": {
+      "n": 121,
+      "mean": 0.0,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "max": 0.0
+    },
+    "write_lag_s": {
+      "n": 118,
+      "mean": 0.0003,
+      "p50": 0.0002,
+      "p95": 0.0008,
+      "p99": 0.0018,
+      "max": 0.0026
+    },
+    "flush_lag_s": {
+      "n": 118,
+      "mean": 0.0013,
+      "p50": 0.0011,
+      "p95": 0.0028,
+      "p99": 0.0037,
+      "max": 0.0088
+    },
+    "replay_lag_s": {
+      "n": 118,
+      "mean": 0.0016,
+      "p50": 0.0013,
+      "p95": 0.0033,
+      "p99": 0.004,
+      "max": 0.0088
+    }
+  },
+  "replica_view": {
+    "samples": 121,
+    "replay_delay_s": {
+      "n": 121,
+      "mean": 0.0592,
+      "p50": 0.0585,
+      "p95": 0.0616,
+      "p99": 0.0737,
+      "max": 0.1435
+    },
+    "receive_replay_bytes": {
+      "n": 121,
+      "mean": 0.0,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "max": 0.0
+    }
+  },
+  "api_connections_by_node": {
+    "primary": {
+      "catalog-sis3": {
+        "max": 1,
+        "mean": 1.0
+      }
+    },
+    "replica": {
+      "catalog-sis3-replica": {
+        "max": 16,
+        "mean": 16.0
+      }
+    }
+  },
+  "db_counters_delta": {
+    "primary": {
+      "xact_commit": 1352,
+      "tup_returned": 115321,
+      "tup_fetched": 2790,
+      "tup_inserted": 1981,
+      "tup_updated": 368,
+      "tup_deleted": 6,
+      "blks_read": 2627,
+      "blks_hit": 41581
+    },
+    "replica": {
+      "xact_commit": 2469526,
+      "tup_returned": 193965859,
+      "tup_fetched": 184131772,
+      "tup_inserted": 0,
+      "tup_updated": 0,
+      "tup_deleted": 0,
+      "blks_read": 2374340,
+      "blks_hit": 75501730
+    }
+  },
+  "server_route_stats": {
+    "primary_admin_get": 0,
+    "primary_categories": 0,
+    "primary_get": 0,
+    "primary_reads": 0,
+    "primary_search": 0,
+    "primary_writes": 1351,
+    "replica_categories": 124118,
+    "replica_get": 1737586,
+    "replica_reads": 2481310,
+    "replica_search": 619606
+  }
+}

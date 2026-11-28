@@ -1,0 +1,165 @@
+#### прогон 1 (сразу после восстановления, кэш холодный)
+=== GET: GetProduct, id=515151 (активный) ===
+                                                        QUERY PLAN                                                        
+--------------------------------------------------------------------------------------------------------------------------
+ Index Scan using products_pkey on products  (cost=0.42..8.44 rows=1 width=315) (actual time=0.166..0.166 rows=1 loops=1)
+   Index Cond: (id = 515151)
+   Buffers: shared hit=3 read=4
+ Planning:
+   Buffers: shared hit=131 read=7
+ Planning Time: 0.825 ms
+ Execution Time: 0.212 ms
+(7 rows)
+
+=== SEARCH 1/4: category=5, sort=newest (50% поиска) ===
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..31.53 rows=25 width=104) (actual time=0.048..0.222 rows=25 loops=1)
+   Buffers: shared hit=27 read=1
+   ->  Index Scan Backward using products_pkey on products  (cost=0.42..77190.98 rows=62038 width=104) (actual time=0.047..0.219 rows=25 loops=1)
+         Filter: ((status = 'active'::text) AND (category_id = 5))
+         Rows Removed by Filter: 391
+         Buffers: shared hit=27 read=1
+ Planning:
+   Buffers: shared hit=18
+ Planning Time: 0.062 ms
+ Execution Time: 0.237 ms
+(10 rows)
+
+=== SEARCH 2/4: category=5, sort=price_asc (30%) ===
+                                                                    QUERY PLAN                                                                     
+---------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..60.45 rows=25 width=104) (actual time=0.173..0.910 rows=25 loops=1)
+   Buffers: shared hit=6 read=22
+   ->  Index Scan using products_cat_price_idx on products  (cost=0.42..148947.93 rows=62038 width=104) (actual time=0.173..0.907 rows=25 loops=1)
+         Index Cond: (category_id = 5)
+         Buffers: shared hit=6 read=22
+ Planning:
+   Buffers: shared hit=5
+ Planning Time: 0.036 ms
+ Execution Time: 0.918 ms
+(9 rows)
+
+=== SEARCH 3/4: brand=3, цена 150000..350000 minor, price_asc (10%) ===
+                                                                    QUERY PLAN                                                                     
+---------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..92.39 rows=25 width=104) (actual time=0.192..0.809 rows=25 loops=1)
+   Buffers: shared hit=8 read=20
+   ->  Index Scan using products_brand_price_idx on products  (cost=0.42..32961.81 rows=8960 width=104) (actual time=0.191..0.806 rows=25 loops=1)
+         Index Cond: ((brand_id = 3) AND (price_minor >= 150000) AND (price_minor <= 350000))
+         Buffers: shared hit=8 read=20
+ Planning:
+   Buffers: shared hit=6
+ Planning Time: 0.056 ms
+ Execution Time: 0.817 ms
+(9 rows)
+
+=== SEARCH 4/4: q=Phone, relevance (id ASC) (10%) ===
+                                                                QUERY PLAN                                                                
+------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..11.66 rows=25 width=104) (actual time=0.083..0.279 rows=25 loops=1)
+   Buffers: shared hit=1 read=7
+   ->  Index Scan using products_pkey on products  (cost=0.42..77190.98 rows=171823 width=104) (actual time=0.083..0.277 rows=25 loops=1)
+         Filter: ((title ~~* '%Phone%'::text) AND (status = 'active'::text))
+         Rows Removed by Filter: 87
+         Buffers: shared hit=1 read=7
+ Planning Time: 0.232 ms
+ Execution Time: 0.288 ms
+(8 rows)
+
+=== SEARCH 4b: q=Brand007 (редкое слово, id ASC) ===
+                                                               QUERY PLAN                                                                
+-----------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..64.07 rows=25 width=104) (actual time=0.016..1.683 rows=25 loops=1)
+   Buffers: shared hit=8 read=36
+   ->  Index Scan using products_pkey on products  (cost=0.42..77190.98 rows=30322 width=104) (actual time=0.016..1.680 rows=25 loops=1)
+         Filter: ((title ~~* '%Brand007%'::text) AND (status = 'active'::text))
+         Rows Removed by Filter: 855
+         Buffers: shared hit=8 read=36
+ Planning Time: 0.084 ms
+ Execution Time: 1.691 ms
+(8 rows)
+
+
+#### прогон 2 (тёплый)
+=== GET: GetProduct, id=515151 (активный) ===
+                                                        QUERY PLAN                                                        
+--------------------------------------------------------------------------------------------------------------------------
+ Index Scan using products_pkey on products  (cost=0.42..8.44 rows=1 width=315) (actual time=0.019..0.019 rows=1 loops=1)
+   Index Cond: (id = 515151)
+   Buffers: shared hit=7
+ Planning:
+   Buffers: shared hit=138
+ Planning Time: 0.261 ms
+ Execution Time: 0.049 ms
+(7 rows)
+
+=== SEARCH 1/4: category=5, sort=newest (50% поиска) ===
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..31.53 rows=25 width=104) (actual time=0.017..0.081 rows=25 loops=1)
+   Buffers: shared hit=28
+   ->  Index Scan Backward using products_pkey on products  (cost=0.42..77190.98 rows=62038 width=104) (actual time=0.016..0.079 rows=25 loops=1)
+         Filter: ((status = 'active'::text) AND (category_id = 5))
+         Rows Removed by Filter: 391
+         Buffers: shared hit=28
+ Planning:
+   Buffers: shared hit=18
+ Planning Time: 0.060 ms
+ Execution Time: 0.090 ms
+(10 rows)
+
+=== SEARCH 2/4: category=5, sort=price_asc (30%) ===
+                                                                    QUERY PLAN                                                                     
+---------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..60.45 rows=25 width=104) (actual time=0.028..0.116 rows=25 loops=1)
+   Buffers: shared hit=28
+   ->  Index Scan using products_cat_price_idx on products  (cost=0.42..148947.93 rows=62038 width=104) (actual time=0.027..0.114 rows=25 loops=1)
+         Index Cond: (category_id = 5)
+         Buffers: shared hit=28
+ Planning:
+   Buffers: shared hit=5
+ Planning Time: 0.046 ms
+ Execution Time: 0.123 ms
+(9 rows)
+
+=== SEARCH 3/4: brand=3, цена 150000..350000 minor, price_asc (10%) ===
+                                                                    QUERY PLAN                                                                     
+---------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..92.39 rows=25 width=104) (actual time=0.018..0.095 rows=25 loops=1)
+   Buffers: shared hit=28
+   ->  Index Scan using products_brand_price_idx on products  (cost=0.42..32961.81 rows=8960 width=104) (actual time=0.018..0.093 rows=25 loops=1)
+         Index Cond: ((brand_id = 3) AND (price_minor >= 150000) AND (price_minor <= 350000))
+         Buffers: shared hit=28
+ Planning:
+   Buffers: shared hit=6
+ Planning Time: 0.042 ms
+ Execution Time: 0.101 ms
+(9 rows)
+
+=== SEARCH 4/4: q=Phone, relevance (id ASC) (10%) ===
+                                                                QUERY PLAN                                                                
+------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..11.66 rows=25 width=104) (actual time=0.015..0.090 rows=25 loops=1)
+   Buffers: shared hit=8
+   ->  Index Scan using products_pkey on products  (cost=0.42..77190.98 rows=171823 width=104) (actual time=0.015..0.088 rows=25 loops=1)
+         Filter: ((title ~~* '%Phone%'::text) AND (status = 'active'::text))
+         Rows Removed by Filter: 87
+         Buffers: shared hit=8
+ Planning Time: 0.110 ms
+ Execution Time: 0.095 ms
+(8 rows)
+
+=== SEARCH 4b: q=Brand007 (редкое слово, id ASC) ===
+                                                               QUERY PLAN                                                                
+-----------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..64.07 rows=25 width=104) (actual time=0.016..0.636 rows=25 loops=1)
+   Buffers: shared hit=44
+   ->  Index Scan using products_pkey on products  (cost=0.42..77190.98 rows=30322 width=104) (actual time=0.016..0.634 rows=25 loops=1)
+         Filter: ((title ~~* '%Brand007%'::text) AND (status = 'active'::text))
+         Rows Removed by Filter: 855
+         Buffers: shared hit=44
+ Planning Time: 0.085 ms
+ Execution Time: 0.641 ms
+(8 rows)
+

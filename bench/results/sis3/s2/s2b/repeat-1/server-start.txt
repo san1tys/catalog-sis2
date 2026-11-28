@@ -1,0 +1,1 @@
+Catalog: REST http://[::]:8080, gRPC [::]:50051; store: postgres catalog@pgbouncer:6432/catalog pool(max=20 min=0 lifetime=1h0m0s idle=30m0s simple=true) (пул соединений)

@@ -1,0 +1,53 @@
+{
+  "variant": "plain",
+  "cutoff": "2026-11-20T00:00:00Z",
+  "delete_batch_size": 10000,
+  "before": {
+    "pending_all": 1208,
+    "pending_all_md5": "ea485b37deeda3bc63abed691afa6b75",
+    "pending_old": 1207,
+    "pending_old_md5": "a8dd7068821c4560a1ac27e7a8b377dd",
+    "processed_old": 609254,
+    "processed_not_old": 877944,
+    "total_rows": 1488406,
+    "MD5All": "b8d56d69f80a6610943684cb4ab29efb"
+  },
+  "after": {
+    "pending_all": 1208,
+    "pending_all_md5": "ea485b37deeda3bc63abed691afa6b75",
+    "pending_old": 1207,
+    "pending_old_md5": "a8dd7068821c4560a1ac27e7a8b377dd",
+    "processed_old": 0,
+    "processed_not_old": 877944,
+    "total_rows": 879152,
+    "MD5All": "985b72faff079f317e50f25718e41790"
+  },
+  "cleanup_seconds": 44.895132563,
+  "deleted_rows": 609254,
+  "delete_seconds": 44.895057771,
+  "detach_drop_seconds": 0,
+  "dropped_partitions": 0,
+  "partitions_cleaned_by_delete": 0,
+  "partitions": [
+    {
+      "partition": "outbox_events",
+      "path": "delete",
+      "rows_removed": 609254,
+      "seconds": 44.895057771,
+      "batches": 61
+    }
+  ],
+  "total_bytes_before": 1076633600,
+  "total_bytes_after_cleanup": 1076633600,
+  "total_bytes_after_vacuum": 1076633600,
+  "n_dead_tup_after_cleanup": 741856,
+  "n_live_tup_after_cleanup": 880776,
+  "n_dead_tup_after_vacuum": 0,
+  "vacuum_seconds": 9.629338421,
+  "autovacuum_count_total": 0,
+  "tables_before": 1,
+  "tables_after": 1,
+  "expected_pending_old_from_seed": 1207,
+  "violations": null,
+  "result": "PASS"
+}

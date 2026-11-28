@@ -1,0 +1,28 @@
+{
+  "n": 40,
+  "admin_after_create_ok": 40,
+  "admin_after_update_ok": 40,
+  "admin_after_hide_ok": 40,
+  "public_after_create_stale_404": 0,
+  "public_after_update_stale": 0,
+  "public_after_hide_stale_200": 0,
+  "failures": [],
+  "visible_create_ms": {
+    "not_visible_within_5s": 0,
+    "p50": 1.08,
+    "p95": 3.86,
+    "max": 10.05
+  },
+  "visible_update_ms": {
+    "not_visible_within_5s": 0,
+    "p50": 1.05,
+    "p95": 4.11,
+    "max": 8.66
+  },
+  "visible_hide_ms": {
+    "not_visible_within_5s": 0,
+    "p50": 1.07,
+    "p95": 2.36,
+    "max": 2.84
+  }
+}

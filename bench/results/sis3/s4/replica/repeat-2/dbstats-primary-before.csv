@@ -1,0 +1,2 @@
+datname,xact_commit,tup_returned,tup_fetched,tup_inserted,tup_updated,tup_deleted,blks_read,blks_hit
+catalog,31,3100544,1037501,18,0,0,108115,44591

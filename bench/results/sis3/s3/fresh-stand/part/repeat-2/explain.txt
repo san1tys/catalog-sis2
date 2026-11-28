@@ -1,0 +1,1149 @@
+#### прогон 1 (сразу после рестарта и восстановления, кэш холодный)
+=== CLAIM: SELECT ... WHERE processed_at IS NULL AND attempts < 5 ORDER BY id LIMIT 100 FOR UPDATE SKIP LOCKED (ROLLBACK) ===
+BEGIN
+                                                                                            QUERY PLAN                                                                                             
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=4.18..18.35 rows=100 width=18) (actual time=962.565..1010.963 rows=100 loops=1)
+   Buffers: shared hit=215 read=1295 dirtied=97
+   ->  LockRows  (cost=4.18..6734.64 rows=47490 width=18) (actual time=962.559..1010.942 rows=100 loops=1)
+         Buffers: shared hit=215 read=1295 dirtied=97
+         ->  Merge Append  (cost=4.18..6259.74 rows=47490 width=18) (actual time=960.362..1007.813 rows=100 loops=1)
+               Sort Key: outbox_events.id
+               Buffers: shared hit=16 read=1294
+               ->  Index Scan using outbox_events_p20261113_id_idx on outbox_events_p20261113 outbox_events_1  (cost=0.12..4.14 rows=1 width=18) (actual time=0.057..0.063 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+               ->  Index Scan using outbox_events_p20261114_id_idx on outbox_events_p20261114 outbox_events_2  (cost=0.12..4.14 rows=1 width=18) (actual time=0.040..0.040 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+               ->  Index Scan using outbox_events_p20261115_id_idx on outbox_events_p20261115 outbox_events_3  (cost=0.12..4.14 rows=1 width=18) (actual time=0.025..0.027 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+               ->  Index Scan using outbox_events_p20261116_id_idx on outbox_events_p20261116 outbox_events_4  (cost=0.12..4.14 rows=1 width=18) (actual time=0.056..0.058 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+               ->  Index Scan using outbox_events_p20261117_id_idx on outbox_events_p20261117 outbox_events_5  (cost=0.27..60.20 rows=451 width=18) (actual time=356.973..356.973 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Rows Removed by Filter: 410
+                     Buffers: shared read=403
+               ->  Index Scan using outbox_events_p20261118_id_idx on outbox_events_p20261118 outbox_events_6  (cost=0.27..53.92 rows=379 width=18) (actual time=307.309..307.309 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Rows Removed by Filter: 401
+                     Buffers: shared read=392
+               ->  Index Scan using outbox_events_p20261119_id_idx on outbox_events_p20261119 outbox_events_7  (cost=0.27..51.62 rows=362 width=18) (actual time=286.245..286.245 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Rows Removed by Filter: 396
+                     Buffers: shared read=393
+               ->  Index Scan using outbox_events_p20261120_id_idx on outbox_events_p20261120 outbox_events_8  (cost=0.12..4.14 rows=1 width=18) (actual time=0.156..0.156 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+               ->  Index Scan using outbox_events_p20261121_id_idx on outbox_events_p20261121 outbox_events_9  (cost=0.12..4.14 rows=1 width=18) (actual time=0.044..0.044 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+               ->  Index Scan using outbox_events_p20261122_id_idx on outbox_events_p20261122 outbox_events_10  (cost=0.12..4.14 rows=1 width=18) (actual time=0.075..0.076 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+               ->  Index Scan using outbox_events_p20261123_id_idx on outbox_events_p20261123 outbox_events_11  (cost=0.12..4.14 rows=1 width=18) (actual time=0.054..0.054 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+               ->  Index Scan using outbox_events_p20261124_id_idx on outbox_events_p20261124 outbox_events_12  (cost=0.14..20.95 rows=103 width=18) (actual time=1.875..49.249 rows=100 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared read=98
+               ->  Index Scan using outbox_events_p20261125_id_idx on outbox_events_p20261125 outbox_events_13  (cost=0.28..206.93 rows=1923 width=18) (actual time=1.505..1.506 rows=1 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared read=3
+               ->  Index Scan using outbox_events_p20261126_id_idx on outbox_events_p20261126 outbox_events_14  (cost=0.29..1310.13 rows=13020 width=18) (actual time=3.024..3.025 rows=1 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared read=3
+               ->  Index Scan using outbox_events_p20261127_id_idx on outbox_events_p20261127 outbox_events_15  (cost=0.29..3144.93 rows=31237 width=18) (actual time=2.031..2.031 rows=1 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1 read=2
+               ->  Index Scan using outbox_events_p20261128_id_idx on outbox_events_p20261128 outbox_events_16  (cost=0.12..8.14 rows=1 width=18) (actual time=0.185..0.186 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+               ->  Index Scan using outbox_events_p20261129_id_idx on outbox_events_p20261129 outbox_events_17  (cost=0.12..8.14 rows=1 width=18) (actual time=0.060..0.060 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+               ->  Index Scan using outbox_events_p20261130_id_idx on outbox_events_p20261130 outbox_events_18  (cost=0.12..8.14 rows=1 width=18) (actual time=0.083..0.083 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+               ->  Index Scan using outbox_events_p20261201_id_idx on outbox_events_p20261201 outbox_events_19  (cost=0.12..8.14 rows=1 width=18) (actual time=0.051..0.051 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+               ->  Index Scan using outbox_events_p20261202_id_idx on outbox_events_p20261202 outbox_events_20  (cost=0.12..16.17 rows=1 width=18) (actual time=0.144..0.144 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+               ->  Index Scan using outbox_events_p20261203_id_idx on outbox_events_p20261203 outbox_events_21  (cost=0.12..16.17 rows=1 width=18) (actual time=0.151..0.151 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+               ->  Index Scan using outbox_events_p20261204_id_idx on outbox_events_p20261204 outbox_events_22  (cost=0.12..16.17 rows=1 width=18) (actual time=0.042..0.043 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=1826 read=99
+ Planning Time: 141.897 ms
+ Execution Time: 1016.907 ms
+(80 rows)
+
+ROLLBACK
+=== MARK: UPDATE processed_at по 100 id из claim (ROLLBACK) ===
+BEGIN
+                                                                                             QUERY PLAN                                                                                             
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Update on outbox_events  (cost=17.63..1007.78 rows=0 width=0) (actual time=93.212..93.238 rows=0 loops=1)
+   Update on outbox_events_p20261113 outbox_events_1
+   Update on outbox_events_p20261114 outbox_events_2
+   Update on outbox_events_p20261115 outbox_events_3
+   Update on outbox_events_p20261116 outbox_events_4
+   Update on outbox_events_p20261117 outbox_events_5
+   Update on outbox_events_p20261118 outbox_events_6
+   Update on outbox_events_p20261119 outbox_events_7
+   Update on outbox_events_p20261120 outbox_events_8
+   Update on outbox_events_p20261121 outbox_events_9
+   Update on outbox_events_p20261122 outbox_events_10
+   Update on outbox_events_p20261123 outbox_events_11
+   Update on outbox_events_p20261124 outbox_events_12
+   Update on outbox_events_p20261125 outbox_events_13
+   Update on outbox_events_p20261126 outbox_events_14
+   Update on outbox_events_p20261127 outbox_events_15
+   Update on outbox_events_p20261128 outbox_events_16
+   Update on outbox_events_p20261129 outbox_events_17
+   Update on outbox_events_p20261130 outbox_events_18
+   Update on outbox_events_p20261201 outbox_events_19
+   Update on outbox_events_p20261202 outbox_events_20
+   Update on outbox_events_p20261203 outbox_events_21
+   Update on outbox_events_p20261204 outbox_events_22
+   Buffers: shared hit=6071 read=184 dirtied=159 written=7
+   InitPlan 1 (returns $0)
+     ->  Limit  (cost=4.18..17.35 rows=100 width=8) (actual time=2.897..3.052 rows=100 loops=1)
+           Buffers: shared hit=1310
+           ->  Merge Append  (cost=4.18..6259.74 rows=47490 width=8) (actual time=2.895..3.042 rows=100 loops=1)
+                 Sort Key: outbox_events_23.id
+                 Buffers: shared hit=1310
+                 ->  Index Scan using outbox_events_p20261113_id_idx on outbox_events_p20261113 outbox_events_24  (cost=0.12..4.14 rows=1 width=8) (actual time=0.014..0.014 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+                 ->  Index Scan using outbox_events_p20261114_id_idx on outbox_events_p20261114 outbox_events_25  (cost=0.12..4.14 rows=1 width=8) (actual time=0.008..0.008 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+                 ->  Index Scan using outbox_events_p20261115_id_idx on outbox_events_p20261115 outbox_events_26  (cost=0.12..4.14 rows=1 width=8) (actual time=0.014..0.014 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+                 ->  Index Scan using outbox_events_p20261116_id_idx on outbox_events_p20261116 outbox_events_27  (cost=0.12..4.14 rows=1 width=8) (actual time=0.014..0.014 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+                 ->  Index Scan using outbox_events_p20261117_id_idx on outbox_events_p20261117 outbox_events_28  (cost=0.27..60.20 rows=451 width=8) (actual time=1.602..1.602 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Rows Removed by Filter: 410
+                       Buffers: shared hit=403
+                 ->  Index Scan using outbox_events_p20261118_id_idx on outbox_events_p20261118 outbox_events_29  (cost=0.27..53.92 rows=379 width=8) (actual time=0.510..0.510 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Rows Removed by Filter: 401
+                       Buffers: shared hit=392
+                 ->  Index Scan using outbox_events_p20261119_id_idx on outbox_events_p20261119 outbox_events_30  (cost=0.27..51.62 rows=362 width=8) (actual time=0.458..0.458 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Rows Removed by Filter: 396
+                       Buffers: shared hit=393
+                 ->  Index Scan using outbox_events_p20261120_id_idx on outbox_events_p20261120 outbox_events_31  (cost=0.12..4.14 rows=1 width=8) (actual time=0.012..0.013 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+                 ->  Index Scan using outbox_events_p20261121_id_idx on outbox_events_p20261121 outbox_events_32  (cost=0.12..4.14 rows=1 width=8) (actual time=0.016..0.016 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+                 ->  Index Scan using outbox_events_p20261122_id_idx on outbox_events_p20261122 outbox_events_33  (cost=0.12..4.14 rows=1 width=8) (actual time=0.016..0.016 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+                 ->  Index Scan using outbox_events_p20261123_id_idx on outbox_events_p20261123 outbox_events_34  (cost=0.12..4.14 rows=1 width=8) (actual time=0.007..0.007 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+                 ->  Index Scan using outbox_events_p20261124_id_idx on outbox_events_p20261124 outbox_events_35  (cost=0.14..20.95 rows=103 width=8) (actual time=0.018..0.147 rows=100 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=98
+                 ->  Index Scan using outbox_events_p20261125_id_idx on outbox_events_p20261125 outbox_events_36  (cost=0.28..206.93 rows=1923 width=8) (actual time=0.022..0.022 rows=1 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=3
+                 ->  Index Scan using outbox_events_p20261126_id_idx on outbox_events_p20261126 outbox_events_37  (cost=0.29..1310.13 rows=13020 width=8) (actual time=0.016..0.016 rows=1 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=3
+                 ->  Index Scan using outbox_events_p20261127_id_idx on outbox_events_p20261127 outbox_events_38  (cost=0.29..3144.93 rows=31237 width=8) (actual time=0.031..0.032 rows=1 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=3
+                 ->  Index Scan using outbox_events_p20261128_id_idx on outbox_events_p20261128 outbox_events_39  (cost=0.12..8.14 rows=1 width=8) (actual time=0.020..0.020 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+                 ->  Index Scan using outbox_events_p20261129_id_idx on outbox_events_p20261129 outbox_events_40  (cost=0.12..8.14 rows=1 width=8) (actual time=0.014..0.014 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+                 ->  Index Scan using outbox_events_p20261130_id_idx on outbox_events_p20261130 outbox_events_41  (cost=0.12..8.14 rows=1 width=8) (actual time=0.016..0.016 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+                 ->  Index Scan using outbox_events_p20261201_id_idx on outbox_events_p20261201 outbox_events_42  (cost=0.12..8.14 rows=1 width=8) (actual time=0.015..0.015 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+                 ->  Index Scan using outbox_events_p20261202_id_idx on outbox_events_p20261202 outbox_events_43  (cost=0.12..16.17 rows=1 width=8) (actual time=0.020..0.020 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+                 ->  Index Scan using outbox_events_p20261203_id_idx on outbox_events_p20261203 outbox_events_44  (cost=0.12..16.17 rows=1 width=8) (actual time=0.019..0.019 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+                 ->  Index Scan using outbox_events_p20261204_id_idx on outbox_events_p20261204 outbox_events_45  (cost=0.12..16.17 rows=1 width=8) (actual time=0.012..0.012 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+   ->  Append  (cost=0.29..990.44 rows=247 width=22) (actual time=18.603..35.499 rows=100 loops=1)
+         Buffers: shared hit=4945 read=65
+         ->  Index Scan using outbox_events_p20261113_pkey on outbox_events_p20261113 outbox_events_1  (cost=0.29..58.83 rows=10 width=22) (actual time=4.618..4.619 rows=0 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=1511 read=2
+         ->  Index Scan using outbox_events_p20261114_pkey on outbox_events_p20261114 outbox_events_2  (cost=0.29..62.90 rows=10 width=22) (actual time=0.679..0.679 rows=0 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=198 read=2
+         ->  Index Scan using outbox_events_p20261115_pkey on outbox_events_p20261115 outbox_events_3  (cost=0.29..62.90 rows=10 width=22) (actual time=0.550..0.551 rows=0 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=198 read=2
+         ->  Index Scan using outbox_events_p20261116_pkey on outbox_events_p20261116 outbox_events_4  (cost=0.29..62.90 rows=10 width=22) (actual time=1.048..1.048 rows=0 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=198 read=2
+         ->  Index Scan using outbox_events_p20261117_pkey on outbox_events_p20261117 outbox_events_5  (cost=0.29..62.90 rows=10 width=22) (actual time=1.272..1.272 rows=0 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=198 read=2
+         ->  Index Scan using outbox_events_p20261118_pkey on outbox_events_p20261118 outbox_events_6  (cost=0.29..62.90 rows=10 width=22) (actual time=0.658..0.659 rows=0 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=198 read=2
+         ->  Index Scan using outbox_events_p20261119_pkey on outbox_events_p20261119 outbox_events_7  (cost=0.29..62.90 rows=10 width=22) (actual time=1.228..1.228 rows=0 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=198 read=2
+         ->  Index Scan using outbox_events_p20261120_pkey on outbox_events_p20261120 outbox_events_8  (cost=0.29..62.90 rows=10 width=22) (actual time=1.478..1.478 rows=0 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=198 read=2
+         ->  Index Scan using outbox_events_p20261121_pkey on outbox_events_p20261121 outbox_events_9  (cost=0.29..62.90 rows=10 width=22) (actual time=1.435..1.436 rows=0 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=198 read=2
+         ->  Index Scan using outbox_events_p20261122_pkey on outbox_events_p20261122 outbox_events_10  (cost=0.29..62.90 rows=10 width=22) (actual time=1.840..1.840 rows=0 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=198 read=2
+         ->  Index Scan using outbox_events_p20261123_pkey on outbox_events_p20261123 outbox_events_11  (cost=0.29..62.90 rows=10 width=22) (actual time=2.103..2.103 rows=0 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=198 read=2
+         ->  Index Scan using outbox_events_p20261124_pkey on outbox_events_p20261124 outbox_events_12  (cost=0.29..62.90 rows=10 width=22) (actual time=1.685..13.729 rows=100 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=260 read=37
+         ->  Index Scan using outbox_events_p20261125_pkey on outbox_events_p20261125 outbox_events_13  (cost=0.29..62.90 rows=10 width=22) (actual time=1.705..1.705 rows=0 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=198 read=2
+         ->  Index Scan using outbox_events_p20261126_pkey on outbox_events_p20261126 outbox_events_14  (cost=0.29..62.90 rows=10 width=22) (actual time=1.726..1.726 rows=0 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=198 read=2
+         ->  Index Scan using outbox_events_p20261127_pkey on outbox_events_p20261127 outbox_events_15  (cost=0.29..62.90 rows=10 width=22) (actual time=1.002..1.002 rows=0 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=198 read=2
+         ->  Seq Scan on outbox_events_p20261128 outbox_events_16  (cost=0.00..0.01 rows=1 width=22) (actual time=0.012..0.012 rows=0 loops=1)
+               Filter: (id = ANY ($0))
+         ->  Seq Scan on outbox_events_p20261129 outbox_events_17  (cost=0.00..0.01 rows=1 width=22) (actual time=0.003..0.003 rows=0 loops=1)
+               Filter: (id = ANY ($0))
+         ->  Seq Scan on outbox_events_p20261130 outbox_events_18  (cost=0.00..0.01 rows=1 width=22) (actual time=0.102..0.102 rows=0 loops=1)
+               Filter: (id = ANY ($0))
+         ->  Seq Scan on outbox_events_p20261201 outbox_events_19  (cost=0.00..0.01 rows=1 width=22) (actual time=0.008..0.008 rows=0 loops=1)
+               Filter: (id = ANY ($0))
+         ->  Bitmap Heap Scan on outbox_events_p20261202 outbox_events_20  (cost=5.73..16.59 rows=31 width=22) (actual time=0.122..0.122 rows=0 loops=1)
+               Recheck Cond: (id = ANY ($0))
+               Buffers: shared hit=200
+               ->  Bitmap Index Scan on outbox_events_p20261202_pkey  (cost=0.00..5.72 rows=31 width=0) (actual time=0.121..0.121 rows=0 loops=1)
+                     Index Cond: (id = ANY ($0))
+                     Buffers: shared hit=200
+         ->  Bitmap Heap Scan on outbox_events_p20261203 outbox_events_21  (cost=5.73..16.59 rows=31 width=22) (actual time=0.087..0.087 rows=0 loops=1)
+               Recheck Cond: (id = ANY ($0))
+               Buffers: shared hit=200
+               ->  Bitmap Index Scan on outbox_events_p20261203_pkey  (cost=0.00..5.72 rows=31 width=0) (actual time=0.046..0.046 rows=0 loops=1)
+                     Index Cond: (id = ANY ($0))
+                     Buffers: shared hit=200
+         ->  Bitmap Heap Scan on outbox_events_p20261204 outbox_events_22  (cost=5.73..16.59 rows=31 width=22) (actual time=0.043..0.043 rows=0 loops=1)
+               Recheck Cond: (id = ANY ($0))
+               Buffers: shared hit=200
+               ->  Bitmap Index Scan on outbox_events_p20261204_pkey  (cost=0.00..5.72 rows=31 width=0) (actual time=0.042..0.042 rows=0 loops=1)
+                     Index Cond: (id = ANY ($0))
+                     Buffers: shared hit=200
+ Planning:
+   Buffers: shared hit=125
+ Planning Time: 2.577 ms
+ Execution Time: 96.719 ms
+(176 rows)
+
+ROLLBACK
+=== READ by aggregate_id=12345 (ORDER BY id DESC LIMIT 50) ===
+                                                                                                   QUERY PLAN                                                                                                    
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=272.16..272.28 rows=50 width=43) (actual time=52.355..52.369 rows=25 loops=1)
+   Buffers: shared hit=14 read=64
+   ->  Sort  (cost=272.16..272.30 rows=56 width=43) (actual time=52.354..52.366 rows=25 loops=1)
+         Sort Key: outbox_events.id DESC
+         Sort Method: quicksort  Memory: 26kB
+         Buffers: shared hit=14 read=64
+         ->  Append  (cost=0.29..270.53 rows=56 width=43) (actual time=3.517..52.305 rows=25 loops=1)
+               Buffers: shared hit=14 read=64
+               ->  Index Scan Backward using outbox_events_p20261113_aggregate_id_id_idx on outbox_events_p20261113 outbox_events_1  (cost=0.29..8.30 rows=1 width=39) (actual time=1.103..1.104 rows=0 loops=1)
+                     Index Cond: (aggregate_id = 12345)
+                     Buffers: shared hit=3 read=2
+               ->  Bitmap Heap Scan on outbox_events_p20261114 outbox_events_2  (cost=4.44..16.29 rows=3 width=39) (actual time=2.413..4.710 rows=5 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Heap Blocks: exact=5
+                     Buffers: shared read=8
+                     ->  Bitmap Index Scan on outbox_events_p20261114_aggregate_id_id_idx  (cost=0.00..4.44 rows=3 width=0) (actual time=1.587..1.587 rows=5 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared read=3
+               ->  Bitmap Heap Scan on outbox_events_p20261115 outbox_events_3  (cost=4.44..16.29 rows=3 width=39) (actual time=1.209..1.209 rows=0 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Buffers: shared read=3
+                     ->  Bitmap Index Scan on outbox_events_p20261115_aggregate_id_id_idx  (cost=0.00..4.44 rows=3 width=0) (actual time=1.207..1.208 rows=0 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared read=3
+               ->  Bitmap Heap Scan on outbox_events_p20261116 outbox_events_4  (cost=4.44..16.29 rows=3 width=39) (actual time=1.034..1.034 rows=0 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Buffers: shared read=3
+                     ->  Bitmap Index Scan on outbox_events_p20261116_aggregate_id_id_idx  (cost=0.00..4.44 rows=3 width=0) (actual time=1.033..1.033 rows=0 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared read=3
+               ->  Bitmap Heap Scan on outbox_events_p20261117 outbox_events_5  (cost=4.44..16.29 rows=3 width=39) (actual time=1.466..4.830 rows=4 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Heap Blocks: exact=4
+                     Buffers: shared read=7
+                     ->  Bitmap Index Scan on outbox_events_p20261117_aggregate_id_id_idx  (cost=0.00..4.44 rows=3 width=0) (actual time=0.982..0.982 rows=4 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared read=3
+               ->  Bitmap Heap Scan on outbox_events_p20261118 outbox_events_6  (cost=4.44..16.29 rows=3 width=38) (actual time=3.257..4.254 rows=4 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Heap Blocks: exact=4
+                     Buffers: shared hit=1 read=6
+                     ->  Bitmap Index Scan on outbox_events_p20261118_aggregate_id_id_idx  (cost=0.00..4.44 rows=3 width=0) (actual time=2.623..2.623 rows=4 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared read=3
+               ->  Bitmap Heap Scan on outbox_events_p20261119 outbox_events_7  (cost=4.44..16.29 rows=3 width=38) (actual time=5.339..6.588 rows=2 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Heap Blocks: exact=2
+                     Buffers: shared read=5
+                     ->  Bitmap Index Scan on outbox_events_p20261119_aggregate_id_id_idx  (cost=0.00..4.44 rows=3 width=0) (actual time=3.336..3.337 rows=2 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared read=3
+               ->  Bitmap Heap Scan on outbox_events_p20261120 outbox_events_8  (cost=4.44..16.29 rows=3 width=38) (actual time=9.503..9.833 rows=2 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Heap Blocks: exact=2
+                     Buffers: shared read=5
+                     ->  Bitmap Index Scan on outbox_events_p20261120_aggregate_id_id_idx  (cost=0.00..4.44 rows=3 width=0) (actual time=6.812..6.812 rows=2 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared read=3
+               ->  Bitmap Heap Scan on outbox_events_p20261121 outbox_events_9  (cost=4.44..16.29 rows=3 width=39) (actual time=1.137..1.137 rows=0 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Buffers: shared read=3
+                     ->  Bitmap Index Scan on outbox_events_p20261121_aggregate_id_id_idx  (cost=0.00..4.44 rows=3 width=0) (actual time=1.135..1.136 rows=0 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared read=3
+               ->  Bitmap Heap Scan on outbox_events_p20261122 outbox_events_10  (cost=4.44..16.29 rows=3 width=39) (actual time=1.746..3.688 rows=3 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Heap Blocks: exact=3
+                     Buffers: shared read=6
+                     ->  Bitmap Index Scan on outbox_events_p20261122_aggregate_id_id_idx  (cost=0.00..4.44 rows=3 width=0) (actual time=1.171..1.171 rows=3 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared read=3
+               ->  Bitmap Heap Scan on outbox_events_p20261123 outbox_events_11  (cost=4.44..16.29 rows=3 width=38) (actual time=2.753..2.753 rows=1 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Heap Blocks: exact=1
+                     Buffers: shared read=4
+                     ->  Bitmap Index Scan on outbox_events_p20261123_aggregate_id_id_idx  (cost=0.00..4.44 rows=3 width=0) (actual time=1.535..1.535 rows=1 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared read=3
+               ->  Bitmap Heap Scan on outbox_events_p20261124 outbox_events_12  (cost=4.44..16.29 rows=3 width=38) (actual time=1.106..2.313 rows=2 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Heap Blocks: exact=2
+                     Buffers: shared hit=2 read=3
+                     ->  Bitmap Index Scan on outbox_events_p20261124_aggregate_id_id_idx  (cost=0.00..4.44 rows=3 width=0) (actual time=0.039..0.039 rows=2 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared hit=2 read=1
+               ->  Bitmap Heap Scan on outbox_events_p20261125 outbox_events_13  (cost=4.44..16.29 rows=3 width=38) (actual time=1.930..1.931 rows=0 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Buffers: shared read=3
+                     ->  Bitmap Index Scan on outbox_events_p20261125_aggregate_id_id_idx  (cost=0.00..4.44 rows=3 width=0) (actual time=1.929..1.929 rows=0 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared read=3
+               ->  Bitmap Heap Scan on outbox_events_p20261126 outbox_events_14  (cost=4.44..16.29 rows=3 width=39) (actual time=2.311..2.313 rows=1 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Heap Blocks: exact=1
+                     Buffers: shared hit=1 read=3
+                     ->  Bitmap Index Scan on outbox_events_p20261126_aggregate_id_id_idx  (cost=0.00..4.44 rows=3 width=0) (actual time=1.028..1.028 rows=1 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared read=3
+               ->  Bitmap Heap Scan on outbox_events_p20261127 outbox_events_15  (cost=4.44..16.28 rows=3 width=39) (actual time=4.540..4.541 rows=1 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Heap Blocks: exact=1
+                     Buffers: shared hit=1 read=3
+                     ->  Bitmap Index Scan on outbox_events_p20261127_aggregate_id_id_idx  (cost=0.00..4.44 rows=3 width=0) (actual time=3.866..3.866 rows=1 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared read=3
+               ->  Seq Scan on outbox_events_p20261128 outbox_events_16  (cost=0.00..0.00 rows=1 width=56) (actual time=0.008..0.008 rows=0 loops=1)
+                     Filter: (aggregate_id = 12345)
+               ->  Seq Scan on outbox_events_p20261129 outbox_events_17  (cost=0.00..0.00 rows=1 width=56) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: (aggregate_id = 12345)
+               ->  Seq Scan on outbox_events_p20261130 outbox_events_18  (cost=0.00..0.00 rows=1 width=56) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: (aggregate_id = 12345)
+               ->  Seq Scan on outbox_events_p20261201 outbox_events_19  (cost=0.00..0.00 rows=1 width=56) (actual time=0.001..0.001 rows=0 loops=1)
+                     Filter: (aggregate_id = 12345)
+               ->  Bitmap Heap Scan on outbox_events_p20261202 outbox_events_20  (cost=4.17..11.28 rows=3 width=56) (actual time=0.007..0.007 rows=0 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Buffers: shared hit=2
+                     ->  Bitmap Index Scan on outbox_events_p20261202_aggregate_id_id_idx  (cost=0.00..4.17 rows=3 width=0) (actual time=0.007..0.007 rows=0 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared hit=2
+               ->  Bitmap Heap Scan on outbox_events_p20261203 outbox_events_21  (cost=4.17..11.28 rows=3 width=56) (actual time=0.002..0.002 rows=0 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Buffers: shared hit=2
+                     ->  Bitmap Index Scan on outbox_events_p20261203_aggregate_id_id_idx  (cost=0.00..4.17 rows=3 width=0) (actual time=0.002..0.002 rows=0 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared hit=2
+               ->  Bitmap Heap Scan on outbox_events_p20261204 outbox_events_22  (cost=4.17..11.28 rows=3 width=56) (actual time=0.003..0.003 rows=0 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Buffers: shared hit=2
+                     ->  Bitmap Index Scan on outbox_events_p20261204_aggregate_id_id_idx  (cost=0.00..4.17 rows=3 width=0) (actual time=0.002..0.002 rows=0 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=150 read=1
+ Planning Time: 3.823 ms
+ Execution Time: 52.492 ms
+(135 rows)
+
+=== READ окно по created_at, 5 минут, 2 суток назад (pruning до одной партиции) ===
+                                                                                        QUERY PLAN                                                                                        
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.29..22.99 rows=200 width=38) (actual time=1.382..6.393 rows=200 loops=1)
+   Buffers: shared read=18
+   ->  Index Scan using outbox_events_p20261125_created_at_idx on outbox_events_p20261125 outbox_events  (cost=0.29..40.35 rows=353 width=38) (actual time=1.381..6.376 rows=200 loops=1)
+         Index Cond: ((created_at >= '2026-11-25 21:29:22+00'::timestamp with time zone) AND (created_at < '2026-11-25 21:34:22+00'::timestamp with time zone))
+         Buffers: shared read=18
+ Planning:
+   Buffers: shared hit=22
+ Planning Time: 0.208 ms
+ Execution Time: 6.412 ms
+(9 rows)
+
+=== READ окно по created_at, 5 минут, в старом дне (до порога очистки) ===
+                                                                                            QUERY PLAN                                                                                            
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=4.51..118.20 rows=200 width=40) (actual time=0.070..4.886 rows=200 loops=1)
+   Buffers: shared hit=2 read=15
+   ->  Append  (cost=4.51..213.71 rows=368 width=40) (actual time=0.069..4.870 rows=200 loops=1)
+         Buffers: shared hit=2 read=15
+         Subplans Removed: 18
+         ->  Index Scan using outbox_events_p20261116_created_at_idx on outbox_events_p20261116 outbox_events_1  (cost=0.29..39.17 rows=344 width=39) (actual time=0.069..4.854 rows=200 loops=1)
+               Index Cond: ((created_at >= '2026-11-16 00:00:00+00'::timestamp with time zone) AND (created_at < ('2026-11-16 00:00:00+00'::timestamp with time zone + '00:05:00'::interval)))
+               Buffers: shared hit=2 read=15
+ Planning:
+   Buffers: shared hit=72 read=33
+ Planning Time: 18.387 ms
+ Execution Time: 4.925 ms
+(12 rows)
+
+=== INSERT одной строки (ROLLBACK) ===
+BEGIN
+                                              QUERY PLAN                                               
+-------------------------------------------------------------------------------------------------------
+ Insert on outbox_events  (cost=0.00..0.01 rows=1 width=100) (actual time=5.759..5.760 rows=1 loops=1)
+   Buffers: shared hit=14 read=10 dirtied=7
+   ->  Result  (cost=0.00..0.01 rows=1 width=100) (actual time=3.146..3.147 rows=1 loops=1)
+         Buffers: shared hit=6 read=4 dirtied=1
+ Planning Time: 0.022 ms
+ Execution Time: 5.773 ms
+(6 rows)
+
+ROLLBACK
+=== DELETE очистки: один батч 10000 обработанных старше порога (ROLLBACK) ===
+BEGIN
+                                                                                                       QUERY PLAN                                                                                                       
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Delete on outbox_events  (cost=2428.75..127353.07 rows=10000 width=42) (actual time=524.305..23718.006 rows=10000 loops=1)
+   Delete on outbox_events_p20261113 outbox_events_1
+   Delete on outbox_events_p20261114 outbox_events_2
+   Delete on outbox_events_p20261115 outbox_events_3
+   Delete on outbox_events_p20261116 outbox_events_4
+   Delete on outbox_events_p20261117 outbox_events_5
+   Delete on outbox_events_p20261118 outbox_events_6
+   Delete on outbox_events_p20261119 outbox_events_7
+   Delete on outbox_events_p20261120 outbox_events_8
+   Delete on outbox_events_p20261121 outbox_events_9
+   Delete on outbox_events_p20261122 outbox_events_10
+   Delete on outbox_events_p20261123 outbox_events_11
+   Delete on outbox_events_p20261124 outbox_events_12
+   Delete on outbox_events_p20261125 outbox_events_13
+   Delete on outbox_events_p20261126 outbox_events_14
+   Delete on outbox_events_p20261127 outbox_events_15
+   Delete on outbox_events_p20261128 outbox_events_16
+   Delete on outbox_events_p20261129 outbox_events_17
+   Delete on outbox_events_p20261130 outbox_events_18
+   Delete on outbox_events_p20261201 outbox_events_19
+   Delete on outbox_events_p20261202 outbox_events_20
+   Delete on outbox_events_p20261203 outbox_events_21
+   Delete on outbox_events_p20261204 outbox_events_22
+   Buffers: shared hit=35089 read=86472 dirtied=716
+   ->  Hash Semi Join  (cost=2428.75..127353.07 rows=10000 width=42) (actual time=522.977..23161.636 rows=10000 loops=1)
+         Hash Cond: (outbox_events.id = "ANY_subquery".id)
+         Buffers: shared hit=14374 read=86472
+         ->  Append  (cost=0.00..121132.84 rows=1401992 width=18) (actual time=90.487..22269.013 rows=1400000 loops=1)
+               Buffers: shared hit=14358 read=85715
+               ->  Seq Scan on outbox_events_p20261113 outbox_events_1  (cost=0.00..872.61 rows=10461 width=18) (actual time=90.485..125.318 rows=10461 loops=1)
+                     Buffers: shared hit=714 read=54
+               ->  Seq Scan on outbox_events_p20261114 outbox_events_2  (cost=0.00..8143.00 rows=100000 width=18) (actual time=0.738..2465.753 rows=100000 loops=1)
+                     Buffers: shared hit=6 read=7137
+               ->  Seq Scan on outbox_events_p20261115 outbox_events_3  (cost=0.00..8143.00 rows=100000 width=18) (actual time=0.562..1595.993 rows=100000 loops=1)
+                     Buffers: shared hit=1 read=7142
+               ->  Seq Scan on outbox_events_p20261116 outbox_events_4  (cost=0.00..8143.00 rows=100000 width=18) (actual time=0.297..1100.405 rows=100000 loops=1)
+                     Buffers: shared hit=15 read=7128
+               ->  Seq Scan on outbox_events_p20261117 outbox_events_5  (cost=0.00..8143.00 rows=100000 width=18) (actual time=0.760..1312.869 rows=100000 loops=1)
+                     Buffers: shared hit=405 read=6738
+               ->  Seq Scan on outbox_events_p20261118 outbox_events_6  (cost=0.00..8143.00 rows=100000 width=18) (actual time=0.513..868.762 rows=100000 loops=1)
+                     Buffers: shared hit=393 read=6750
+               ->  Seq Scan on outbox_events_p20261119 outbox_events_7  (cost=0.00..8143.00 rows=100000 width=18) (actual time=0.094..729.369 rows=100000 loops=1)
+                     Buffers: shared hit=393 read=6750
+               ->  Seq Scan on outbox_events_p20261120 outbox_events_8  (cost=0.00..8143.00 rows=100000 width=18) (actual time=0.144..712.536 rows=100000 loops=1)
+                     Buffers: shared hit=2 read=7141
+               ->  Seq Scan on outbox_events_p20261121 outbox_events_9  (cost=0.00..8143.00 rows=100000 width=18) (actual time=1.061..882.119 rows=100000 loops=1)
+                     Buffers: shared read=7143
+               ->  Seq Scan on outbox_events_p20261122 outbox_events_10  (cost=0.00..8143.00 rows=100000 width=18) (actual time=0.308..760.234 rows=100000 loops=1)
+                     Buffers: shared hit=3 read=7140
+               ->  Seq Scan on outbox_events_p20261123 outbox_events_11  (cost=0.00..8143.00 rows=100000 width=18) (actual time=2.718..896.123 rows=100000 loops=1)
+                     Buffers: shared hit=1 read=7142
+               ->  Seq Scan on outbox_events_p20261124 outbox_events_12  (cost=0.00..8150.98 rows=100098 width=18) (actual time=0.824..899.977 rows=100000 loops=1)
+                     Buffers: shared hit=107 read=7043
+               ->  Seq Scan on outbox_events_p20261125 outbox_events_13  (cost=0.00..8143.00 rows=100000 width=18) (actual time=0.906..869.399 rows=100000 loops=1)
+                     Buffers: shared hit=16 read=7127
+               ->  Seq Scan on outbox_events_p20261126 outbox_events_14  (cost=0.00..8143.00 rows=100000 width=18) (actual time=0.133..7025.567 rows=100000 loops=1)
+                     Buffers: shared hit=5906 read=1237
+               ->  Seq Scan on outbox_events_p20261127 outbox_events_15  (cost=0.00..7334.39 rows=89539 width=18) (actual time=3.022..1890.992 rows=89539 loops=1)
+                     Buffers: shared hit=6396 read=43
+               ->  Seq Scan on outbox_events_p20261128 outbox_events_16  (cost=0.00..0.00 rows=1 width=18) (actual time=0.047..0.047 rows=0 loops=1)
+               ->  Seq Scan on outbox_events_p20261129 outbox_events_17  (cost=0.00..0.00 rows=1 width=18) (actual time=1.385..1.391 rows=0 loops=1)
+               ->  Seq Scan on outbox_events_p20261130 outbox_events_18  (cost=0.00..0.00 rows=1 width=18) (actual time=0.022..0.022 rows=0 loops=1)
+               ->  Seq Scan on outbox_events_p20261201 outbox_events_19  (cost=0.00..0.00 rows=1 width=18) (actual time=0.307..0.307 rows=0 loops=1)
+               ->  Seq Scan on outbox_events_p20261202 outbox_events_20  (cost=0.00..16.30 rows=630 width=18) (actual time=1.594..1.594 rows=0 loops=1)
+               ->  Seq Scan on outbox_events_p20261203 outbox_events_21  (cost=0.00..16.30 rows=630 width=18) (actual time=1.003..1.003 rows=0 loops=1)
+               ->  Seq Scan on outbox_events_p20261204 outbox_events_22  (cost=0.00..16.30 rows=630 width=18) (actual time=0.398..0.398 rows=0 loops=1)
+         ->  Hash  (cost=2303.75..2303.75 rows=10000 width=40) (actual time=431.512..432.130 rows=10000 loops=1)
+               Buckets: 16384  Batches: 1  Memory Usage: 832kB
+               Buffers: shared hit=16 read=757
+               ->  Subquery Scan on "ANY_subquery"  (cost=2.14..2303.75 rows=10000 width=40) (actual time=4.554..426.926 rows=10000 loops=1)
+                     Buffers: shared hit=16 read=757
+                     ->  Limit  (cost=2.14..2203.75 rows=10000 width=8) (actual time=4.489..422.155 rows=10000 loops=1)
+                           Buffers: shared hit=16 read=757
+                           ->  Merge Append  (cost=2.14..134138.74 rows=609265 width=8) (actual time=4.475..420.897 rows=10000 loops=1)
+                                 Sort Key: outbox_events_23.id
+                                 Buffers: shared hit=16 read=757
+                                 ->  Index Scan using outbox_events_p20261113_pkey on outbox_events_p20261113 outbox_events_24  (cost=0.29..2155.19 rows=10461 width=8) (actual time=0.049..412.572 rows=10000 loops=1)
+                                       Index Cond: ((id > 0) AND (created_at < '2026-11-20 00:00:00+00'::timestamp with time zone))
+                                       Filter: (processed_at IS NOT NULL)
+                                       Buffers: shared hit=3 read=752
+                                 ->  Index Scan using outbox_events_p20261114_pkey on outbox_events_p20261114 outbox_events_25  (cost=0.29..20064.17 rows=100000 width=8) (actual time=1.293..1.296 rows=1 loops=1)
+                                       Index Cond: ((id > 0) AND (created_at < '2026-11-20 00:00:00+00'::timestamp with time zone))
+                                       Filter: (processed_at IS NOT NULL)
+                                       Buffers: shared hit=2 read=1
+                                 ->  Index Scan using outbox_events_p20261115_pkey on outbox_events_p20261115 outbox_events_26  (cost=0.29..20064.17 rows=100000 width=8) (actual time=1.476..1.478 rows=1 loops=1)
+                                       Index Cond: ((id > 0) AND (created_at < '2026-11-20 00:00:00+00'::timestamp with time zone))
+                                       Filter: (processed_at IS NOT NULL)
+                                       Buffers: shared hit=2 read=1
+                                 ->  Index Scan using outbox_events_p20261116_pkey on outbox_events_p20261116 outbox_events_27  (cost=0.29..20064.17 rows=100000 width=8) (actual time=0.023..0.031 rows=1 loops=1)
+                                       Index Cond: ((id > 0) AND (created_at < '2026-11-20 00:00:00+00'::timestamp with time zone))
+                                       Filter: (processed_at IS NOT NULL)
+                                       Buffers: shared hit=3
+                                 ->  Index Scan using outbox_events_p20261117_pkey on outbox_events_p20261117 outbox_events_28  (cost=0.29..20064.17 rows=99547 width=8) (actual time=0.515..0.518 rows=1 loops=1)
+                                       Index Cond: ((id > 0) AND (created_at < '2026-11-20 00:00:00+00'::timestamp with time zone))
+                                       Filter: (processed_at IS NOT NULL)
+                                       Buffers: shared hit=2 read=1
+                                 ->  Index Scan using outbox_events_p20261118_pkey on outbox_events_p20261118 outbox_events_29  (cost=0.29..20064.17 rows=99620 width=8) (actual time=0.988..0.991 rows=1 loops=1)
+                                       Index Cond: ((id > 0) AND (created_at < '2026-11-20 00:00:00+00'::timestamp with time zone))
+                                       Filter: (processed_at IS NOT NULL)
+                                       Buffers: shared hit=2 read=1
+                                 ->  Index Scan using outbox_events_p20261119_pkey on outbox_events_p20261119 outbox_events_30  (cost=0.29..20064.17 rows=99637 width=8) (actual time=0.127..0.127 rows=1 loops=1)
+                                       Index Cond: ((id > 0) AND (created_at < '2026-11-20 00:00:00+00'::timestamp with time zone))
+                                       Filter: (processed_at IS NOT NULL)
+                                       Buffers: shared hit=2 read=1
+ Planning:
+   Buffers: shared hit=79 read=21
+ Planning Time: 9.134 ms
+ JIT:
+   Functions: 116
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 6.120 ms, Inlining 0.000 ms, Optimization 15.599 ms, Emission 80.217 ms, Total 101.936 ms
+ Execution Time: 23966.714 ms
+(112 rows)
+
+ROLLBACK
+
+#### прогон 2 (тёплый)
+=== CLAIM: SELECT ... WHERE processed_at IS NULL AND attempts < 5 ORDER BY id LIMIT 100 FOR UPDATE SKIP LOCKED (ROLLBACK) ===
+BEGIN
+                                                                                            QUERY PLAN                                                                                             
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=4.18..18.35 rows=100 width=18) (actual time=75.557..84.992 rows=100 loops=1)
+   Buffers: shared hit=1410
+   ->  LockRows  (cost=4.18..6734.64 rows=47490 width=18) (actual time=75.555..84.982 rows=100 loops=1)
+         Buffers: shared hit=1410
+         ->  Merge Append  (cost=4.18..6259.74 rows=47490 width=18) (actual time=75.460..84.254 rows=100 loops=1)
+               Sort Key: outbox_events.id
+               Buffers: shared hit=1310
+               ->  Index Scan using outbox_events_p20261113_id_idx on outbox_events_p20261113 outbox_events_1  (cost=0.12..4.14 rows=1 width=18) (actual time=0.020..0.020 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+               ->  Index Scan using outbox_events_p20261114_id_idx on outbox_events_p20261114 outbox_events_2  (cost=0.12..4.14 rows=1 width=18) (actual time=0.014..0.014 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+               ->  Index Scan using outbox_events_p20261115_id_idx on outbox_events_p20261115 outbox_events_3  (cost=0.12..4.14 rows=1 width=18) (actual time=0.005..0.006 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+               ->  Index Scan using outbox_events_p20261116_id_idx on outbox_events_p20261116 outbox_events_4  (cost=0.12..4.14 rows=1 width=18) (actual time=0.003..0.003 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+               ->  Index Scan using outbox_events_p20261117_id_idx on outbox_events_p20261117 outbox_events_5  (cost=0.27..60.20 rows=451 width=18) (actual time=19.357..19.357 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Rows Removed by Filter: 410
+                     Buffers: shared hit=403
+               ->  Index Scan using outbox_events_p20261118_id_idx on outbox_events_p20261118 outbox_events_6  (cost=0.27..53.92 rows=379 width=18) (actual time=21.365..21.365 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Rows Removed by Filter: 401
+                     Buffers: shared hit=392
+               ->  Index Scan using outbox_events_p20261119_id_idx on outbox_events_p20261119 outbox_events_7  (cost=0.27..51.62 rows=362 width=18) (actual time=33.603..33.603 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Rows Removed by Filter: 396
+                     Buffers: shared hit=393
+               ->  Index Scan using outbox_events_p20261120_id_idx on outbox_events_p20261120 outbox_events_8  (cost=0.12..4.14 rows=1 width=18) (actual time=0.037..0.037 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+               ->  Index Scan using outbox_events_p20261121_id_idx on outbox_events_p20261121 outbox_events_9  (cost=0.12..4.14 rows=1 width=18) (actual time=0.005..0.005 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+               ->  Index Scan using outbox_events_p20261122_id_idx on outbox_events_p20261122 outbox_events_10  (cost=0.12..4.14 rows=1 width=18) (actual time=0.004..0.004 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+               ->  Index Scan using outbox_events_p20261123_id_idx on outbox_events_p20261123 outbox_events_11  (cost=0.12..4.14 rows=1 width=18) (actual time=0.005..0.005 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+               ->  Index Scan using outbox_events_p20261124_id_idx on outbox_events_p20261124 outbox_events_12  (cost=0.14..20.95 rows=103 width=18) (actual time=0.032..8.780 rows=100 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=98
+               ->  Index Scan using outbox_events_p20261125_id_idx on outbox_events_p20261125 outbox_events_13  (cost=0.28..206.93 rows=1923 width=18) (actual time=0.113..0.113 rows=1 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=3
+               ->  Index Scan using outbox_events_p20261126_id_idx on outbox_events_p20261126 outbox_events_14  (cost=0.29..1310.13 rows=13020 width=18) (actual time=0.067..0.067 rows=1 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=3
+               ->  Index Scan using outbox_events_p20261127_id_idx on outbox_events_p20261127 outbox_events_15  (cost=0.29..3144.93 rows=31237 width=18) (actual time=0.706..0.706 rows=1 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=3
+               ->  Index Scan using outbox_events_p20261128_id_idx on outbox_events_p20261128 outbox_events_16  (cost=0.12..8.14 rows=1 width=18) (actual time=0.010..0.011 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+               ->  Index Scan using outbox_events_p20261129_id_idx on outbox_events_p20261129 outbox_events_17  (cost=0.12..8.14 rows=1 width=18) (actual time=0.010..0.010 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+               ->  Index Scan using outbox_events_p20261130_id_idx on outbox_events_p20261130 outbox_events_18  (cost=0.12..8.14 rows=1 width=18) (actual time=0.024..0.024 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+               ->  Index Scan using outbox_events_p20261201_id_idx on outbox_events_p20261201 outbox_events_19  (cost=0.12..8.14 rows=1 width=18) (actual time=0.004..0.004 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+               ->  Index Scan using outbox_events_p20261202_id_idx on outbox_events_p20261202 outbox_events_20  (cost=0.12..16.17 rows=1 width=18) (actual time=0.007..0.007 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+               ->  Index Scan using outbox_events_p20261203_id_idx on outbox_events_p20261203 outbox_events_21  (cost=0.12..16.17 rows=1 width=18) (actual time=0.042..0.042 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+               ->  Index Scan using outbox_events_p20261204_id_idx on outbox_events_p20261204 outbox_events_22  (cost=0.12..16.17 rows=1 width=18) (actual time=0.005..0.005 rows=0 loops=1)
+                     Filter: ((processed_at IS NULL) AND (attempts < 5))
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=1925
+ Planning Time: 21.105 ms
+ Execution Time: 85.172 ms
+(80 rows)
+
+ROLLBACK
+=== MARK: UPDATE processed_at по 100 id из claim (ROLLBACK) ===
+BEGIN
+                                                                                             QUERY PLAN                                                                                             
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Update on outbox_events  (cost=17.63..1007.78 rows=0 width=0) (actual time=23.620..23.636 rows=0 loops=1)
+   Update on outbox_events_p20261113 outbox_events_1
+   Update on outbox_events_p20261114 outbox_events_2
+   Update on outbox_events_p20261115 outbox_events_3
+   Update on outbox_events_p20261116 outbox_events_4
+   Update on outbox_events_p20261117 outbox_events_5
+   Update on outbox_events_p20261118 outbox_events_6
+   Update on outbox_events_p20261119 outbox_events_7
+   Update on outbox_events_p20261120 outbox_events_8
+   Update on outbox_events_p20261121 outbox_events_9
+   Update on outbox_events_p20261122 outbox_events_10
+   Update on outbox_events_p20261123 outbox_events_11
+   Update on outbox_events_p20261124 outbox_events_12
+   Update on outbox_events_p20261125 outbox_events_13
+   Update on outbox_events_p20261126 outbox_events_14
+   Update on outbox_events_p20261127 outbox_events_15
+   Update on outbox_events_p20261128 outbox_events_16
+   Update on outbox_events_p20261129 outbox_events_17
+   Update on outbox_events_p20261130 outbox_events_18
+   Update on outbox_events_p20261201 outbox_events_19
+   Update on outbox_events_p20261202 outbox_events_20
+   Update on outbox_events_p20261203 outbox_events_21
+   Update on outbox_events_p20261204 outbox_events_22
+   Buffers: shared hit=6453 dirtied=8 written=8
+   InitPlan 1 (returns $0)
+     ->  Limit  (cost=4.18..17.35 rows=100 width=8) (actual time=1.385..1.474 rows=100 loops=1)
+           Buffers: shared hit=1310
+           ->  Merge Append  (cost=4.18..6259.74 rows=47490 width=8) (actual time=1.384..1.466 rows=100 loops=1)
+                 Sort Key: outbox_events_23.id
+                 Buffers: shared hit=1310
+                 ->  Index Scan using outbox_events_p20261113_id_idx on outbox_events_p20261113 outbox_events_24  (cost=0.12..4.14 rows=1 width=8) (actual time=0.004..0.005 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+                 ->  Index Scan using outbox_events_p20261114_id_idx on outbox_events_p20261114 outbox_events_25  (cost=0.12..4.14 rows=1 width=8) (actual time=0.002..0.002 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+                 ->  Index Scan using outbox_events_p20261115_id_idx on outbox_events_p20261115 outbox_events_26  (cost=0.12..4.14 rows=1 width=8) (actual time=0.002..0.002 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+                 ->  Index Scan using outbox_events_p20261116_id_idx on outbox_events_p20261116 outbox_events_27  (cost=0.12..4.14 rows=1 width=8) (actual time=0.002..0.002 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+                 ->  Index Scan using outbox_events_p20261117_id_idx on outbox_events_p20261117 outbox_events_28  (cost=0.27..60.20 rows=451 width=8) (actual time=0.301..0.301 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Rows Removed by Filter: 410
+                       Buffers: shared hit=403
+                 ->  Index Scan using outbox_events_p20261118_id_idx on outbox_events_p20261118 outbox_events_29  (cost=0.27..53.92 rows=379 width=8) (actual time=0.257..0.257 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Rows Removed by Filter: 401
+                       Buffers: shared hit=392
+                 ->  Index Scan using outbox_events_p20261119_id_idx on outbox_events_p20261119 outbox_events_30  (cost=0.27..51.62 rows=362 width=8) (actual time=0.237..0.237 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Rows Removed by Filter: 396
+                       Buffers: shared hit=393
+                 ->  Index Scan using outbox_events_p20261120_id_idx on outbox_events_p20261120 outbox_events_31  (cost=0.12..4.14 rows=1 width=8) (actual time=0.003..0.003 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+                 ->  Index Scan using outbox_events_p20261121_id_idx on outbox_events_p20261121 outbox_events_32  (cost=0.12..4.14 rows=1 width=8) (actual time=0.002..0.002 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+                 ->  Index Scan using outbox_events_p20261122_id_idx on outbox_events_p20261122 outbox_events_33  (cost=0.12..4.14 rows=1 width=8) (actual time=0.007..0.007 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+                 ->  Index Scan using outbox_events_p20261123_id_idx on outbox_events_p20261123 outbox_events_34  (cost=0.12..4.14 rows=1 width=8) (actual time=0.003..0.003 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+                 ->  Index Scan using outbox_events_p20261124_id_idx on outbox_events_p20261124 outbox_events_35  (cost=0.14..20.95 rows=103 width=8) (actual time=0.008..0.074 rows=100 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=98
+                 ->  Index Scan using outbox_events_p20261125_id_idx on outbox_events_p20261125 outbox_events_36  (cost=0.28..206.93 rows=1923 width=8) (actual time=0.012..0.012 rows=1 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=3
+                 ->  Index Scan using outbox_events_p20261126_id_idx on outbox_events_p20261126 outbox_events_37  (cost=0.29..1310.13 rows=13020 width=8) (actual time=0.011..0.011 rows=1 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=3
+                 ->  Index Scan using outbox_events_p20261127_id_idx on outbox_events_p20261127 outbox_events_38  (cost=0.29..3144.93 rows=31237 width=8) (actual time=0.007..0.007 rows=1 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=3
+                 ->  Index Scan using outbox_events_p20261128_id_idx on outbox_events_p20261128 outbox_events_39  (cost=0.12..8.14 rows=1 width=8) (actual time=0.003..0.003 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+                 ->  Index Scan using outbox_events_p20261129_id_idx on outbox_events_p20261129 outbox_events_40  (cost=0.12..8.14 rows=1 width=8) (actual time=0.006..0.006 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+                 ->  Index Scan using outbox_events_p20261130_id_idx on outbox_events_p20261130 outbox_events_41  (cost=0.12..8.14 rows=1 width=8) (actual time=0.002..0.002 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+                 ->  Index Scan using outbox_events_p20261201_id_idx on outbox_events_p20261201 outbox_events_42  (cost=0.12..8.14 rows=1 width=8) (actual time=0.012..0.012 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+                 ->  Index Scan using outbox_events_p20261202_id_idx on outbox_events_p20261202 outbox_events_43  (cost=0.12..16.17 rows=1 width=8) (actual time=0.485..0.485 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+                 ->  Index Scan using outbox_events_p20261203_id_idx on outbox_events_p20261203 outbox_events_44  (cost=0.12..16.17 rows=1 width=8) (actual time=0.009..0.009 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+                 ->  Index Scan using outbox_events_p20261204_id_idx on outbox_events_p20261204 outbox_events_45  (cost=0.12..16.17 rows=1 width=8) (actual time=0.005..0.005 rows=0 loops=1)
+                       Filter: (attempts < 5)
+                       Buffers: shared hit=1
+   ->  Append  (cost=0.29..990.44 rows=247 width=22) (actual time=3.541..8.031 rows=100 loops=1)
+         Buffers: shared hit=5213
+         ->  Index Scan using outbox_events_p20261113_pkey on outbox_events_p20261113 outbox_events_1  (cost=0.29..58.83 rows=10 width=22) (actual time=1.833..1.833 rows=0 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=1513
+         ->  Index Scan using outbox_events_p20261114_pkey on outbox_events_p20261114 outbox_events_2  (cost=0.29..62.90 rows=10 width=22) (actual time=0.049..0.049 rows=0 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=200
+         ->  Index Scan using outbox_events_p20261115_pkey on outbox_events_p20261115 outbox_events_3  (cost=0.29..62.90 rows=10 width=22) (actual time=0.042..0.042 rows=0 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=200
+         ->  Index Scan using outbox_events_p20261116_pkey on outbox_events_p20261116 outbox_events_4  (cost=0.29..62.90 rows=10 width=22) (actual time=0.046..0.046 rows=0 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=200
+         ->  Index Scan using outbox_events_p20261117_pkey on outbox_events_p20261117 outbox_events_5  (cost=0.29..62.90 rows=10 width=22) (actual time=0.477..0.477 rows=0 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=200
+         ->  Index Scan using outbox_events_p20261118_pkey on outbox_events_p20261118 outbox_events_6  (cost=0.29..62.90 rows=10 width=22) (actual time=0.374..0.374 rows=0 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=200
+         ->  Index Scan using outbox_events_p20261119_pkey on outbox_events_p20261119 outbox_events_7  (cost=0.29..62.90 rows=10 width=22) (actual time=0.048..0.048 rows=0 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=200
+         ->  Index Scan using outbox_events_p20261120_pkey on outbox_events_p20261120 outbox_events_8  (cost=0.29..62.90 rows=10 width=22) (actual time=0.046..0.046 rows=0 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=200
+         ->  Index Scan using outbox_events_p20261121_pkey on outbox_events_p20261121 outbox_events_9  (cost=0.29..62.90 rows=10 width=22) (actual time=0.280..0.280 rows=0 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=200
+         ->  Index Scan using outbox_events_p20261122_pkey on outbox_events_p20261122 outbox_events_10  (cost=0.29..62.90 rows=10 width=22) (actual time=0.045..0.045 rows=0 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=200
+         ->  Index Scan using outbox_events_p20261123_pkey on outbox_events_p20261123 outbox_events_11  (cost=0.29..62.90 rows=10 width=22) (actual time=0.045..0.045 rows=0 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=200
+         ->  Index Scan using outbox_events_p20261124_pkey on outbox_events_p20261124 outbox_events_12  (cost=0.29..62.90 rows=10 width=22) (actual time=0.255..4.387 rows=100 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=500
+         ->  Index Scan using outbox_events_p20261125_pkey on outbox_events_p20261125 outbox_events_13  (cost=0.29..62.90 rows=10 width=22) (actual time=0.102..0.102 rows=0 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=200
+         ->  Index Scan using outbox_events_p20261126_pkey on outbox_events_p20261126 outbox_events_14  (cost=0.29..62.90 rows=10 width=22) (actual time=0.065..0.065 rows=0 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=200
+         ->  Index Scan using outbox_events_p20261127_pkey on outbox_events_p20261127 outbox_events_15  (cost=0.29..62.90 rows=10 width=22) (actual time=0.070..0.070 rows=0 loops=1)
+               Index Cond: (id = ANY ($0))
+               Buffers: shared hit=200
+         ->  Seq Scan on outbox_events_p20261128 outbox_events_16  (cost=0.00..0.01 rows=1 width=22) (actual time=0.008..0.008 rows=0 loops=1)
+               Filter: (id = ANY ($0))
+         ->  Seq Scan on outbox_events_p20261129 outbox_events_17  (cost=0.00..0.01 rows=1 width=22) (actual time=0.002..0.002 rows=0 loops=1)
+               Filter: (id = ANY ($0))
+         ->  Seq Scan on outbox_events_p20261130 outbox_events_18  (cost=0.00..0.01 rows=1 width=22) (actual time=0.001..0.002 rows=0 loops=1)
+               Filter: (id = ANY ($0))
+         ->  Seq Scan on outbox_events_p20261201 outbox_events_19  (cost=0.00..0.01 rows=1 width=22) (actual time=0.004..0.004 rows=0 loops=1)
+               Filter: (id = ANY ($0))
+         ->  Bitmap Heap Scan on outbox_events_p20261202 outbox_events_20  (cost=5.73..16.59 rows=31 width=22) (actual time=0.023..0.023 rows=0 loops=1)
+               Recheck Cond: (id = ANY ($0))
+               Buffers: shared hit=200
+               ->  Bitmap Index Scan on outbox_events_p20261202_pkey  (cost=0.00..5.72 rows=31 width=0) (actual time=0.021..0.021 rows=0 loops=1)
+                     Index Cond: (id = ANY ($0))
+                     Buffers: shared hit=200
+         ->  Bitmap Heap Scan on outbox_events_p20261203 outbox_events_21  (cost=5.73..16.59 rows=31 width=22) (actual time=0.032..0.032 rows=0 loops=1)
+               Recheck Cond: (id = ANY ($0))
+               Buffers: shared hit=200
+               ->  Bitmap Index Scan on outbox_events_p20261203_pkey  (cost=0.00..5.72 rows=31 width=0) (actual time=0.018..0.018 rows=0 loops=1)
+                     Index Cond: (id = ANY ($0))
+                     Buffers: shared hit=200
+         ->  Bitmap Heap Scan on outbox_events_p20261204 outbox_events_22  (cost=5.73..16.59 rows=31 width=22) (actual time=0.021..0.021 rows=0 loops=1)
+               Recheck Cond: (id = ANY ($0))
+               Buffers: shared hit=200
+               ->  Bitmap Index Scan on outbox_events_p20261204_pkey  (cost=0.00..5.72 rows=31 width=0) (actual time=0.021..0.021 rows=0 loops=1)
+                     Index Cond: (id = ANY ($0))
+                     Buffers: shared hit=200
+ Planning:
+   Buffers: shared hit=125
+ Planning Time: 1.117 ms
+ Execution Time: 24.169 ms
+(176 rows)
+
+ROLLBACK
+=== READ by aggregate_id=12345 (ORDER BY id DESC LIMIT 50) ===
+                                                                                                   QUERY PLAN                                                                                                    
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=272.16..272.28 rows=50 width=43) (actual time=6.725..6.738 rows=25 loops=1)
+   Buffers: shared hit=78
+   ->  Sort  (cost=272.16..272.30 rows=56 width=43) (actual time=6.724..6.735 rows=25 loops=1)
+         Sort Key: outbox_events.id DESC
+         Sort Method: quicksort  Memory: 26kB
+         Buffers: shared hit=78
+         ->  Append  (cost=0.29..270.53 rows=56 width=43) (actual time=0.955..6.265 rows=25 loops=1)
+               Buffers: shared hit=78
+               ->  Index Scan Backward using outbox_events_p20261113_aggregate_id_id_idx on outbox_events_p20261113 outbox_events_1  (cost=0.29..8.30 rows=1 width=39) (actual time=0.335..0.336 rows=0 loops=1)
+                     Index Cond: (aggregate_id = 12345)
+                     Buffers: shared hit=5
+               ->  Bitmap Heap Scan on outbox_events_p20261114 outbox_events_2  (cost=4.44..16.29 rows=3 width=39) (actual time=0.618..1.381 rows=5 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Heap Blocks: exact=5
+                     Buffers: shared hit=8
+                     ->  Bitmap Index Scan on outbox_events_p20261114_aggregate_id_id_idx  (cost=0.00..4.44 rows=3 width=0) (actual time=0.270..0.270 rows=5 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared hit=3
+               ->  Bitmap Heap Scan on outbox_events_p20261115 outbox_events_3  (cost=4.44..16.29 rows=3 width=39) (actual time=0.248..0.249 rows=0 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Buffers: shared hit=3
+                     ->  Bitmap Index Scan on outbox_events_p20261115_aggregate_id_id_idx  (cost=0.00..4.44 rows=3 width=0) (actual time=0.248..0.248 rows=0 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared hit=3
+               ->  Bitmap Heap Scan on outbox_events_p20261116 outbox_events_4  (cost=4.44..16.29 rows=3 width=39) (actual time=0.255..0.255 rows=0 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Buffers: shared hit=3
+                     ->  Bitmap Index Scan on outbox_events_p20261116_aggregate_id_id_idx  (cost=0.00..4.44 rows=3 width=0) (actual time=0.255..0.255 rows=0 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared hit=3
+               ->  Bitmap Heap Scan on outbox_events_p20261117 outbox_events_5  (cost=4.44..16.29 rows=3 width=39) (actual time=0.028..0.045 rows=4 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Heap Blocks: exact=4
+                     Buffers: shared hit=7
+                     ->  Bitmap Index Scan on outbox_events_p20261117_aggregate_id_id_idx  (cost=0.00..4.44 rows=3 width=0) (actual time=0.019..0.019 rows=4 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared hit=3
+               ->  Bitmap Heap Scan on outbox_events_p20261118 outbox_events_6  (cost=4.44..16.29 rows=3 width=38) (actual time=0.868..0.886 rows=4 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Heap Blocks: exact=4
+                     Buffers: shared hit=7
+                     ->  Bitmap Index Scan on outbox_events_p20261118_aggregate_id_id_idx  (cost=0.00..4.44 rows=3 width=0) (actual time=0.848..0.848 rows=4 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared hit=3
+               ->  Bitmap Heap Scan on outbox_events_p20261119 outbox_events_7  (cost=4.44..16.29 rows=3 width=38) (actual time=0.610..0.618 rows=2 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Heap Blocks: exact=2
+                     Buffers: shared hit=5
+                     ->  Bitmap Index Scan on outbox_events_p20261119_aggregate_id_id_idx  (cost=0.00..4.44 rows=3 width=0) (actual time=0.602..0.602 rows=2 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared hit=3
+               ->  Bitmap Heap Scan on outbox_events_p20261120 outbox_events_8  (cost=4.44..16.29 rows=3 width=38) (actual time=0.036..0.043 rows=2 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Heap Blocks: exact=2
+                     Buffers: shared hit=5
+                     ->  Bitmap Index Scan on outbox_events_p20261120_aggregate_id_id_idx  (cost=0.00..4.44 rows=3 width=0) (actual time=0.026..0.026 rows=2 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared hit=3
+               ->  Bitmap Heap Scan on outbox_events_p20261121 outbox_events_9  (cost=4.44..16.29 rows=3 width=39) (actual time=0.032..0.033 rows=0 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Buffers: shared hit=3
+                     ->  Bitmap Index Scan on outbox_events_p20261121_aggregate_id_id_idx  (cost=0.00..4.44 rows=3 width=0) (actual time=0.031..0.032 rows=0 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared hit=3
+               ->  Bitmap Heap Scan on outbox_events_p20261122 outbox_events_10  (cost=4.44..16.29 rows=3 width=39) (actual time=0.044..0.052 rows=3 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Heap Blocks: exact=3
+                     Buffers: shared hit=6
+                     ->  Bitmap Index Scan on outbox_events_p20261122_aggregate_id_id_idx  (cost=0.00..4.44 rows=3 width=0) (actual time=0.033..0.033 rows=3 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared hit=3
+               ->  Bitmap Heap Scan on outbox_events_p20261123 outbox_events_11  (cost=4.44..16.29 rows=3 width=38) (actual time=0.734..0.735 rows=1 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Heap Blocks: exact=1
+                     Buffers: shared hit=4
+                     ->  Bitmap Index Scan on outbox_events_p20261123_aggregate_id_id_idx  (cost=0.00..4.44 rows=3 width=0) (actual time=0.320..0.320 rows=1 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared hit=3
+               ->  Bitmap Heap Scan on outbox_events_p20261124 outbox_events_12  (cost=4.44..16.29 rows=3 width=38) (actual time=0.042..0.329 rows=2 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Heap Blocks: exact=2
+                     Buffers: shared hit=5
+                     ->  Bitmap Index Scan on outbox_events_p20261124_aggregate_id_id_idx  (cost=0.00..4.44 rows=3 width=0) (actual time=0.031..0.031 rows=2 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared hit=3
+               ->  Bitmap Heap Scan on outbox_events_p20261125 outbox_events_13  (cost=4.44..16.29 rows=3 width=38) (actual time=0.519..0.520 rows=0 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Buffers: shared hit=3
+                     ->  Bitmap Index Scan on outbox_events_p20261125_aggregate_id_id_idx  (cost=0.00..4.44 rows=3 width=0) (actual time=0.519..0.519 rows=0 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared hit=3
+               ->  Bitmap Heap Scan on outbox_events_p20261126 outbox_events_14  (cost=4.44..16.29 rows=3 width=39) (actual time=0.377..0.378 rows=1 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Heap Blocks: exact=1
+                     Buffers: shared hit=4
+                     ->  Bitmap Index Scan on outbox_events_p20261126_aggregate_id_id_idx  (cost=0.00..4.44 rows=3 width=0) (actual time=0.325..0.325 rows=1 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared hit=3
+               ->  Bitmap Heap Scan on outbox_events_p20261127 outbox_events_15  (cost=4.44..16.28 rows=3 width=39) (actual time=0.366..0.367 rows=1 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Heap Blocks: exact=1
+                     Buffers: shared hit=4
+                     ->  Bitmap Index Scan on outbox_events_p20261127_aggregate_id_id_idx  (cost=0.00..4.44 rows=3 width=0) (actual time=0.323..0.324 rows=1 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared hit=3
+               ->  Seq Scan on outbox_events_p20261128 outbox_events_16  (cost=0.00..0.00 rows=1 width=56) (actual time=0.008..0.008 rows=0 loops=1)
+                     Filter: (aggregate_id = 12345)
+               ->  Seq Scan on outbox_events_p20261129 outbox_events_17  (cost=0.00..0.00 rows=1 width=56) (actual time=0.002..0.002 rows=0 loops=1)
+                     Filter: (aggregate_id = 12345)
+               ->  Seq Scan on outbox_events_p20261130 outbox_events_18  (cost=0.00..0.00 rows=1 width=56) (actual time=0.001..0.001 rows=0 loops=1)
+                     Filter: (aggregate_id = 12345)
+               ->  Seq Scan on outbox_events_p20261201 outbox_events_19  (cost=0.00..0.00 rows=1 width=56) (actual time=0.001..0.001 rows=0 loops=1)
+                     Filter: (aggregate_id = 12345)
+               ->  Bitmap Heap Scan on outbox_events_p20261202 outbox_events_20  (cost=4.17..11.28 rows=3 width=56) (actual time=0.004..0.004 rows=0 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Buffers: shared hit=2
+                     ->  Bitmap Index Scan on outbox_events_p20261202_aggregate_id_id_idx  (cost=0.00..4.17 rows=3 width=0) (actual time=0.004..0.004 rows=0 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared hit=2
+               ->  Bitmap Heap Scan on outbox_events_p20261203 outbox_events_21  (cost=4.17..11.28 rows=3 width=56) (actual time=0.002..0.003 rows=0 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Buffers: shared hit=2
+                     ->  Bitmap Index Scan on outbox_events_p20261203_aggregate_id_id_idx  (cost=0.00..4.17 rows=3 width=0) (actual time=0.002..0.002 rows=0 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared hit=2
+               ->  Bitmap Heap Scan on outbox_events_p20261204 outbox_events_22  (cost=4.17..11.28 rows=3 width=56) (actual time=0.002..0.002 rows=0 loops=1)
+                     Recheck Cond: (aggregate_id = 12345)
+                     Buffers: shared hit=2
+                     ->  Bitmap Index Scan on outbox_events_p20261204_aggregate_id_id_idx  (cost=0.00..4.17 rows=3 width=0) (actual time=0.002..0.002 rows=0 loops=1)
+                           Index Cond: (aggregate_id = 12345)
+                           Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=151
+ Planning Time: 0.708 ms
+ Execution Time: 6.829 ms
+(135 rows)
+
+=== READ окно по created_at, 5 минут, 2 суток назад (pruning до одной партиции) ===
+                                                                                        QUERY PLAN                                                                                        
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.29..22.99 rows=200 width=38) (actual time=0.633..0.787 rows=200 loops=1)
+   Buffers: shared hit=18
+   ->  Index Scan using outbox_events_p20261125_created_at_idx on outbox_events_p20261125 outbox_events  (cost=0.29..40.35 rows=353 width=38) (actual time=0.632..0.773 rows=200 loops=1)
+         Index Cond: ((created_at >= '2026-11-25 21:29:22+00'::timestamp with time zone) AND (created_at < '2026-11-25 21:34:22+00'::timestamp with time zone))
+         Buffers: shared hit=18
+ Planning:
+   Buffers: shared hit=22
+ Planning Time: 0.128 ms
+ Execution Time: 0.800 ms
+(9 rows)
+
+=== READ окно по created_at, 5 минут, в старом дне (до порога очистки) ===
+                                                                                            QUERY PLAN                                                                                            
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=4.51..118.20 rows=200 width=40) (actual time=0.019..0.440 rows=200 loops=1)
+   Buffers: shared hit=17
+   ->  Append  (cost=4.51..213.71 rows=368 width=40) (actual time=0.019..0.426 rows=200 loops=1)
+         Buffers: shared hit=17
+         Subplans Removed: 18
+         ->  Index Scan using outbox_events_p20261116_created_at_idx on outbox_events_p20261116 outbox_events_1  (cost=0.29..39.17 rows=344 width=39) (actual time=0.018..0.413 rows=200 loops=1)
+               Index Cond: ((created_at >= '2026-11-16 00:00:00+00'::timestamp with time zone) AND (created_at < ('2026-11-16 00:00:00+00'::timestamp with time zone + '00:05:00'::interval)))
+               Buffers: shared hit=17
+ Planning:
+   Buffers: shared hit=105
+ Planning Time: 3.975 ms
+ Execution Time: 0.467 ms
+(12 rows)
+
+=== INSERT одной строки (ROLLBACK) ===
+BEGIN
+                                              QUERY PLAN                                               
+-------------------------------------------------------------------------------------------------------
+ Insert on outbox_events  (cost=0.00..0.01 rows=1 width=100) (actual time=2.344..2.347 rows=1 loops=1)
+   Buffers: shared hit=24 dirtied=1
+   ->  Result  (cost=0.00..0.01 rows=1 width=100) (actual time=0.530..0.531 rows=1 loops=1)
+         Buffers: shared hit=10
+ Planning Time: 0.030 ms
+ Execution Time: 2.377 ms
+(6 rows)
+
+ROLLBACK
+=== DELETE очистки: один батч 10000 обработанных старше порога (ROLLBACK) ===
+BEGIN
+                                                                                                       QUERY PLAN                                                                                                       
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Delete on outbox_events  (cost=2428.75..127363.04 rows=10000 width=42) (actual time=225.120..5609.254 rows=10000 loops=1)
+   Delete on outbox_events_p20261113 outbox_events_1
+   Delete on outbox_events_p20261114 outbox_events_2
+   Delete on outbox_events_p20261115 outbox_events_3
+   Delete on outbox_events_p20261116 outbox_events_4
+   Delete on outbox_events_p20261117 outbox_events_5
+   Delete on outbox_events_p20261118 outbox_events_6
+   Delete on outbox_events_p20261119 outbox_events_7
+   Delete on outbox_events_p20261120 outbox_events_8
+   Delete on outbox_events_p20261121 outbox_events_9
+   Delete on outbox_events_p20261122 outbox_events_10
+   Delete on outbox_events_p20261123 outbox_events_11
+   Delete on outbox_events_p20261124 outbox_events_12
+   Delete on outbox_events_p20261125 outbox_events_13
+   Delete on outbox_events_p20261126 outbox_events_14
+   Delete on outbox_events_p20261127 outbox_events_15
+   Delete on outbox_events_p20261128 outbox_events_16
+   Delete on outbox_events_p20261129 outbox_events_17
+   Delete on outbox_events_p20261130 outbox_events_18
+   Delete on outbox_events_p20261201 outbox_events_19
+   Delete on outbox_events_p20261202 outbox_events_20
+   Delete on outbox_events_p20261203 outbox_events_21
+   Delete on outbox_events_p20261204 outbox_events_22
+   Buffers: shared hit=35342 read=85512
+   ->  Hash Semi Join  (cost=2428.75..127363.04 rows=10000 width=42) (actual time=225.079..5601.008 rows=10000 loops=1)
+         Hash Cond: (outbox_events.id = "ANY_subquery".id)
+         Buffers: shared hit=15342 read=85512
+         ->  Append  (cost=0.00..121142.52 rows=1402104 width=18) (actual time=55.492..5067.762 rows=1400000 loops=1)
+               Buffers: shared hit=14569 read=85512
+               ->  Seq Scan on outbox_events_p20261113 outbox_events_1  (cost=0.00..872.61 rows=10461 width=18) (actual time=55.490..61.608 rows=10461 loops=1)
+                     Buffers: shared hit=768
+               ->  Seq Scan on outbox_events_p20261114 outbox_events_2  (cost=0.00..8143.00 rows=100000 width=18) (actual time=0.056..1010.285 rows=100000 loops=1)
+                     Buffers: shared hit=38 read=7105
+               ->  Seq Scan on outbox_events_p20261115 outbox_events_3  (cost=0.00..8143.00 rows=100000 width=18) (actual time=0.339..687.026 rows=100000 loops=1)
+                     Buffers: shared hit=33 read=7110
+               ->  Seq Scan on outbox_events_p20261116 outbox_events_4  (cost=0.00..8143.00 rows=100000 width=18) (actual time=0.259..584.263 rows=100000 loops=1)
+                     Buffers: shared hit=47 read=7096
+               ->  Seq Scan on outbox_events_p20261117 outbox_events_5  (cost=0.00..8143.00 rows=100000 width=18) (actual time=0.454..481.497 rows=100000 loops=1)
+                     Buffers: shared hit=437 read=6706
+               ->  Seq Scan on outbox_events_p20261118 outbox_events_6  (cost=0.00..8143.00 rows=100000 width=18) (actual time=0.153..201.641 rows=100000 loops=1)
+                     Buffers: shared hit=425 read=6718
+               ->  Seq Scan on outbox_events_p20261119 outbox_events_7  (cost=0.00..8143.00 rows=100000 width=18) (actual time=0.134..130.144 rows=100000 loops=1)
+                     Buffers: shared hit=425 read=6718
+               ->  Seq Scan on outbox_events_p20261120 outbox_events_8  (cost=0.00..8143.00 rows=100000 width=18) (actual time=0.253..166.102 rows=100000 loops=1)
+                     Buffers: shared hit=34 read=7109
+               ->  Seq Scan on outbox_events_p20261121 outbox_events_9  (cost=0.00..8143.00 rows=100000 width=18) (actual time=0.113..249.985 rows=100000 loops=1)
+                     Buffers: shared hit=32 read=7111
+               ->  Seq Scan on outbox_events_p20261122 outbox_events_10  (cost=0.00..8143.00 rows=100000 width=18) (actual time=0.249..343.828 rows=100000 loops=1)
+                     Buffers: shared hit=35 read=7108
+               ->  Seq Scan on outbox_events_p20261123 outbox_events_11  (cost=0.00..8143.00 rows=100000 width=18) (actual time=0.156..142.075 rows=100000 loops=1)
+                     Buffers: shared hit=33 read=7110
+               ->  Seq Scan on outbox_events_p20261124 outbox_events_12  (cost=0.00..8160.10 rows=100210 width=18) (actual time=0.684..129.490 rows=100000 loops=1)
+                     Buffers: shared hit=147 read=7011
+               ->  Seq Scan on outbox_events_p20261125 outbox_events_13  (cost=0.00..8143.00 rows=100000 width=18) (actual time=0.111..68.066 rows=100000 loops=1)
+                     Buffers: shared hit=48 read=7095
+               ->  Seq Scan on outbox_events_p20261126 outbox_events_14  (cost=0.00..8143.00 rows=100000 width=18) (actual time=0.171..359.012 rows=100000 loops=1)
+                     Buffers: shared hit=5639 read=1504
+               ->  Seq Scan on outbox_events_p20261127 outbox_events_15  (cost=0.00..7334.39 rows=89539 width=18) (actual time=0.416..316.463 rows=89539 loops=1)
+                     Buffers: shared hit=6428 read=11
+               ->  Seq Scan on outbox_events_p20261128 outbox_events_16  (cost=0.00..0.00 rows=1 width=18) (actual time=0.033..0.033 rows=0 loops=1)
+               ->  Seq Scan on outbox_events_p20261129 outbox_events_17  (cost=0.00..0.00 rows=1 width=18) (actual time=0.036..0.061 rows=0 loops=1)
+               ->  Seq Scan on outbox_events_p20261130 outbox_events_18  (cost=0.00..0.00 rows=1 width=18) (actual time=0.029..0.029 rows=0 loops=1)
+               ->  Seq Scan on outbox_events_p20261201 outbox_events_19  (cost=0.00..0.00 rows=1 width=18) (actual time=0.005..0.005 rows=0 loops=1)
+               ->  Seq Scan on outbox_events_p20261202 outbox_events_20  (cost=0.00..16.30 rows=630 width=18) (actual time=0.136..0.136 rows=0 loops=1)
+               ->  Seq Scan on outbox_events_p20261203 outbox_events_21  (cost=0.00..16.30 rows=630 width=18) (actual time=0.575..0.575 rows=0 loops=1)
+               ->  Seq Scan on outbox_events_p20261204 outbox_events_22  (cost=0.00..16.30 rows=630 width=18) (actual time=0.534..0.534 rows=0 loops=1)
+         ->  Hash  (cost=2303.75..2303.75 rows=10000 width=40) (actual time=169.460..170.887 rows=10000 loops=1)
+               Buckets: 16384  Batches: 1  Memory Usage: 832kB
+               Buffers: shared hit=773
+               ->  Subquery Scan on "ANY_subquery"  (cost=2.14..2303.75 rows=10000 width=40) (actual time=0.387..167.208 rows=10000 loops=1)
+                     Buffers: shared hit=773
+                     ->  Limit  (cost=2.14..2203.75 rows=10000 width=8) (actual time=0.378..164.449 rows=10000 loops=1)
+                           Buffers: shared hit=773
+                           ->  Merge Append  (cost=2.14..134138.74 rows=609265 width=8) (actual time=0.368..163.559 rows=10000 loops=1)
+                                 Sort Key: outbox_events_23.id
+                                 Buffers: shared hit=773
+                                 ->  Index Scan using outbox_events_p20261113_pkey on outbox_events_p20261113 outbox_events_24  (cost=0.29..2155.19 rows=10461 width=8) (actual time=0.021..160.693 rows=10000 loops=1)
+                                       Index Cond: ((id > 0) AND (created_at < '2026-11-20 00:00:00+00'::timestamp with time zone))
+                                       Filter: (processed_at IS NOT NULL)
+                                       Buffers: shared hit=755
+                                 ->  Index Scan using outbox_events_p20261114_pkey on outbox_events_p20261114 outbox_events_25  (cost=0.29..20064.17 rows=100000 width=8) (actual time=0.261..0.267 rows=1 loops=1)
+                                       Index Cond: ((id > 0) AND (created_at < '2026-11-20 00:00:00+00'::timestamp with time zone))
+                                       Filter: (processed_at IS NOT NULL)
+                                       Buffers: shared hit=3
+                                 ->  Index Scan using outbox_events_p20261115_pkey on outbox_events_p20261115 outbox_events_26  (cost=0.29..20064.17 rows=100000 width=8) (actual time=0.025..0.359 rows=1 loops=1)
+                                       Index Cond: ((id > 0) AND (created_at < '2026-11-20 00:00:00+00'::timestamp with time zone))
+                                       Filter: (processed_at IS NOT NULL)
+                                       Buffers: shared hit=3
+                                 ->  Index Scan using outbox_events_p20261116_pkey on outbox_events_p20261116 outbox_events_27  (cost=0.29..20064.17 rows=100000 width=8) (actual time=0.013..0.108 rows=1 loops=1)
+                                       Index Cond: ((id > 0) AND (created_at < '2026-11-20 00:00:00+00'::timestamp with time zone))
+                                       Filter: (processed_at IS NOT NULL)
+                                       Buffers: shared hit=3
+                                 ->  Index Scan using outbox_events_p20261117_pkey on outbox_events_p20261117 outbox_events_28  (cost=0.29..20064.17 rows=99547 width=8) (actual time=0.016..0.021 rows=1 loops=1)
+                                       Index Cond: ((id > 0) AND (created_at < '2026-11-20 00:00:00+00'::timestamp with time zone))
+                                       Filter: (processed_at IS NOT NULL)
+                                       Buffers: shared hit=3
+                                 ->  Index Scan using outbox_events_p20261118_pkey on outbox_events_p20261118 outbox_events_29  (cost=0.29..20064.17 rows=99620 width=8) (actual time=0.016..0.019 rows=1 loops=1)
+                                       Index Cond: ((id > 0) AND (created_at < '2026-11-20 00:00:00+00'::timestamp with time zone))
+                                       Filter: (processed_at IS NOT NULL)
+                                       Buffers: shared hit=3
+                                 ->  Index Scan using outbox_events_p20261119_pkey on outbox_events_p20261119 outbox_events_30  (cost=0.29..20064.17 rows=99637 width=8) (actual time=0.013..0.040 rows=1 loops=1)
+                                       Index Cond: ((id > 0) AND (created_at < '2026-11-20 00:00:00+00'::timestamp with time zone))
+                                       Filter: (processed_at IS NOT NULL)
+                                       Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=101
+ Planning Time: 9.267 ms
+ JIT:
+   Functions: 116
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 5.671 ms, Inlining 0.000 ms, Optimization 5.192 ms, Emission 51.981 ms, Total 62.843 ms
+ Execution Time: 5808.422 ms
+(112 rows)
+
+ROLLBACK

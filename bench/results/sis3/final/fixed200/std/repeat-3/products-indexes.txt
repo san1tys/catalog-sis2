@@ -1,0 +1,3 @@
+products_brand_price_idx 39 MB
+products_cat_price_idx 39 MB
+products_pkey 22 MB

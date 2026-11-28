@@ -1,0 +1,209 @@
+#### прогон 1 (сразу после восстановления, кэш холодный)
+=== GET: GetProduct, id=515151 (активный) ===
+                                                        QUERY PLAN                                                        
+--------------------------------------------------------------------------------------------------------------------------
+ Index Scan using products_pkey on products  (cost=0.42..8.44 rows=1 width=315) (actual time=0.273..0.273 rows=1 loops=1)
+   Index Cond: (id = 515151)
+   Buffers: shared hit=3 read=4
+ Planning:
+   Buffers: shared hit=92 read=5
+ Planning Time: 1.382 ms
+ Execution Time: 0.411 ms
+(7 rows)
+
+=== SEARCH 1/4: category=5, sort=newest (50% поиска) ===
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..32.77 rows=25 width=104) (actual time=0.651..1.259 rows=25 loops=1)
+   Buffers: shared hit=27 read=1
+   ->  Index Scan Backward using products_pkey on products  (cost=0.42..77190.98 rows=59654 width=104) (actual time=0.650..1.256 rows=25 loops=1)
+         Filter: ((status = 'active'::text) AND (category_id = 5))
+         Rows Removed by Filter: 391
+         Buffers: shared hit=27 read=1
+ Planning:
+   Buffers: shared hit=18
+ Planning Time: 0.198 ms
+ Execution Time: 1.353 ms
+(10 rows)
+
+=== SEARCH 2/4: category=5, sort=price_asc (30%) ===
+                                                                 QUERY PLAN                                                                  
+---------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=53397.74..53400.65 rows=25 width=104) (actual time=512.604..522.357 rows=25 loops=1)
+   Buffers: shared hit=15326 read=30001
+   ->  Gather Merge  (cost=53397.74..59197.87 rows=49712 width=104) (actual time=512.592..522.340 rows=25 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=15326 read=30001
+         ->  Sort  (cost=52397.71..52459.85 rows=24856 width=104) (actual time=505.023..505.043 rows=21 loops=3)
+               Sort Key: price_minor, id
+               Sort Method: top-N heapsort  Memory: 29kB
+               Buffers: shared hit=15326 read=30001
+               Worker 0:  Sort Method: top-N heapsort  Memory: 29kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 31kB
+               ->  Parallel Seq Scan on products  (cost=0.00..51696.29 rows=24856 width=104) (actual time=0.123..491.991 rows=20489 loops=3)
+                     Filter: ((status = 'active'::text) AND (category_id = 5))
+                     Rows Removed by Filter: 323153
+                     Buffers: shared hit=15252 read=30001
+ Planning:
+   Buffers: shared hit=5
+ Planning Time: 0.117 ms
+ Execution Time: 522.502 ms
+(20 rows)
+
+=== SEARCH 3/4: brand=3, цена 150000..350000 minor, price_asc (10%) ===
+                                                                QUERY PLAN                                                                 
+-------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=54947.87..54950.79 rows=25 width=104) (actual time=652.787..721.593 rows=25 loops=1)
+   Buffers: shared hit=15422 read=29905
+   ->  Gather Merge  (cost=54947.87..55806.13 rows=7356 width=104) (actual time=652.382..721.180 rows=25 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=15422 read=29905
+         ->  Sort  (cost=53947.85..53957.04 rows=3678 width=104) (actual time=623.876..624.035 rows=20 loops=3)
+               Sort Key: price_minor, id
+               Sort Method: top-N heapsort  Memory: 30kB
+               Buffers: shared hit=15422 read=29905
+               Worker 0:  Sort Method: top-N heapsort  Memory: 30kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 30kB
+               ->  Parallel Seq Scan on products  (cost=0.00..53844.06 rows=3678 width=104) (actual time=0.705..618.241 rows=3022 loops=3)
+                     Filter: ((price_minor >= 150000) AND (price_minor <= 350000) AND (status = 'active'::text) AND (brand_id = 3))
+                     Rows Removed by Filter: 340621
+                     Buffers: shared hit=15348 read=29905
+ Planning:
+   Buffers: shared hit=6
+ Planning Time: 0.548 ms
+ Execution Time: 722.822 ms
+(20 rows)
+
+=== SEARCH 4/4: q=Phone, relevance (id ASC) (10%) ===
+                                                                QUERY PLAN                                                                
+------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..9.52 rows=25 width=104) (actual time=0.481..1.499 rows=25 loops=1)
+   Buffers: shared hit=1 read=7
+   ->  Index Scan using products_pkey on products  (cost=0.42..77190.98 rows=212077 width=104) (actual time=0.463..1.476 rows=25 loops=1)
+         Filter: ((title ~~* '%Phone%'::text) AND (status = 'active'::text))
+         Rows Removed by Filter: 87
+         Buffers: shared hit=1 read=7
+ Planning Time: 4.225 ms
+ Execution Time: 1.571 ms
+(8 rows)
+
+=== SEARCH 4b: q=Brand007 (редкое слово, id ASC) ===
+                                                               QUERY PLAN                                                                
+-----------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..64.12 rows=25 width=104) (actual time=0.260..7.131 rows=25 loops=1)
+   Buffers: shared hit=8 read=36
+   ->  Index Scan using products_pkey on products  (cost=0.42..77190.98 rows=30297 width=104) (actual time=0.259..7.123 rows=25 loops=1)
+         Filter: ((title ~~* '%Brand007%'::text) AND (status = 'active'::text))
+         Rows Removed by Filter: 855
+         Buffers: shared hit=8 read=36
+ Planning Time: 0.179 ms
+ Execution Time: 7.245 ms
+(8 rows)
+
+
+#### прогон 2 (тёплый)
+=== GET: GetProduct, id=515151 (активный) ===
+                                                        QUERY PLAN                                                        
+--------------------------------------------------------------------------------------------------------------------------
+ Index Scan using products_pkey on products  (cost=0.42..8.44 rows=1 width=315) (actual time=0.033..0.034 rows=1 loops=1)
+   Index Cond: (id = 515151)
+   Buffers: shared hit=7
+ Planning:
+   Buffers: shared hit=97
+ Planning Time: 0.399 ms
+ Execution Time: 0.086 ms
+(7 rows)
+
+=== SEARCH 1/4: category=5, sort=newest (50% поиска) ===
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..32.77 rows=25 width=104) (actual time=0.060..0.200 rows=25 loops=1)
+   Buffers: shared hit=28
+   ->  Index Scan Backward using products_pkey on products  (cost=0.42..77190.98 rows=59654 width=104) (actual time=0.060..0.197 rows=25 loops=1)
+         Filter: ((status = 'active'::text) AND (category_id = 5))
+         Rows Removed by Filter: 391
+         Buffers: shared hit=28
+ Planning:
+   Buffers: shared hit=18
+ Planning Time: 0.100 ms
+ Execution Time: 0.226 ms
+(10 rows)
+
+=== SEARCH 2/4: category=5, sort=price_asc (30%) ===
+                                                                  QUERY PLAN                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=53397.74..53400.65 rows=25 width=104) (actual time=2107.827..2221.447 rows=25 loops=1)
+   Buffers: shared hit=15557 read=29770
+   ->  Gather Merge  (cost=53397.74..59197.87 rows=49712 width=104) (actual time=2107.812..2221.425 rows=25 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=15557 read=29770
+         ->  Sort  (cost=52397.71..52459.85 rows=24856 width=104) (actual time=2094.974..2094.984 rows=19 loops=3)
+               Sort Key: price_minor, id
+               Sort Method: top-N heapsort  Memory: 29kB
+               Buffers: shared hit=15557 read=29770
+               Worker 0:  Sort Method: top-N heapsort  Memory: 29kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 30kB
+               ->  Parallel Seq Scan on products  (cost=0.00..51696.29 rows=24856 width=104) (actual time=0.216..2016.267 rows=20489 loops=3)
+                     Filter: ((status = 'active'::text) AND (category_id = 5))
+                     Rows Removed by Filter: 323153
+                     Buffers: shared hit=15483 read=29770
+ Planning:
+   Buffers: shared hit=5
+ Planning Time: 0.073 ms
+ Execution Time: 2221.647 ms
+(20 rows)
+
+=== SEARCH 3/4: brand=3, цена 150000..350000 minor, price_asc (10%) ===
+                                                                 QUERY PLAN                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=54947.87..54950.79 rows=25 width=104) (actual time=3695.241..4015.288 rows=25 loops=1)
+   Buffers: shared hit=15653 read=29674
+   ->  Gather Merge  (cost=54947.87..55806.13 rows=7356 width=104) (actual time=3693.771..4013.710 rows=25 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=15653 read=29674
+         ->  Sort  (cost=53947.85..53957.04 rows=3678 width=104) (actual time=3562.204..3563.886 rows=20 loops=3)
+               Sort Key: price_minor, id
+               Sort Method: top-N heapsort  Memory: 30kB
+               Buffers: shared hit=15653 read=29674
+               Worker 0:  Sort Method: top-N heapsort  Memory: 30kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 30kB
+               ->  Parallel Seq Scan on products  (cost=0.00..53844.06 rows=3678 width=104) (actual time=0.958..3550.023 rows=3022 loops=3)
+                     Filter: ((price_minor >= 150000) AND (price_minor <= 350000) AND (status = 'active'::text) AND (brand_id = 3))
+                     Rows Removed by Filter: 340621
+                     Buffers: shared hit=15579 read=29674
+ Planning:
+   Buffers: shared hit=6
+ Planning Time: 33.394 ms
+ Execution Time: 4018.658 ms
+(20 rows)
+
+=== SEARCH 4/4: q=Phone, relevance (id ASC) (10%) ===
+                                                                QUERY PLAN                                                                
+------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..9.52 rows=25 width=104) (actual time=0.834..1.064 rows=25 loops=1)
+   Buffers: shared hit=8
+   ->  Index Scan using products_pkey on products  (cost=0.42..77190.98 rows=212077 width=104) (actual time=0.820..1.048 rows=25 loops=1)
+         Filter: ((title ~~* '%Phone%'::text) AND (status = 'active'::text))
+         Rows Removed by Filter: 87
+         Buffers: shared hit=8
+ Planning Time: 8.904 ms
+ Execution Time: 1.188 ms
+(8 rows)
+
+=== SEARCH 4b: q=Brand007 (редкое слово, id ASC) ===
+                                                                QUERY PLAN                                                                
+------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..64.12 rows=25 width=104) (actual time=0.141..48.785 rows=25 loops=1)
+   Buffers: shared hit=44
+   ->  Index Scan using products_pkey on products  (cost=0.42..77190.98 rows=30297 width=104) (actual time=0.140..48.773 rows=25 loops=1)
+         Filter: ((title ~~* '%Brand007%'::text) AND (status = 'active'::text))
+         Rows Removed by Filter: 855
+         Buffers: shared hit=44
+ Planning Time: 1.764 ms
+ Execution Time: 48.983 ms
+(8 rows)
+

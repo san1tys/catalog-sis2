@@ -1,0 +1,147 @@
+{
+ "window_utc_epoch": {
+  "load_start": 1795793555,
+  "measure_start": 1795793570.0,
+  "end": 1795793690
+ },
+ "measured_window_stats": {
+  "time_wait_api_ns": {
+   "n": 120,
+   "max": 0.0,
+   "mean": 0.0,
+   "p95": 0.0,
+   "min": 0.0
+  },
+  "established_api_ns": {
+   "n": 120,
+   "max": 34.0,
+   "mean": 34.0,
+   "p95": 34.0,
+   "min": 34.0
+  },
+  "time_wait_db_ns": {
+   "n": 120,
+   "max": 0.0,
+   "mean": 0.0,
+   "p95": 0.0,
+   "min": 0.0
+  },
+  "established_db_ns": {
+   "n": 120,
+   "max": 16.0,
+   "mean": 16.0,
+   "p95": 16.0,
+   "min": 16.0
+  },
+  "pg_conns_datname_catalog": {
+   "n": 122,
+   "max": 16.0,
+   "mean": 16.0,
+   "p95": 16.0,
+   "min": 16.0
+  },
+  "pg_conns_active": {
+   "n": 122,
+   "max": 5.0,
+   "mean": 1.43,
+   "p95": 4.0,
+   "min": 0.0
+  },
+  "vm_cpu_busy_pct": {
+   "n": 120,
+   "max": 69.26345609065156,
+   "mean": 58.02,
+   "p95": 65.26,
+   "min": 49.78102189781022
+  },
+  "time_wait_pgbouncer_ns": {
+   "n": 120,
+   "max": 1.0,
+   "mean": 0.33,
+   "p95": 1.0,
+   "min": 0.0
+  },
+  "established_pgbouncer_ns": {
+   "n": 120,
+   "max": 33.0,
+   "mean": 33.0,
+   "p95": 33.0,
+   "min": 33.0
+  },
+  "pgbouncer_cl_active": {
+   "n": 122,
+   "max": 17.0,
+   "mean": 17.0,
+   "p95": 17.0,
+   "min": 17.0
+  },
+  "pgbouncer_cl_waiting": {
+   "n": 122,
+   "max": 0.0,
+   "mean": 0.0,
+   "p95": 0.0,
+   "min": 0.0
+  },
+  "pgbouncer_sv_active": {
+   "n": 122,
+   "max": 15.0,
+   "mean": 6.45,
+   "p95": 12.95,
+   "min": 0.0
+  },
+  "pgbouncer_sv_idle": {
+   "n": 122,
+   "max": 16.0,
+   "mean": 9.55,
+   "p95": 16.0,
+   "min": 1.0
+  },
+  "pgbouncer_sv_used": {
+   "n": 122,
+   "max": 0.0,
+   "mean": 0.0,
+   "p95": 0.0,
+   "min": 0.0
+  },
+  "pgbouncer_maxwait": {
+   "n": 122,
+   "max": 0.0,
+   "mean": 0.0,
+   "p95": 0.0,
+   "min": 0.0
+  }
+ },
+ "diag": {
+  "classes": {},
+  "sites": {},
+  "pool": {
+   "acquired": "0",
+   "idle": "17",
+   "total": "17",
+   "max": "20",
+   "acquire_count": "773304",
+   "empty_acquire": "17",
+   "canceled_acquire": "0",
+   "acquire_dur_total": "3.031s",
+   "new_conns": "17",
+   "lifetime_destroy": "0",
+   "idle_destroy": "0"
+  },
+  "n503": 0,
+  "n504": 0,
+  "samples": [],
+  "final_line": "final diag-summary: n503=0 n504(deadline/cancel)=0 classes{} sites{} pool{acquired=0 idle=17 total=17 max=20 acquire_count=773304 empty_acquire=17 canceled_acquire=0 acquire_dur_total=3.031s new_conns=17 lifetime_destroy=0 idle_destroy=0}"
+ },
+ "correlation": {
+  "pearson_503_per_s_vs_tw_api": null,
+  "pearson_503_per_5s_vs_max_tw_api": null,
+  "pearson_503_per_s_vs_tw_db": null,
+  "pearson_503_per_5s_vs_max_tw_db": null,
+  "pearson_503_per_s_vs_pg_conns": null,
+  "pearson_503_per_5s_vs_max_pg_conns": null,
+  "pearson_503_per_s_vs_cpu_busy": null,
+  "pearson_503_per_5s_vs_max_cpu_busy": null
+ },
+ "seconds_with_503": 0,
+ "seconds_total": 121
+}

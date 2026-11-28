@@ -1,0 +1,60 @@
+=== DELETE батч 10000 внутри партиции outbox_events_p20261118 (дневная партиция с недоставленными; ROLLBACK), 1-й и 2-й запуск ===
+BEGIN
+                                                                                                        QUERY PLAN                                                                                                         
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Delete on outbox_events_p20261118  (cost=2251.76..10816.51 rows=10000 width=38) (actual time=86.412..544.046 rows=10000 loops=1)
+   Buffers: shared hit=21439 read=7229 dirtied=718 written=675
+   ->  Hash Semi Join  (cost=2251.76..10816.51 rows=10000 width=38) (actual time=86.158..519.936 rows=10000 loops=1)
+         Hash Cond: (outbox_events_p20261118.id = "ANY_subquery".id)
+         Buffers: shared hit=722 read=7229 written=675
+         ->  Seq Scan on outbox_events_p20261118  (cost=0.00..8191.00 rows=100000 width=14) (actual time=0.026..415.151 rows=100000 loops=1)
+               Buffers: shared hit=716 read=6475 written=32
+         ->  Hash  (cost=2126.76..2126.76 rows=10000 width=40) (actual time=86.088..86.090 rows=10000 loops=1)
+               Buckets: 16384  Batches: 1  Memory Usage: 832kB
+               Buffers: shared hit=6 read=754 written=643
+               ->  Subquery Scan on "ANY_subquery"  (cost=0.29..2126.76 rows=10000 width=40) (actual time=0.033..81.157 rows=10000 loops=1)
+                     Buffers: shared hit=6 read=754 written=643
+                     ->  Limit  (cost=0.29..2026.76 rows=10000 width=8) (actual time=0.021..79.522 rows=10000 loops=1)
+                           Buffers: shared hit=6 read=754 written=643
+                           ->  Index Scan using outbox_events_p20261118_pkey on outbox_events_p20261118 outbox_events_p20261118_1  (cost=0.29..20175.17 rows=99557 width=8) (actual time=0.020..78.786 rows=10000 loops=1)
+                                 Index Cond: ((id > 0) AND (created_at < '2026-11-20 00:00:00+00'::timestamp with time zone))
+                                 Filter: (processed_at IS NOT NULL)
+                                 Rows Removed by Filter: 37
+                                 Buffers: shared hit=6 read=754 written=643
+ Planning:
+   Buffers: shared hit=129 read=10
+ Planning Time: 3.890 ms
+ Execution Time: 545.460 ms
+(23 rows)
+
+ROLLBACK
+BEGIN
+                                                                                                        QUERY PLAN                                                                                                        
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Delete on outbox_events_p20261118  (cost=2251.76..10816.51 rows=10000 width=38) (actual time=5.217..34.437 rows=10000 loops=1)
+   Buffers: shared hit=21507 read=6441
+   ->  Hash Semi Join  (cost=2251.76..10816.51 rows=10000 width=38) (actual time=5.186..31.002 rows=10000 loops=1)
+         Hash Cond: (outbox_events_p20261118.id = "ANY_subquery".id)
+         Buffers: shared hit=1507 read=6441
+         ->  Seq Scan on outbox_events_p20261118  (cost=0.00..8191.00 rows=100000 width=14) (actual time=0.004..17.601 rows=100000 loops=1)
+               Buffers: shared hit=750 read=6441
+         ->  Hash  (cost=2126.76..2126.76 rows=10000 width=40) (actual time=5.172..5.174 rows=10000 loops=1)
+               Buckets: 16384  Batches: 1  Memory Usage: 832kB
+               Buffers: shared hit=757
+               ->  Subquery Scan on "ANY_subquery"  (cost=0.29..2126.76 rows=10000 width=40) (actual time=0.012..4.249 rows=10000 loops=1)
+                     Buffers: shared hit=757
+                     ->  Limit  (cost=0.29..2026.76 rows=10000 width=8) (actual time=0.009..2.932 rows=10000 loops=1)
+                           Buffers: shared hit=757
+                           ->  Index Scan using outbox_events_p20261118_pkey on outbox_events_p20261118 outbox_events_p20261118_1  (cost=0.29..20175.17 rows=99557 width=8) (actual time=0.008..2.271 rows=10000 loops=1)
+                                 Index Cond: ((id > 0) AND (created_at < '2026-11-20 00:00:00+00'::timestamp with time zone))
+                                 Filter: (processed_at IS NOT NULL)
+                                 Rows Removed by Filter: 37
+                                 Buffers: shared hit=757
+ Planning:
+   Buffers: shared hit=14
+ Planning Time: 0.202 ms
+ Execution Time: 34.747 ms
+(23 rows)
+
+ROLLBACK
+=== то же для plain-таблицы: см. explain.txt (DELETE очистки) ===

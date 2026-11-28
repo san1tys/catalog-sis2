@@ -1,0 +1,1 @@
+maintain: ahead=7 создано партиций=3 [outbox_events_p20261202 outbox_events_p20261203 outbox_events_p20261204]

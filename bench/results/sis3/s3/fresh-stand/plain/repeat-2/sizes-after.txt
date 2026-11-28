@@ -1,0 +1,5 @@
+    relname    | total  | n_live_tup | n_dead_tup | autovacuum_count | vacuum_count 
+---------------+--------+------------+------------+------------------+--------------
+ outbox_events | 982 MB |     817431 |          0 |                0 |            1
+(1 row)
+

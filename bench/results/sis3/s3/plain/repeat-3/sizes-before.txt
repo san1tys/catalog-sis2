@@ -1,0 +1,6 @@
+    relname    | relkind | total  |    heap    
+---------------+---------+--------+------------
+ outbox_events | r       | 885 MB | 782 MB
+ s3_meta       | r       | 64 kB  | 8192 bytes
+(2 rows)
+

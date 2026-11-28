@@ -1,0 +1,2 @@
+mode=std
+conc=16 read_rate=10000 write_rate=20 max_inflight=2000 warmup=15s duration=60s max_id=1030927

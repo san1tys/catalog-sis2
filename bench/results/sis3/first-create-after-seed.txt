@@ -1,0 +1,4 @@
+== Create на эталонной копии (2 млн): ожидаем id=2000001
+{"id":2000001,"category_id":2,"title":"First after seed","brand_id":1,"description":"","price_minor":100,"currency":"KZT","in_stock":false,"status":"active","version":1,"updated_at":"2026-11-27T09:52:
+== повтор с тем же ключом -> тот же id
+{"id":2000001,"category_id":2,"title":"First after seed","brand_id":1,"descripti

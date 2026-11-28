@@ -1,0 +1,5 @@
+ok  	github.com/adilbek/catalog-sis2/internal/client	1.384s
+ok  	github.com/adilbek/catalog-sis2/internal/cursor	1.873s
+ok  	github.com/adilbek/catalog-sis2/internal/e2e	2.198s
+ok  	github.com/adilbek/catalog-sis2/internal/store/memory	2.040s
+ok  	github.com/adilbek/catalog-sis2/internal/store/postgres	2.631s

@@ -1,0 +1,14 @@
+autovacuum=on
+checkpoint_timeout=300 (ед. s)
+effective_cache_size=524288 (ед. 8kB)
+fsync=on
+jit=on
+max_connections=100
+max_parallel_workers_per_gather=2
+max_wal_size=1024 (ед. MB)
+random_page_cost=4
+server_version=16.16 (Debian 16.16-1.pgdg13+1)
+shared_buffers=16384 (ед. 8kB)
+synchronous_commit=on
+wal_compression=off
+work_mem=4096 (ед. kB)

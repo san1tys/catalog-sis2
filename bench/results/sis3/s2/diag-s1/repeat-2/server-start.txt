@@ -1,0 +1,1 @@
+Catalog: REST http://[::]:8080, gRPC [::]:50051; store: postgres catalog@postgres:5432/catalog (сессия на операцию)

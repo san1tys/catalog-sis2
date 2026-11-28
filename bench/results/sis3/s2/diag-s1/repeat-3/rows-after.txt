@@ -1,0 +1,6 @@
+ products | hidden | max_id  | created_by_load 
+----------+--------+---------+-----------------
+  1031911 |  31001 | 1031911 |             984
+(1 row)
+
+sessions_now|6

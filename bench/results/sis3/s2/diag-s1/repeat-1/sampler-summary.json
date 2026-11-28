@@ -1,0 +1,104 @@
+{
+ "window_utc_epoch": {
+  "load_start": 1795791454,
+  "measure_start": 1795791469.0,
+  "end": 1795791589
+ },
+ "measured_window_stats": {
+  "time_wait_api_ns": {
+   "n": 102,
+   "max": 28230.0,
+   "mean": 24276.09,
+   "p95": 28230.0,
+   "min": 8882.0
+  },
+  "established_api_ns": {
+   "n": 102,
+   "max": 39.0,
+   "mean": 27.68,
+   "p95": 33.0,
+   "min": 17.0
+  },
+  "time_wait_db_ns": {
+   "n": 116,
+   "max": 220.0,
+   "mean": 64.25,
+   "p95": 210.75,
+   "min": 2.0
+  },
+  "established_db_ns": {
+   "n": 116,
+   "max": 19.0,
+   "mean": 11.23,
+   "p95": 17.0,
+   "min": 0.0
+  },
+  "pg_conns_datname_catalog": {
+   "n": 122,
+   "max": 13.0,
+   "mean": 5.11,
+   "p95": 10.0,
+   "min": 0.0
+  },
+  "pg_conns_active": {
+   "n": 122,
+   "max": 6.0,
+   "mean": 1.11,
+   "p95": 4.0,
+   "min": 0.0
+  },
+  "vm_cpu_busy_pct": {
+   "n": 102,
+   "max": 98.4552008238929,
+   "mean": 81.13,
+   "p95": 97.66,
+   "min": 73.88688327316486
+  }
+ },
+ "diag": {
+  "classes": {
+   "503/cannot_assign_address(EADDRNOTAVAIL)": 1695
+  },
+  "sites": {
+   "connect": 1695
+  },
+  "pool": null,
+  "n503": 1695,
+  "n504": 0,
+  "samples": [
+   "diag-sample #1 status=503 site=connect class=cannot_assign_address(EADDRNOTAVAIL) type=*pgconn.ConnectError err=\"failed to connect to `user=catalog database=catalog`: 172.30.0.2:5432 (postgres): dial error: dial tcp 172.30.0.2:5432: connect: cannot assign requested address\"",
+   "diag-sample #2 status=503 site=connect class=cannot_assign_address(EADDRNOTAVAIL) type=*pgconn.ConnectError err=\"failed to connect to `user=catalog database=catalog`: 172.30.0.2:5432 (postgres): dial error: dial tcp 172.30.0.2:5432: connect: cannot assign requested address\"",
+   "diag-sample #3 status=503 site=connect class=cannot_assign_address(EADDRNOTAVAIL) type=*pgconn.ConnectError err=\"failed to connect to `user=catalog database=catalog`: 172.30.0.2:5432 (postgres): dial error: dial tcp 172.30.0.2:5432: connect: cannot assign requested address\"",
+   "diag-sample #4 status=503 site=connect class=cannot_assign_address(EADDRNOTAVAIL) type=*pgconn.ConnectError err=\"failed to connect to `user=catalog database=catalog`: 172.30.0.2:5432 (postgres): dial error: dial tcp 172.30.0.2:5432: connect: cannot assign requested address\"",
+   "diag-sample #5 status=503 site=connect class=cannot_assign_address(EADDRNOTAVAIL) type=*pgconn.ConnectError err=\"failed to connect to `user=catalog database=catalog`: 172.30.0.2:5432 (postgres): dial error: dial tcp 172.30.0.2:5432: connect: cannot assign requested address\"",
+   "diag-sample #6 status=503 site=connect class=cannot_assign_address(EADDRNOTAVAIL) type=*pgconn.ConnectError err=\"failed to connect to `user=catalog database=catalog`: 172.30.0.2:5432 (postgres): dial error: dial tcp 172.30.0.2:5432: connect: cannot assign requested address\"",
+   "diag-sample #7 status=503 site=connect class=cannot_assign_address(EADDRNOTAVAIL) type=*pgconn.ConnectError err=\"failed to connect to `user=catalog database=catalog`: 172.30.0.2:5432 (postgres): dial error: dial tcp 172.30.0.2:5432: connect: cannot assign requested address\"",
+   "diag-sample #8 status=503 site=connect class=cannot_assign_address(EADDRNOTAVAIL) type=*pgconn.ConnectError err=\"failed to connect to `user=catalog database=catalog`: 172.30.0.2:5432 (postgres): dial error: dial tcp 172.30.0.2:5432: connect: cannot assign requested address\"",
+   "diag-sample #9 status=503 site=connect class=cannot_assign_address(EADDRNOTAVAIL) type=*pgconn.ConnectError err=\"failed to connect to `user=catalog database=catalog`: 172.30.0.2:5432 (postgres): dial error: dial tcp 172.30.0.2:5432: connect: cannot assign requested address\"",
+   "diag-sample #10 status=503 site=connect class=cannot_assign_address(EADDRNOTAVAIL) type=*pgconn.ConnectError err=\"failed to connect to `user=catalog database=catalog`: 172.30.0.2:5432 (postgres): dial error: dial tcp 172.30.0.2:5432: connect: cannot assign requested address\"",
+   "diag-sample #11 status=503 site=connect class=cannot_assign_address(EADDRNOTAVAIL) type=*pgconn.ConnectError err=\"failed to connect to `user=catalog database=catalog`: 172.30.0.2:5432 (postgres): dial error: dial tcp 172.30.0.2:5432: connect: cannot assign requested address\"",
+   "diag-sample #12 status=503 site=connect class=cannot_assign_address(EADDRNOTAVAIL) type=*pgconn.ConnectError err=\"failed to connect to `user=catalog database=catalog`: 172.30.0.2:5432 (postgres): dial error: dial tcp 172.30.0.2:5432: connect: cannot assign requested address\"",
+   "diag-sample #13 status=503 site=connect class=cannot_assign_address(EADDRNOTAVAIL) type=*pgconn.ConnectError err=\"failed to connect to `user=catalog database=catalog`: 172.30.0.2:5432 (postgres): dial error: dial tcp 172.30.0.2:5432: connect: cannot assign requested address\"",
+   "diag-sample #14 status=503 site=connect class=cannot_assign_address(EADDRNOTAVAIL) type=*pgconn.ConnectError err=\"failed to connect to `user=catalog database=catalog`: 172.30.0.2:5432 (postgres): dial error: dial tcp 172.30.0.2:5432: connect: cannot assign requested address\"",
+   "diag-sample #15 status=503 site=connect class=cannot_assign_address(EADDRNOTAVAIL) type=*pgconn.ConnectError err=\"failed to connect to `user=catalog database=catalog`: 172.30.0.2:5432 (postgres): dial error: dial tcp 172.30.0.2:5432: connect: cannot assign requested address\"",
+   "diag-sample #16 status=503 site=connect class=cannot_assign_address(EADDRNOTAVAIL) type=*pgconn.ConnectError err=\"failed to connect to `user=catalog database=catalog`: 172.30.0.2:5432 (postgres): dial error: dial tcp 172.30.0.2:5432: connect: cannot assign requested address\"",
+   "diag-sample #17 status=503 site=connect class=cannot_assign_address(EADDRNOTAVAIL) type=*pgconn.ConnectError err=\"failed to connect to `user=catalog database=catalog`: 172.30.0.2:5432 (postgres): dial error: dial tcp 172.30.0.2:5432: connect: cannot assign requested address\"",
+   "diag-sample #18 status=503 site=connect class=cannot_assign_address(EADDRNOTAVAIL) type=*pgconn.ConnectError err=\"failed to connect to `user=catalog database=catalog`: 172.30.0.2:5432 (postgres): dial error: dial tcp 172.30.0.2:5432: connect: cannot assign requested address\"",
+   "diag-sample #19 status=503 site=connect class=cannot_assign_address(EADDRNOTAVAIL) type=*pgconn.ConnectError err=\"failed to connect to `user=catalog database=catalog`: 172.30.0.2:5432 (postgres): dial error: dial tcp 172.30.0.2:5432: connect: cannot assign requested address\"",
+   "diag-sample #20 status=503 site=connect class=cannot_assign_address(EADDRNOTAVAIL) type=*pgconn.ConnectError err=\"failed to connect to `user=catalog database=catalog`: 172.30.0.2:5432 (postgres): dial error: dial tcp 172.30.0.2:5432: connect: cannot assign requested address\""
+  ],
+  "final_line": "final diag-summary: n503=1695 n504(deadline/cancel)=0 classes{503/cannot_assign_address(EADDRNOTAVAIL)=1695} sites{connect=1695}"
+ },
+ "correlation": {
+  "pearson_503_per_s_vs_tw_api": 0.318,
+  "pearson_503_per_5s_vs_max_tw_api": null,
+  "pearson_503_per_s_vs_tw_db": -0.339,
+  "pearson_503_per_5s_vs_max_tw_db": -0.273,
+  "pearson_503_per_s_vs_pg_conns": -0.216,
+  "pearson_503_per_5s_vs_max_pg_conns": -0.529,
+  "pearson_503_per_s_vs_cpu_busy": 0.406,
+  "pearson_503_per_5s_vs_max_cpu_busy": null
+ },
+ "seconds_with_503": 24,
+ "seconds_total": 121
+}

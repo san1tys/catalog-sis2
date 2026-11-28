@@ -1,0 +1,12 @@
+== checksum golden (catalog_seed)
+ products | hidden | min |   max   |             checksum             
+----------+--------+-----+---------+----------------------------------
+  2000000 |  60000 |   1 | 2000000 | ee9b70544ecbe159f28056a11e454f96
+(1 row)
+
+== checksum restored (catalog)
+ products | hidden | min |   max   |             checksum             
+----------+--------+-----+---------+----------------------------------
+  2000000 |  60000 |   1 | 2000000 | ee9b70544ecbe159f28056a11e454f96
+(1 row)
+

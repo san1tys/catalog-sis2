@@ -1,0 +1,18 @@
+run 1
+ok  	github.com/adilbek/catalog-sis2/internal/client	0.654s
+ok  	github.com/adilbek/catalog-sis2/internal/cursor	0.344s
+ok  	github.com/adilbek/catalog-sis2/internal/e2e	4.920s
+ok  	github.com/adilbek/catalog-sis2/internal/store/memory	1.489s
+ok  	github.com/adilbek/catalog-sis2/internal/store/postgres	8.513s
+run 2
+ok  	github.com/adilbek/catalog-sis2/internal/client	1.385s
+ok  	github.com/adilbek/catalog-sis2/internal/cursor	1.061s
+ok  	github.com/adilbek/catalog-sis2/internal/e2e	6.196s
+ok  	github.com/adilbek/catalog-sis2/internal/store/memory	1.151s
+ok  	github.com/adilbek/catalog-sis2/internal/store/postgres	9.214s
+run 3
+ok  	github.com/adilbek/catalog-sis2/internal/client	0.606s
+ok  	github.com/adilbek/catalog-sis2/internal/cursor	0.311s
+ok  	github.com/adilbek/catalog-sis2/internal/e2e	5.299s
+ok  	github.com/adilbek/catalog-sis2/internal/store/memory	0.417s
+ok  	github.com/adilbek/catalog-sis2/internal/store/postgres	8.056s

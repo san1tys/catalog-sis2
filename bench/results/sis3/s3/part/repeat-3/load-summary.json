@@ -1,0 +1,88 @@
+{
+  "groups": [
+    {
+      "group": "insert",
+      "requests": 34283,
+      "errors": 0,
+      "rps": 380.9222222222222,
+      "p50_ms": 2.78075,
+      "p95_ms": 23.322583,
+      "p99_ms": 50.096875,
+      "max_ms": 359.250667
+    },
+    {
+      "group": "insert_batch10",
+      "requests": 3762,
+      "errors": 0,
+      "rps": 41.8,
+      "p50_ms": 3.786375,
+      "p95_ms": 28.77075,
+      "p99_ms": 65.453375,
+      "max_ms": 252.338959
+    },
+    {
+      "group": "read_by_aggregate",
+      "requests": 39220,
+      "errors": 0,
+      "rps": 435.77777777777777,
+      "p50_ms": 3.143667,
+      "p95_ms": 21.947084,
+      "p99_ms": 47.925,
+      "max_ms": 249.558583
+    },
+    {
+      "group": "read_window",
+      "requests": 1800,
+      "errors": 0,
+      "rps": 20,
+      "p50_ms": 4.335708,
+      "p95_ms": 35.134917,
+      "p99_ms": 62.269834,
+      "max_ms": 124.023625
+    },
+    {
+      "group": "claim_mark",
+      "requests": 1536,
+      "errors": 0,
+      "empty_claims": 249,
+      "rps": 17.066666666666666,
+      "p50_ms": 22.289958,
+      "p95_ms": 93.543917,
+      "p99_ms": 169.980333,
+      "max_ms": 333.22625
+    }
+  ],
+  "params": {
+    "arch": "arm64",
+    "claim_batch": 100,
+    "claim_query": "SELECT id FROM outbox_events WHERE processed_at IS NULL AND attempts \u003c 5 ORDER BY id LIMIT $1 FOR UPDATE SKIP LOCKED",
+    "client_go": "go1.25.1",
+    "errors": {},
+    "gomaxprocs": 8,
+    "mark_query": "UPDATE outbox_events SET processed_at = now(), attempts = attempts + 1 WHERE id = ANY($1)",
+    "measure_end_utc": "2026-11-27T17:41:13Z",
+    "measure_start_utc": "2026-11-27T17:39:43Z",
+    "measured_duration": "1m30s",
+    "op_timeout": "5s",
+    "os": "linux",
+    "pacing": "фиксированный темп на работника (ticker), не closed-loop; тики при отставании пропускаются; латентность — время самой операции",
+    "pool": "pgxpool напрямую в PostgreSQL, MaxConns=20, extended protocol (по умолчанию pgx)",
+    "read_query": "SELECT id, event_type, created_at, processed_at FROM outbox_events WHERE aggregate_id = $1 ORDER BY id DESC LIMIT 50",
+    "read_rate_per_worker": 150,
+    "readers_by_aggregate": 4,
+    "relay_rate_per_worker": 10,
+    "relays": 2,
+    "repeat": 3,
+    "rng_seed": 3,
+    "rows_inserted_total": 85001,
+    "variant": "part",
+    "warmup": "15s",
+    "window_len": "5m",
+    "window_query": "SELECT id, aggregate_id, event_type, created_at FROM outbox_events WHERE created_at \u003e= $1 AND created_at \u003c $2 ORDER BY created_at LIMIT 200",
+    "window_rate_per_worker": 10,
+    "window_readers": 2,
+    "write_mix": "90% одиночный INSERT RETURNING id, 10% pgx.Batch из 10 INSERT; created_at=now()",
+    "write_rate_per_worker": 150,
+    "writers": 4
+  }
+}

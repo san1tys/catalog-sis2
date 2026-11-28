@@ -1,0 +1,91 @@
+{
+  "variant": "part",
+  "cutoff": "2026-11-20T00:00:00Z",
+  "delete_batch_size": 10000,
+  "before": {
+    "pending_all": 1201,
+    "pending_all_md5": "fc6222566884498c882a4f5af85c0b51",
+    "pending_old": 1184,
+    "pending_old_md5": "728d0d76290387b983d9264e37f8ce25",
+    "processed_old": 627507,
+    "processed_not_old": 856293,
+    "total_rows": 1485001,
+    "MD5All": "e42a8c1cb8855e0e93b496f7634cd6e9"
+  },
+  "after": {
+    "pending_all": 1201,
+    "pending_all_md5": "fc6222566884498c882a4f5af85c0b51",
+    "pending_old": 1184,
+    "pending_old_md5": "728d0d76290387b983d9264e37f8ce25",
+    "processed_old": 0,
+    "processed_not_old": 856293,
+    "total_rows": 857494,
+    "MD5All": "96d59a824055ad72c912d059f4dce33d"
+  },
+  "cleanup_seconds": 8.902890254,
+  "deleted_rows": 627507,
+  "delete_seconds": 7.93857867,
+  "detach_drop_seconds": 0.662532751,
+  "dropped_partitions": 4,
+  "partitions_cleaned_by_delete": 3,
+  "partitions": [
+    {
+      "partition": "outbox_events_p20261113",
+      "path": "drop",
+      "rows_removed": 28691,
+      "seconds": 0.217937792
+    },
+    {
+      "partition": "outbox_events_p20261114",
+      "path": "drop",
+      "rows_removed": 100000,
+      "seconds": 0.404942375
+    },
+    {
+      "partition": "outbox_events_p20261115",
+      "path": "drop",
+      "rows_removed": 100000,
+      "seconds": 0.225877667
+    },
+    {
+      "partition": "outbox_events_p20261116",
+      "path": "drop",
+      "rows_removed": 100000,
+      "seconds": 0.107039417
+    },
+    {
+      "partition": "outbox_events_p20261117",
+      "path": "delete",
+      "rows_removed": 99598,
+      "seconds": 2.823195043,
+      "batches": 10
+    },
+    {
+      "partition": "outbox_events_p20261118",
+      "path": "delete",
+      "rows_removed": 99587,
+      "seconds": 2.243122959,
+      "batches": 10
+    },
+    {
+      "partition": "outbox_events_p20261119",
+      "path": "delete",
+      "rows_removed": 99631,
+      "seconds": 2.872261501,
+      "batches": 10
+    }
+  ],
+  "total_bytes_before": 1062305792,
+  "total_bytes_after_cleanup": 839753728,
+  "total_bytes_after_vacuum": 838180864,
+  "n_dead_tup_after_cleanup": 327871,
+  "n_live_tup_after_cleanup": 254750,
+  "n_dead_tup_after_vacuum": 0,
+  "vacuum_seconds": 5.773562461,
+  "autovacuum_count_total": 2,
+  "tables_before": 19,
+  "tables_after": 15,
+  "expected_pending_old_from_seed": 1184,
+  "violations": null,
+  "result": "PASS"
+}

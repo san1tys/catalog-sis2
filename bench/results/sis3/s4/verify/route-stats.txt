@@ -1,0 +1,1 @@
+route-stats: {"primary_admin_get":120,"primary_categories":0,"primary_get":0,"primary_reads":120,"primary_search":0,"primary_writes":120,"replica_categories":50,"replica_get":290,"replica_reads":390,"replica_search":50}

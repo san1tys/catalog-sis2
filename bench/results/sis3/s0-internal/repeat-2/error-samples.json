@@ -1,0 +1,12 @@
+{
+  "404": [
+    "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"product not found\",\"request_id\":\"cbddf9a53e0bf4fd\"}}"
+  ],
+  "504": [
+    "{\"error\":{\"code\":\"DEADLINE_EXCEEDED\",\"message\":\"timeout: context deadline exceeded\",\"request_id\":\"926256a7d6cb8461\"}}",
+    "{\"error\":{\"code\":\"DEADLINE_EXCEEDED\",\"message\":\"timeout: context deadline exceeded\",\"request_id\":\"c26dc3c71e3b821b\"}}",
+    "{\"error\":{\"code\":\"DEADLINE_EXCEEDED\",\"message\":\"timeout: context deadline exceeded\",\"request_id\":\"3b64922f20c1c759\"}}",
+    "{\"error\":{\"code\":\"DEADLINE_EXCEEDED\",\"message\":\"timeout: context deadline exceeded\",\"request_id\":\"0ace8ac4d957d45e\"}}",
+    "{\"error\":{\"code\":\"DEADLINE_EXCEEDED\",\"message\":\"timeout: context deadline exceeded\",\"request_id\":\"129e27eae1b9b3d3\"}}"
+  ]
+}

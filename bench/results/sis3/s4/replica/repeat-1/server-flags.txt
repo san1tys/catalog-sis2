@@ -1,0 +1,1 @@
+mode=replica flags: -pg-pool -pg-max-conns 20 -pg-diag replica_dsn_set=yes

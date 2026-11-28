@@ -1,0 +1,13 @@
+{
+  "404": [
+    "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"product not found\",\"request_id\":\"94c8d4f7232f3c54\"}}",
+    "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"product not found\",\"request_id\":\"29f0aeefa2203b4e\"}}"
+  ],
+  "503": [
+    "{\"error\":{\"code\":\"UNAVAILABLE\",\"message\":\"database connection failed\",\"request_id\":\"822282d9034c2975\"}}",
+    "{\"error\":{\"code\":\"UNAVAILABLE\",\"message\":\"database connection failed\",\"request_id\":\"16bb706162459a27\"}}",
+    "{\"error\":{\"code\":\"UNAVAILABLE\",\"message\":\"database connection failed\",\"request_id\":\"de4aa41f16c36cd8\"}}",
+    "{\"error\":{\"code\":\"UNAVAILABLE\",\"message\":\"database connection failed\",\"request_id\":\"aa806f31282af54a\"}}",
+    "{\"error\":{\"code\":\"UNAVAILABLE\",\"message\":\"database connection failed\",\"request_id\":\"10c4c04083633d4e\"}}"
+  ]
+}

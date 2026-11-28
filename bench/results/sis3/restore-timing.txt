@@ -1,0 +1,4 @@
+docker compose exec -T postgres psql -U catalog -d postgres -v ON_ERROR_STOP=1 -c 'DROP DATABASE IF EXISTS catalog WITH (FORCE)' -c 'CREATE DATABASE catalog TEMPLATE catalog_seed'
+DROP DATABASE
+CREATE DATABASE
+make pg-restore  0.07s user 0.06s system 1% cpu 7.764 total

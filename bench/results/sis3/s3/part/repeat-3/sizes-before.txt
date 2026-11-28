@@ -1,0 +1,25 @@
+         relname         | relkind |  total  |    heap    
+-------------------------+---------+---------+------------
+ outbox_events           | p       | 0 bytes | 0 bytes
+ outbox_events_p20261113 | r       | 19 MB   | 17 MB
+ outbox_events_p20261114 | r       | 64 MB   | 56 MB
+ outbox_events_p20261115 | r       | 64 MB   | 56 MB
+ outbox_events_p20261116 | r       | 64 MB   | 56 MB
+ outbox_events_p20261117 | r       | 64 MB   | 56 MB
+ outbox_events_p20261118 | r       | 64 MB   | 56 MB
+ outbox_events_p20261119 | r       | 64 MB   | 56 MB
+ outbox_events_p20261120 | r       | 64 MB   | 56 MB
+ outbox_events_p20261121 | r       | 64 MB   | 56 MB
+ outbox_events_p20261122 | r       | 64 MB   | 56 MB
+ outbox_events_p20261123 | r       | 64 MB   | 56 MB
+ outbox_events_p20261124 | r       | 64 MB   | 56 MB
+ outbox_events_p20261125 | r       | 65 MB   | 56 MB
+ outbox_events_p20261126 | r       | 65 MB   | 56 MB
+ outbox_events_p20261127 | r       | 47 MB   | 40 MB
+ outbox_events_p20261128 | r       | 40 kB   | 0 bytes
+ outbox_events_p20261129 | r       | 40 kB   | 0 bytes
+ outbox_events_p20261130 | r       | 40 kB   | 0 bytes
+ outbox_events_p20261201 | r       | 40 kB   | 0 bytes
+ s3_meta                 | r       | 64 kB   | 8192 bytes
+(21 rows)
+

@@ -1,0 +1,6 @@
+variant,repeat,group,requests,errors,empty_claims,rps,p50_ms,p95_ms,p99_ms,max_ms
+part,2,insert,46130,0,0,512.56,1.556,7.219,15.324,174.191
+part,2,insert_batch10,5143,0,0,57.14,2.076,8.513,17.246,102.270
+part,2,read_by_aggregate,52770,0,0,586.33,1.528,5.684,11.820,125.098
+part,2,read_window,1800,0,0,20.00,1.629,7.294,14.619,38.015
+part,2,claim_mark,1690,0,110,18.78,9.698,34.144,107.058,161.336

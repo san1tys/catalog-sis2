@@ -1,0 +1,13 @@
+Timing is on.
+CREATE INDEX
+Time: 1550.970 ms (00:01.551)
+CREATE INDEX
+Time: 1147.667 ms (00:01.148)
+Timing is off.
+        indexname         | size  |                                                             indexdef                                                              
+--------------------------+-------+-----------------------------------------------------------------------------------------------------------------------------------
+ products_brand_price_idx | 39 MB | CREATE INDEX products_brand_price_idx ON public.products USING btree (brand_id, price_minor, id) WHERE (status = 'active'::text)
+ products_cat_price_idx   | 39 MB | CREATE INDEX products_cat_price_idx ON public.products USING btree (category_id, price_minor, id) WHERE (status = 'active'::text)
+ products_pkey            | 22 MB | CREATE UNIQUE INDEX products_pkey ON public.products USING btree (id)
+(3 rows)
+

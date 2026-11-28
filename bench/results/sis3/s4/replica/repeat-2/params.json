@@ -1,0 +1,23 @@
+{
+  "repeat": 2,
+  "http_addr": "catalog-sis3-api:8080",
+  "reader_concurrency": 16,
+  "warmup": "15s",
+  "measured_duration": "2m0s",
+  "client_timeout": "2.5s",
+  "write_rate_per_sec": 10,
+  "write_mix": "70% create (Idempotency-Key уникален), 25% update (PATCH price_minor, If-Match 1), 5% hide (DELETE, If-Match 1); один поток, фиксированный темп",
+  "read_mix": "70% GET /v1/products/{id} (равномерно по активным id), 25% GET /v1/search, 5% GET /v1/categories; замкнутый цикл, один запрос на читателя в полёте",
+  "search_mix": "50% category+sort=newest, 30% category+sort=price_asc, 10% brand+диапазон цены+price_asc, 10% q (ILIKE); limit=24",
+  "rng_seed": 1,
+  "max_product_id": 1030927,
+  "hidden_percent_in_seed": 3,
+  "mode": "closed-loop readers + fixed-rate writer; keep-alive клиент→сервер; сервер открывает новую сессию PostgreSQL на каждую операцию (S0, без пула)",
+  "client_go": "go1.25.1",
+  "os": "linux",
+  "arch": "arm64",
+  "gomaxprocs": 8,
+  "started_utc": "2026-11-27T20:27:29Z",
+  "finished_utc": "2026-11-27T20:29:44Z",
+  "measured_seconds_actual": 120.010789103
+}

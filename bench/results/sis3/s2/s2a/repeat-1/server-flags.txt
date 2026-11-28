@@ -1,0 +1,1 @@
+flags: -pg-pool -pg-max-conns 20 -pg-diag

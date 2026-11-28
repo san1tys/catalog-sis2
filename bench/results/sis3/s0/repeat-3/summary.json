@@ -1,0 +1,153 @@
+{
+  "measured_seconds": 120.259829041,
+  "operations": [
+    {
+      "operation": "get",
+      "requests": 14165,
+      "successes": 12935,
+      "errors": 1230,
+      "error_kinds": {
+        "http_404": 1,
+        "http_503": 1229
+      },
+      "rps": 117.78663010713866,
+      "p50_ms": 37.408916,
+      "p95_ms": 79.828375,
+      "p99_ms": 115.725958,
+      "max_ms": 227.176917,
+      "p95_success_only_ms": 79.859292,
+      "p99_success_only_ms": 116.837292
+    },
+    {
+      "operation": "search",
+      "requests": 4989,
+      "successes": 4572,
+      "errors": 417,
+      "error_kinds": {
+        "http_503": 417
+      },
+      "rps": 41.485174557325436,
+      "p50_ms": 57.609209,
+      "p95_ms": 997.979417,
+      "p99_ms": 1342.19725,
+      "max_ms": 1935.66025,
+      "p95_success_only_ms": 1024.389792,
+      "p99_success_only_ms": 1367.660458
+    },
+    {
+      "operation": "categories",
+      "requests": 1000,
+      "successes": 923,
+      "errors": 77,
+      "error_kinds": {
+        "http_503": 77
+      },
+      "rps": 8.3153286344609,
+      "p50_ms": 38.134458,
+      "p95_ms": 77.184292,
+      "p99_ms": 99.597292,
+      "max_ms": 175.064375,
+      "p95_success_only_ms": 76.590125,
+      "p99_success_only_ms": 99.597292
+    },
+    {
+      "operation": "create",
+      "requests": 883,
+      "successes": 846,
+      "errors": 37,
+      "error_kinds": {
+        "http_503": 37
+      },
+      "rps": 7.342435184228976,
+      "p50_ms": 89.887542,
+      "p95_ms": 160.326459,
+      "p99_ms": 203.6285,
+      "max_ms": 266.782458,
+      "p95_success_only_ms": 161.478042,
+      "p99_success_only_ms": 203.6285
+    },
+    {
+      "operation": "update",
+      "requests": 250,
+      "successes": 242,
+      "errors": 8,
+      "error_kinds": {
+        "http_503": 8
+      },
+      "rps": 2.078832158615225,
+      "p50_ms": 66.392166,
+      "p95_ms": 117.635666,
+      "p99_ms": 156.656875,
+      "max_ms": 175.389875,
+      "p95_success_only_ms": 117.635666,
+      "p99_success_only_ms": 156.656875
+    },
+    {
+      "operation": "hide",
+      "requests": 68,
+      "successes": 65,
+      "errors": 3,
+      "error_kinds": {
+        "http_503": 3
+      },
+      "rps": 0.5654423471433413,
+      "p50_ms": 58.384292,
+      "p95_ms": 107.787125,
+      "p99_ms": 165.244417,
+      "max_ms": 165.244417,
+      "p95_success_only_ms": 107.787125,
+      "p99_success_only_ms": 165.244417
+    },
+    {
+      "operation": "READS",
+      "requests": 20154,
+      "successes": 18430,
+      "errors": 1724,
+      "error_kinds": {
+        "http_404": 1,
+        "http_503": 1723
+      },
+      "rps": 167.587133298925,
+      "p50_ms": 40.063792,
+      "p95_ms": 489.104625,
+      "p99_ms": 1055.228667,
+      "max_ms": 1935.66025,
+      "p95_success_only_ms": 545.083666,
+      "p99_success_only_ms": 1080.653041
+    },
+    {
+      "operation": "WRITES",
+      "requests": 1201,
+      "successes": 1153,
+      "errors": 48,
+      "error_kinds": {
+        "http_503": 48
+      },
+      "rps": 9.986709689987542,
+      "p50_ms": 82.28875,
+      "p95_ms": 154.405958,
+      "p99_ms": 197.46025,
+      "max_ms": 266.782458,
+      "p95_success_only_ms": 155.593083,
+      "p99_success_only_ms": 198.348042
+    },
+    {
+      "operation": "ALL",
+      "requests": 21355,
+      "successes": 19583,
+      "errors": 1772,
+      "error_kinds": {
+        "http_404": 1,
+        "http_503": 1771
+      },
+      "rps": 177.57384298891256,
+      "p50_ms": 41.398584,
+      "p95_ms": 457.3295,
+      "p99_ms": 1041.715292,
+      "max_ms": 1935.66025,
+      "p95_success_only_ms": 503.075625,
+      "p99_success_only_ms": 1061.630417
+    }
+  ],
+  "warmup_requests_discarded": 2481
+}

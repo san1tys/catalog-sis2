@@ -1,0 +1,3 @@
+route-stats: {"primary_admin_get": 60, "primary_categories": 0, "primary_get": 0, "primary_reads": 60, "primary_search": 0, "primary_writes": 60, "replica_categories": 50, "replica_get": 170, "replica_reads": 270, "replica_search": 50}
+OK: публичные чтения (get/search/categories) только на replica: 270; на primary: записей 60, админских чтений 60
+OK: реплика в recovery и отклоняет запись (read-only transaction)

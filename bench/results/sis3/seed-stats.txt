@@ -1,0 +1,66 @@
+== размеры
+   db   | products_table | products_indexes 
+--------+----------------+------------------
+ 737 MB | 686 MB         | 43 MB
+(1 row)
+
+== категории (топ-5)
+ category_id | count  
+-------------+--------
+           2 | 458831
+           3 | 190055
+           4 | 145835
+           5 | 122943
+           6 | 108316
+(5 rows)
+
+== бренды (топ-5)
+ brand_id | count  
+----------+--------
+        1 | 282843
+        2 | 117158
+        3 |  89901
+        4 |  75786
+        5 |  66769
+(5 rows)
+
+== цены
+  min  |  max   | distinct_prices | avg_rows_per_price 
+-------+--------+-----------------+--------------------
+ 10000 | 999700 |            3300 |              606.1
+(1 row)
+
+== статус / наличие
+ status | in_stock |  count  
+--------+----------+---------
+ active | f        |  400000
+ active | t        | 1540000
+ hidden | t        |   60000
+(3 rows)
+
+== текстовый фильтр
+ q_phone | q_one | q_escaped 
+---------+-------+-----------
+  458831 |     1 |      1982
+(1 row)
+
+== sequence
+ last_value | is_called 
+------------+-----------
+    2000000 | t
+(1 row)
+
+== настройки сервера (S0 = значения по умолчанию образа postgres:16)
+              name               |             setting             | unit 
+---------------------------------+---------------------------------+------
+ effective_cache_size            | 524288                          | 8kB
+ jit                             | on                              | 
+ max_connections                 | 100                             | 
+ max_parallel_workers_per_gather | 2                               | 
+ random_page_cost                | 4                               | 
+ server_version                  | 16.16 (Debian 16.16-1.pgdg13+1) | 
+ shared_buffers                  | 16384                           | 8kB
+ synchronous_commit              | on                              | 
+ work_mem                        | 4096                            | kB
+(9 rows)
+

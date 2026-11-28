@@ -1,0 +1,21 @@
+?   	github.com/adilbek/catalog-sis2/cmd/bench	[no test files]
+?   	github.com/adilbek/catalog-sis2/cmd/seed	[no test files]
+?   	github.com/adilbek/catalog-sis2/cmd/server	[no test files]
+?   	github.com/adilbek/catalog-sis2/gen/catalog/v1	[no test files]
+?   	github.com/adilbek/catalog-sis2/internal/app	[no test files]
+ok  	github.com/adilbek/catalog-sis2/internal/client	0.662s
+?   	github.com/adilbek/catalog-sis2/internal/client/grpcclient	[no test files]
+?   	github.com/adilbek/catalog-sis2/internal/client/restclient	[no test files]
+ok  	github.com/adilbek/catalog-sis2/internal/cursor	1.257s
+?   	github.com/adilbek/catalog-sis2/internal/domain	[no test files]
+ok  	github.com/adilbek/catalog-sis2/internal/e2e	6.526s
+?   	github.com/adilbek/catalog-sis2/internal/idempotency	[no test files]
+?   	github.com/adilbek/catalog-sis2/internal/seedgen	[no test files]
+?   	github.com/adilbek/catalog-sis2/internal/service	[no test files]
+ok  	github.com/adilbek/catalog-sis2/internal/store/memory	2.053s
+ok  	github.com/adilbek/catalog-sis2/internal/store/postgres	18.056s
+?   	github.com/adilbek/catalog-sis2/internal/store/postgres/pgtest	[no test files]
+?   	github.com/adilbek/catalog-sis2/internal/transport/grpcserver	[no test files]
+?   	github.com/adilbek/catalog-sis2/internal/transport/httpserver	[no test files]
+?   	github.com/adilbek/catalog-sis2/internal/transport/pbconv	[no test files]
+?   	github.com/adilbek/catalog-sis2/internal/transport/restconv	[no test files]

@@ -1,0 +1,2 @@
+replica_in_recovery=true
+ERROR:  cannot execute INSERT in a read-only transaction

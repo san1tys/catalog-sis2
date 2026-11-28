@@ -1,0 +1,104 @@
+{
+  "window_epoch": [
+    1795808952.9976501,
+    1795809073
+  ],
+  "primary_view": {
+    "samples": 56,
+    "state_not_streaming": 0,
+    "bytes_behind": {
+      "n": 56,
+      "mean": 441.7143,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 11932.8,
+      "max": 16720.0
+    },
+    "write_lag_s": {
+      "n": 54,
+      "mean": 0.0008,
+      "p50": 0.0005,
+      "p95": 0.0021,
+      "p99": 0.0053,
+      "max": 0.0054
+    },
+    "flush_lag_s": {
+      "n": 54,
+      "mean": 0.0039,
+      "p50": 0.0026,
+      "p95": 0.0112,
+      "p99": 0.0187,
+      "max": 0.0216
+    },
+    "replay_lag_s": {
+      "n": 54,
+      "mean": 0.0048,
+      "p50": 0.0035,
+      "p95": 0.0133,
+      "p99": 0.0193,
+      "max": 0.0216
+    }
+  },
+  "replica_view": {
+    "samples": 56,
+    "replay_delay_s": {
+      "n": 56,
+      "mean": 0.046,
+      "p50": 0.0346,
+      "p95": 0.1326,
+      "p99": 0.2236,
+      "max": 0.2366
+    },
+    "receive_replay_bytes": {
+      "n": 56,
+      "mean": 0.0,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "max": 0.0
+    }
+  },
+  "api_connections_by_node": {
+    "primary": {
+      "catalog-sis3": {
+        "max": 17,
+        "mean": 17.0
+      }
+    },
+    "replica": {}
+  },
+  "db_counters_delta": {
+    "primary": {
+      "xact_commit": 1683524,
+      "tup_returned": 126641954,
+      "tup_fetched": 124915725,
+      "tup_inserted": 1983,
+      "tup_updated": 368,
+      "tup_deleted": 6,
+      "blks_read": 1622433,
+      "blks_hit": 86179291
+    },
+    "replica": {
+      "xact_commit": 0,
+      "tup_returned": 0,
+      "tup_fetched": 0,
+      "tup_inserted": 0,
+      "tup_updated": 0,
+      "tup_deleted": 0,
+      "blks_read": 0,
+      "blks_hit": 0
+    }
+  },
+  "server_route_stats": {
+    "primary_admin_get": 0,
+    "primary_categories": 84518,
+    "primary_get": 1184653,
+    "primary_reads": 1691406,
+    "primary_search": 422235,
+    "primary_writes": 1351,
+    "replica_categories": 0,
+    "replica_get": 0,
+    "replica_reads": 0,
+    "replica_search": 0
+  }
+}

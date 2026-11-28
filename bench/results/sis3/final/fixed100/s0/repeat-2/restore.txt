@@ -1,0 +1,2 @@
+restore_seconds=7
+checksum_ok=1

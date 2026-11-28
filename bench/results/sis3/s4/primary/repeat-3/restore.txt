@@ -1,0 +1,6 @@
+restore_seconds=10
+checksum_ok=1
+catchup_after_restore_seconds=0
+replica_checksum_ok=1
+catchup_after_load_seconds=0
+after_load_primary_equals_replica=1

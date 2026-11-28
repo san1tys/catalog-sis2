@@ -1,0 +1,2 @@
+mode=s0
+conc=16 read_rate=100 write_rate=10 max_inflight=2000 warmup=15s duration=120s max_id=1030927

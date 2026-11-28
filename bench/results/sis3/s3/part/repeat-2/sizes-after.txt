@@ -1,0 +1,20 @@
+         relname         |  total  | n_live_tup | n_dead_tup | autovacuum_count | vacuum_count 
+-------------------------+---------+------------+------------+------------------+--------------
+ outbox_events           | 0 bytes |          0 |          0 |                0 |            0
+ outbox_events_p20261117 | 64 MB   |        402 |          0 |                0 |            1
+ outbox_events_p20261118 | 64 MB   |        413 |          0 |                0 |            1
+ outbox_events_p20261119 | 64 MB   |        369 |          0 |                0 |            1
+ outbox_events_p20261120 | 64 MB   |     100000 |          0 |                0 |            1
+ outbox_events_p20261121 | 64 MB   |     100000 |          0 |                0 |            1
+ outbox_events_p20261122 | 64 MB   |     100000 |          0 |                0 |            1
+ outbox_events_p20261123 | 64 MB   |     100000 |          0 |                0 |            1
+ outbox_events_p20261124 | 64 MB   |      99514 |          0 |                0 |            1
+ outbox_events_p20261125 | 66 MB   |      99979 |          0 |                0 |            1
+ outbox_events_p20261126 | 76 MB   |     100000 |          0 |                0 |            1
+ outbox_events_p20261127 | 166 MB  |     183486 |          0 |                2 |            1
+ outbox_events_p20261128 | 40 kB   |          0 |          0 |                0 |            1
+ outbox_events_p20261129 | 40 kB   |          0 |          0 |                0 |            1
+ outbox_events_p20261130 | 40 kB   |          0 |          0 |                0 |            1
+ outbox_events_p20261201 | 40 kB   |          0 |          0 |                0 |            1
+(16 rows)
+

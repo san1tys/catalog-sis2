@@ -1,0 +1,6 @@
+ products | hidden | max_id  | created_by_load 
+----------+--------+---------+-----------------
+  1031860 |  30999 | 1031860 |             933
+(1 row)
+
+max_connections_used_hint|6
