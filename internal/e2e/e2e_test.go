@@ -21,11 +21,27 @@ import (
 	"github.com/adilbek/catalog-sis2/internal/domain"
 	"github.com/adilbek/catalog-sis2/internal/seedgen"
 	"github.com/adilbek/catalog-sis2/internal/service"
-	"github.com/adilbek/catalog-sis2/internal/store/memory"
+	"github.com/adilbek/catalog-sis2/internal/store/postgres"
+	"github.com/adilbek/catalog-sis2/internal/store/postgres/pgtest"
 	"github.com/adilbek/catalog-sis2/internal/transport/restconv"
 )
 
 var bg = context.Background()
+
+// testStore — хранилище с подсчётом товаров. По умолчанию memory; при заданном
+// CATALOG_TEST_PG_DSN те же сценарии идут на PostgreSQL (изолированная схема).
+type testStore interface {
+	service.Store
+	Len() int
+}
+
+func newStore(t testing.TB, n int) testStore {
+	t.Helper()
+	if pgtest.Enabled() {
+		return pgtest.New(t, postgres.SeedParams{Products: n, Categories: 3, Brands: 5})
+	}
+	return seedgen.NewStore(n)
+}
 
 func start(t *testing.T, store service.Store, timeout time.Duration) *app.App {
 	t.Helper()
@@ -61,7 +77,7 @@ func wantCode(t *testing.T, err error, code domain.Code) {
 	}
 }
 func TestProtocolParity(t *testing.T) {
-	a := start(t, seedgen.NewStore(50), time.Second)
+	a := start(t, newStore(t, 50), time.Second)
 	rest := connect(t, a, "rest")
 	rpc := connect(t, a, "grpc")
 	p, err := rest.GetProduct(bg, 1)
@@ -102,7 +118,7 @@ func TestProtocolParity(t *testing.T) {
 func TestCatalogContract(t *testing.T) {
 	for _, protocol := range []string{"rest", "grpc"} {
 		t.Run(protocol, func(t *testing.T) {
-			m := seedgen.NewStore(50)
+			m := newStore(t, 50)
 			c := connect(t, start(t, m, time.Second), protocol)
 			p, replayed, err := c.CreateProduct(bg, "one", input())
 			if err != nil || replayed {
@@ -207,7 +223,7 @@ func TestCatalogContract(t *testing.T) {
 }
 
 func TestRESTDeadlineHeaderCarriesRequestID(t *testing.T) {
-	a := start(t, seedgen.NewStore(24), time.Second)
+	a := start(t, newStore(t, 24), time.Second)
 	req, _ := http.NewRequest("GET", "http://"+a.HTTPAddr()+"/v1/products/1", nil)
 	req.Header.Set(restconv.HeaderDeadlineMs, "invalid")
 	response, err := http.DefaultClient.Do(req)
@@ -236,7 +252,7 @@ func TestRESTSlowBodyHonorsDeadline(t *testing.T) {
 				limit = time.Second
 				extraHeader = "X-Request-Deadline-Ms: 50\r\n"
 			}
-			store := seedgen.NewStore(24)
+			store := newStore(t, 24)
 			a := start(t, store, limit)
 			conn, err := net.DialTimeout("tcp", a.HTTPAddr(), time.Second)
 			if err != nil {
@@ -279,7 +295,7 @@ func TestRESTSlowBodyHonorsDeadline(t *testing.T) {
 }
 
 func TestRESTBodyDeadlineDoesNotLeakToKeepAlive(t *testing.T) {
-	a := start(t, seedgen.NewStore(24), time.Second)
+	a := start(t, newStore(t, 24), time.Second)
 	conn, err := net.DialTimeout("tcp", a.HTTPAddr(), time.Second)
 	if err != nil {
 		t.Fatal(err)
@@ -290,7 +306,12 @@ func TestRESTBodyDeadlineDoesNotLeakToKeepAlive(t *testing.T) {
 	}
 	reader := bufio.NewReader(conn)
 	body, _ := json.Marshal(input())
-	_, err = fmt.Fprintf(conn, "POST /v1/admin/products HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nIdempotency-Key: complete-body\r\nX-Request-Deadline-Ms: 50\r\nContent-Length: %d\r\n\r\n%s", len(body), body)
+	// Create на PostgreSQL (новая сессия + транзакция + fsync) может занять >50 мс, поэтому для него дедлайн шире.
+	deadlineMs := 50
+	if pgtest.Enabled() {
+		deadlineMs = 500
+	}
+	_, err = fmt.Fprintf(conn, "POST /v1/admin/products HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nIdempotency-Key: complete-body\r\nX-Request-Deadline-Ms: %d\r\nContent-Length: %d\r\n\r\n%s", deadlineMs, len(body), body)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -303,7 +324,7 @@ func TestRESTBodyDeadlineDoesNotLeakToKeepAlive(t *testing.T) {
 	if err != nil || first.StatusCode != 201 || first.Close {
 		t.Fatalf("complete request: status=%d close=%v err=%v", first.StatusCode, first.Close, err)
 	}
-	time.Sleep(100 * time.Millisecond)
+	time.Sleep(time.Duration(2*deadlineMs) * time.Millisecond)
 	if _, err = fmt.Fprint(conn, "GET /v1/products/1 HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"); err != nil {
 		t.Fatal(err)
 	}
@@ -319,7 +340,7 @@ func TestRESTBodyDeadlineDoesNotLeakToKeepAlive(t *testing.T) {
 
 // Failure happens after the store has committed its in-memory result, without a debug API.
 type failingStore struct {
-	*memory.Store
+	testStore
 	before, after, calls, updates atomic.Int32
 }
 
@@ -339,7 +360,7 @@ func (s *failingStore) CreateIdempotent(ctx context.Context, key domain.IdemKey,
 	if consume(&s.before) {
 		return nil, false, domain.ErrUnavailable
 	}
-	p, replayed, err := s.Store.CreateIdempotent(ctx, key, in)
+	p, replayed, err := s.testStore.CreateIdempotent(ctx, key, in)
 	if err == nil && consume(&s.after) {
 		return nil, false, domain.ErrUnavailable
 	}
@@ -347,7 +368,7 @@ func (s *failingStore) CreateIdempotent(ctx context.Context, key domain.IdemKey,
 }
 func (s *failingStore) UpdateProduct(ctx context.Context, id, version int64, patch domain.ProductPatch) (*domain.Product, error) {
 	s.updates.Add(1)
-	_, err := s.Store.UpdateProduct(ctx, id, version, patch)
+	_, err := s.testStore.UpdateProduct(ctx, id, version, patch)
 	if err != nil {
 		return nil, err
 	}
@@ -356,7 +377,7 @@ func (s *failingStore) UpdateProduct(ctx context.Context, id, version int64, pat
 func TestRetries(t *testing.T) {
 	for _, protocol := range []string{"rest", "grpc"} {
 		t.Run(protocol, func(t *testing.T) {
-			s := &failingStore{Store: seedgen.NewStore(50)}
+			s := &failingStore{testStore: newStore(t, 50)}
 			c := connect(t, start(t, s, time.Second), protocol)
 			r := client.NewResilient(c)
 			r.BaseDelay = time.Millisecond
@@ -394,7 +415,7 @@ func TestRetries(t *testing.T) {
 }
 
 type waitingStore struct {
-	*memory.Store
+	testStore
 	started, stopped chan struct{}
 	deadline         chan time.Duration
 }
@@ -412,7 +433,7 @@ func TestDeadlineAndCancellationReachStore(t *testing.T) {
 	for _, protocol := range []string{"rest", "grpc"} {
 		for _, kind := range []string{"deadline", "cancel", "server-cap"} {
 			t.Run(protocol+"/"+kind, func(t *testing.T) {
-				s := &waitingStore{Store: seedgen.NewStore(50), started: make(chan struct{}), stopped: make(chan struct{}), deadline: make(chan time.Duration, 1)}
+				s := &waitingStore{testStore: newStore(t, 50), started: make(chan struct{}), stopped: make(chan struct{}), deadline: make(chan time.Duration, 1)}
 				cap := time.Second
 				if kind == "server-cap" {
 					cap = 40 * time.Millisecond
