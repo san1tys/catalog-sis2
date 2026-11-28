@@ -1,0 +1,56 @@
+# SIS #3, S4: primary + физическая streaming-реплика (async) с нуля. Отдельный Compose-проект, свои тома и сеть;
+# не пересекается с compose.yaml (catalog-sis3-pg) и с ранее созданными контейнерами catalog-sis3-s4-*.
+# Запуск: make pg-s4-up (скрипт bench/sis3/s4-replica-up.sh). Имя проекта: S4_PROJECT (по умолчанию catalog-sis3-s4f).
+# Пароли — из окружения (локальные dev-значения по умолчанию), в логи не печатаются.
+name: ${S4_PROJECT:-catalog-sis3-s4f}
+services:
+  primary:
+    image: postgres:16
+    container_name: ${S4_PROJECT:-catalog-sis3-s4f}-primary
+    environment:
+      POSTGRES_USER: catalog
+      POSTGRES_PASSWORD: ${PG_PASSWORD:-catalog}
+      POSTGRES_DB: catalog
+      REPL_PASSWORD: ${S4_REPL_PASSWORD:-replicator}
+    ports:
+      - "127.0.0.1:${S4_PRIMARY_PORT:-15441}:5432"
+    volumes:
+      - primary-data:/var/lib/postgresql/data
+      - ./bench/sis3/s4-primary-init.sh:/docker-entrypoint-initdb.d/10-s4-replication.sh:ro
+    shm_size: 256mb
+    networks:
+      default:
+        aliases: [postgres]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U catalog -d catalog"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  replica:
+    image: postgres:16
+    container_name: ${S4_PROJECT:-catalog-sis3-s4f}-replica
+    # пустой том: pg_basebackup -R -C -S s4_replica, затем старт в режиме standby (см. скрипт)
+    entrypoint: ["bash", "/s4-replica-entrypoint.sh"]
+    environment:
+      REPL_PASSWORD: ${S4_REPL_PASSWORD:-replicator}
+      PRIMARY_HOST: postgres
+    depends_on:
+      primary:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${S4_REPLICA_PORT:-15442}:5432"
+    volumes:
+      - replica-data:/var/lib/postgresql/data
+      - ./bench/sis3/s4-replica-entrypoint.sh:/s4-replica-entrypoint.sh:ro
+    shm_size: 256mb
+    networks:
+      default:
+        aliases: [postgres-replica]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U catalog -d catalog && test \"$$(psql -U catalog -d postgres -tA -c 'select pg_is_in_recovery()')\" = t"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+volumes:
+  primary-data:
+  replica-data:

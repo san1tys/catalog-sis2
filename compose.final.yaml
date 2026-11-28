@@ -1,0 +1,27 @@
+# SIS #3, итоговый бенчмарк каталога (S0 vs штатная конфигурация, профиль SIS #1): отдельный PostgreSQL с нуля.
+# Свой Compose-проект, том и сеть; не пересекается с catalog-sis3-pg, S3 и S4. Настройки PG по умолчанию.
+# Запуск: make final-up. Имя проекта: FINAL_PROJECT. Пароль — из окружения.
+name: ${FINAL_PROJECT:-catalog-sis3-final}
+services:
+  postgres:
+    image: postgres:16
+    container_name: ${FINAL_PROJECT:-catalog-sis3-final}-pg
+    environment:
+      POSTGRES_USER: catalog
+      POSTGRES_PASSWORD: ${PG_PASSWORD:?задайте PG_PASSWORD}
+      POSTGRES_DB: catalog
+    ports:
+      - "127.0.0.1:${FINAL_PORT:-15461}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    shm_size: 256mb
+    networks:
+      default:
+        aliases: [postgres]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U catalog -d catalog"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  pgdata:
