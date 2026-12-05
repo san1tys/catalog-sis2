@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/adilbek/catalog-sis2/internal/domain"
+	"github.com/adilbek/catalog-sis2/internal/events"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -28,6 +29,9 @@ var schemaSQL string
 
 //go:embed indexes.sql
 var indexesSQL string
+
+//go:embed outbox.sql
+var outboxSQL string
 
 // node — целевой узел PostgreSQL (primary или replica) со своей конфигурацией и пулом.
 type node struct {
@@ -477,6 +481,9 @@ VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9,'active',1,$10) RETURNING id`,
 	if err != nil {
 		return nil, false, mapErr(err)
 	}
+	if err := insertOutbox(ctx, tx, events.TypeCreated, p.ID, p.Version, p.Status, p.UpdatedAt); err != nil {
+		return nil, false, err
+	}
 	snap, _ = json.Marshal(p)
 	_, err = tx.Exec(ctx, `INSERT INTO idempotency_keys (actor, key, request_hash, product_id, response, created_at, expires_at)
 VALUES ($1,$2,$3,$4,$5::jsonb,$6,$7)
@@ -552,6 +559,9 @@ func (s *Store) UpdateProduct(ctx context.Context, id, version int64, patch doma
 	if err != nil {
 		return nil, mapErr(err)
 	}
+	if err := insertOutbox(ctx, tx, events.TypeUpdated, id, cur.Version, cur.Status, cur.UpdatedAt); err != nil {
+		return nil, err
+	}
 	if err := tx.Commit(ctx); err != nil {
 		return nil, mapErr(err)
 	}
@@ -586,8 +596,12 @@ func (s *Store) HideProduct(ctx context.Context, id, version int64) (int64, erro
 	if cur != version {
 		return 0, domain.ErrVersionConflict
 	}
-	if _, err := tx.Exec(ctx, `UPDATE products SET status='hidden', version=version+1, updated_at=$2 WHERE id=$1`, id, now()); err != nil {
+	t := now()
+	if _, err := tx.Exec(ctx, `UPDATE products SET status='hidden', version=version+1, updated_at=$2 WHERE id=$1`, id, t); err != nil {
 		return 0, mapErr(err)
+	}
+	if err := insertOutbox(ctx, tx, events.TypeHidden, id, cur+1, domain.StatusHidden, t); err != nil {
+		return 0, err
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return 0, mapErr(err)
@@ -595,9 +609,26 @@ func (s *Store) HideProduct(ctx context.Context, id, version int64) (int64, erro
 	return cur + 1, nil
 }
 
-// Migrate создаёт таблицы (в текущем search_path). Таблицы не должны существовать.
+// insertOutbox пишет событие изменения товара в product_outbox в транзакции изменения: событие появляется
+// тогда и только тогда, когда коммитится изменение. Публикует его в Kafka отдельный процесс (events.Relay).
+func insertOutbox(ctx context.Context, tx pgx.Tx, typ string, id, version int64, status domain.Status, at time.Time) error {
+	payload, _ := json.Marshal(events.Payload{Status: string(status), UpdatedAt: at})
+	_, err := tx.Exec(ctx, `INSERT INTO product_outbox (product_id, version, event_type, payload, created_at) VALUES ($1, $2, $3, $4::jsonb, $5)`,
+		id, version, typ, string(payload), at)
+	return mapErr(err)
+}
+
+// Migrate создаёт таблицы (в текущем search_path), включая product_outbox. Таблицы каталога не должны существовать.
 func Migrate(ctx context.Context, conn *pgx.Conn) error {
-	_, err := conn.Exec(ctx, schemaSQL)
+	if _, err := conn.Exec(ctx, schemaSQL); err != nil {
+		return err
+	}
+	return ApplyOutbox(ctx, conn)
+}
+
+// ApplyOutbox создаёт таблицу product_outbox и её индексы. Идемпотентно (для базы, созданной до SIS #4).
+func ApplyOutbox(ctx context.Context, conn *pgx.Conn) error {
+	_, err := conn.Exec(ctx, outboxSQL)
 	return err
 }
 
@@ -610,6 +641,6 @@ func ApplyIndexes(ctx context.Context, conn *pgx.Conn) error {
 
 // DropTables удаляет таблицы каталога (для пересоздания эталонной копии).
 func DropTables(ctx context.Context, conn *pgx.Conn) error {
-	_, err := conn.Exec(ctx, `DROP TABLE IF EXISTS idempotency_keys, products, brands, categories CASCADE`)
+	_, err := conn.Exec(ctx, `DROP TABLE IF EXISTS product_outbox, idempotency_keys, products, brands, categories CASCADE`)
 	return err
 }

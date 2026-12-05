@@ -1,4 +1,5 @@
-// Команда migrate накатывает на уже существующую базу поисковые индексы S1 (идемпотентно).
+// Команда migrate накатывает на уже существующую базу поисковые индексы S1 и таблицу product_outbox
+// (SIS #4, transactional outbox) — идемпотентно.
 // Пример: CATALOG_PG_DSN=... go run ./cmd/migrate
 // Без индексов (S0) базу получают из эталонной копии: make pg-restore-s0.
 package main
@@ -32,4 +33,9 @@ func main() {
 		log.Fatal(err)
 	}
 	fmt.Printf("индексы S1 применены за %s\n", time.Since(start).Round(time.Millisecond))
+	start = time.Now()
+	if err := postgres.ApplyOutbox(ctx, conn); err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf("таблица product_outbox (outbox SIS #4) готова за %s\n", time.Since(start).Round(time.Millisecond))
 }
