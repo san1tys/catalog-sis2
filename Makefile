@@ -135,3 +135,53 @@ final-stats:      ## таблицы из summary.csv
 	python3 -I bench/sis3/final-stats.py $(FINAL_OUT)
 final-down:       ## удалить контейнер и том ТОЛЬКО проекта FINAL_PROJECT
 	@$(FINAL_ENV) docker compose -f compose.final.yaml -p $(FINAL_PROJECT) down --volumes
+
+# ---- SIS #4, этап 1: API для нескольких pod (общий ключ курсоров, /livez, /readyz, SIGTERM) ----
+.PHONY: sis4-check
+sis4-check: build ## два процесса API на PostgreSQL (индексы S1, pgxpool): курсор A→B, health, SIGTERM; результат в bench/results/sis4/two-instances/
+	@PG_PASSWORD=$(PG_PASSWORD) PG_PORT=$(PG_PORT) bench/sis4/check-two-instances.sh
+
+# ---- SIS #4: локальный Kubernetes-стенд (отдельный kind-кластер catalog-sis4, namespace catalog-sis4) ----
+# Стенды и тома SIS #3 не затрагиваются. Профиль базового замера (тот же — после Redis): READ_RATE/WRITE_RATE/WARMUP/DURATION.
+SIS4_OUT        ?= bench/results/sis4/baseline
+READ_RATE       ?= 500
+WRITE_RATE      ?= 10
+WARMUP          ?= 15s
+DURATION        ?= 120s
+SIS4_LINUX = GOOS=linux GOARCH=$(or $(GOARCH_LINUX),arm64) CGO_ENABLED=0
+.PHONY: sis4-build-tools sis4-kind-up sis4-k8s-check sis4-baseline sis4-baseline-calibrate sis4-kind-down
+sis4-build-tools: ## linux-бинарники seed, migrate, loadgen для образа инструментов catalog-tools:sis4 (+ хостовый bin/loadgen для -aggregate)
+	$(SIS4_LINUX) go build -o bin/linux/seed ./cmd/seed
+	$(SIS4_LINUX) go build -o bin/linux/migrate ./cmd/migrate
+	$(SIS4_LINUX) go build -o bin/linux/loadgen ./cmd/loadgen
+	go build -o bin/loadgen ./cmd/loadgen
+sis4-kind-up: sis4-build-tools ## кластер kind, образы, PostgreSQL 16, seed 1 030 927 товаров, индексы S1, Deployment на 2 pod (идемпотентно)
+	@bench/sis4/kind-up.sh
+sis4-k8s-check: ## rollout (и rollout restart) 2 pod, /livez, /readyz, Service, перенос курсора между pod; результат в bench/results/sis4/k8s/
+	@bench/sis4/k8s-check.sh
+sis4-baseline-calibrate: ## один пробный прогон 30 с на READ_RATE (в итог не входит), результат в $(SIS4_OUT)/calibration/
+	@READ_RATE=$(READ_RATE) WRITE_RATE=$(WRITE_RATE) WARMUP=$(WARMUP) DURATION=30s R=1 OUT=$(SIS4_OUT)/calibration/rate-$(READ_RATE) bench/sis4/run-baseline.sh
+sis4-baseline: ## базовый замер на 1 pod без Redis/Kafka/HPA: 3 повтора + aggregate + сводка ресурсов (≈15 мин)
+	@READ_RATE=$(READ_RATE) WRITE_RATE=$(WRITE_RATE) WARMUP=$(WARMUP) DURATION=$(DURATION) OUT=$(SIS4_OUT) bench/sis4/run-baseline-all.sh
+sis4-kind-down: ## удалить ТОЛЬКО kind-кластер catalog-sis4 (вместе с его PVC); стенды SIS #3 не затрагиваются
+	@bench/sis4/kind-down.sh
+
+# ---- SIS #4: Redis cache-aside публичных карточек (тот же kind-стенд и профиль, 1 pod API) ----
+# Кэш у API опционален: включается env CATALOG_REDIS_ADDR (run-скрипты делают kubectl set env и в конце снимают его).
+REDIS_OUT   ?= bench/results/sis4/redis
+CACHE_TTL   ?= 60s
+HOT_IDS     ?= 1000
+HOT_PERCENT ?= 90
+HOT_SEED    ?= 42
+REDIS_RUN = READ_RATE=$(READ_RATE) WRITE_RATE=$(WRITE_RATE) WARMUP=$(WARMUP) DURATION=$(DURATION) ROOT=$(REDIS_OUT) CACHE_TTL=$(CACHE_TTL)
+.PHONY: sis4-redis-up sis4-redis-uniform sis4-redis-hot sis4-redis-check sis4-redis-compare
+sis4-redis-up: sis4-build-tools ## пересобрать и загрузить образы API/инструментов (kind-up.sh), загрузить redis:7-alpine, применить deploy/k8s/local/redis.yaml
+	@bench/sis4/redis-up.sh
+sis4-redis-uniform: sis4-build-tools ## профиль базового замера с кэшем: 3 повтора в $(REDIS_OUT)/uniform + aggregate + stats + compare (≈15 мин)
+	@$(REDIS_RUN) bench/sis4/run-redis-all.sh uniform
+sis4-redis-hot: sis4-build-tools ## парные прогоны off,on ×3 на горячем наборе (HOT_IDS=$(HOT_IDS), HOT_PERCENT=$(HOT_PERCENT)) в $(REDIS_OUT)/hot/{off,on} (≈30 мин)
+	@$(REDIS_RUN) HOT_IDS=$(HOT_IDS) HOT_PERCENT=$(HOT_PERCENT) HOT_SEED=$(HOT_SEED) bench/sis4/run-redis-all.sh hot
+sis4-redis-check: ## короткая проверка на стенде: miss/hit, PATCH, скрытие, fallback при Redis scale 0; результат в $(REDIS_OUT)/check/console.txt
+	@OUT=$(REDIS_OUT)/check bench/sis4/redis-check.sh
+sis4-redis-compare: ## таблица baseline vs uniform и hot/off vs hot/on в $(REDIS_OUT)/compare.md (только чтение результатов)
+	python3 -I bench/sis4/redis-compare.py --root $(REDIS_OUT) > /dev/null

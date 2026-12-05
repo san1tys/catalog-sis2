@@ -1,0 +1,27 @@
+# SIS #4, локальный стенд: индексы S1 на рабочей базе catalog (cmd/migrate, идемпотентно).
+# DSN — из Secret catalog-api (ключ pg-dsn, тот же, что у API).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: catalog-migrate
+  labels:
+    app.kubernetes.io/name: catalog-migrate
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+      containers:
+        - name: migrate
+          image: catalog-tools:sis4
+          imagePullPolicy: IfNotPresent
+          command: ["migrate"]
+          env:
+            - name: CATALOG_PG_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: catalog-api
+                  key: pg-dsn

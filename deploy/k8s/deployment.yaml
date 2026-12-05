@@ -1,0 +1,106 @@
+# SIS #4, этап 1: два pod API на общем PostgreSQL (индексы S1 накатываются заранее:
+# go run ./cmd/migrate или make pg-migrate). Без HPA, Redis и Kafka — следующие этапы.
+# Redis cache-aside публичных карточек опционален и здесь не включён: манифест работает без Redis.
+# Включить (нужен Service redis, например deploy/k8s/local/redis.yaml):
+#   kubectl set env deployment/catalog-api CATALOG_REDIS_ADDR=redis:6379 CATALOG_CACHE_TTL=60s
+# выключить: kubectl set env deployment/catalog-api CATALOG_REDIS_ADDR- CATALOG_CACHE_TTL-
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog-api
+  labels:
+    app.kubernetes.io/name: catalog-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: catalog-api
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: catalog-api
+    spec:
+      # Должен покрывать shutdown-delay (5s) + shutdown-timeout (10s) + закрытие пула с запасом.
+      terminationGracePeriodSeconds: 20
+      # UID/GID distroless nonroot заданы числом и в Dockerfile, и здесь: kubelet проверяет
+      # runAsNonRoot только по числовому пользователю.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+      containers:
+        - name: api
+          image: catalog-api:sis4
+          imagePullPolicy: IfNotPresent
+          args:
+            - -store=postgres
+            - -pg-pool
+            - -pg-max-conns=16
+            - -http-addr=0.0.0.0:8080
+            - -grpc-addr=0.0.0.0:50051
+            - -cursor-key-file=/etc/catalog/cursor-key
+            - -shutdown-delay=5s
+            - -shutdown-timeout=10s
+            - -ready-timeout=1s
+          env:
+            - name: CATALOG_PG_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: catalog-api
+                  key: pg-dsn
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: grpc
+              containerPort: 50051
+          # Ключ курсоров — файлом из Secret (не попадает в env и аргументы процесса).
+          # Альтернатива: env CATALOG_CURSOR_KEY из secretKeyRef cursor-key.
+          volumeMounts:
+            - name: cursor-key
+              mountPath: /etc/catalog
+              readOnly: true
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 2
+            timeoutSeconds: 2
+            failureThreshold: 1
+          startupProbe:
+            httpGet:
+              path: /livez
+              port: http
+            periodSeconds: 1
+            failureThreshold: 30
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: cursor-key
+          secret:
+            secretName: catalog-api
+            # 0444: файл ключа читается UID 65532 без fsGroup (запись не нужна).
+            defaultMode: 0444
+            items:
+              - key: cursor-key
+                path: cursor-key

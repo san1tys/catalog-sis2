@@ -1,0 +1,6 @@
+bin
+bench
+deploy
+examples
+.git
+*.md

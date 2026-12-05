@@ -1,0 +1,96 @@
+# SIS #4, локальный стенд: Redis 7 для опционального cache-aside публичных карточек (GetProduct).
+# Только кэш: без персистентности (--save "" --appendonly no), при рестарте pod кэш пуст — это допустимо,
+# источник истины — PostgreSQL. maxmemory 128mb + allkeys-lru: при нехватке памяти вытесняются старые карточки.
+# Пароль не задан (стенд внутри kind-кластера); для реального окружения — requirepass из Secret и
+# CATALOG_REDIS_PASSWORD у API.
+# Применение: bench/sis4/redis-up.sh (make sis4-redis-up). Кэш у API включается отдельно, без правки
+# deploy/k8s/deployment.yaml:  kubectl set env deployment/catalog-api CATALOG_REDIS_ADDR=redis:6379 CATALOG_CACHE_TTL=60s
+# выключается:                kubectl set env deployment/catalog-api CATALOG_REDIS_ADDR- CATALOG_CACHE_TTL-
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  labels:
+    app.kubernetes.io/name: redis
+spec:
+  selector:
+    app.kubernetes.io/name: redis
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: redis
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  labels:
+    app.kubernetes.io/name: redis
+spec:
+  replicas: 1
+  # Recreate: два экземпляра кэша одновременно не нужны (данные не переносятся).
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: redis
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: redis
+    spec:
+      terminationGracePeriodSeconds: 5
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999 # пользователь redis в образе redis:7-alpine
+        runAsGroup: 1000
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          imagePullPolicy: IfNotPresent
+          args:
+            - redis-server
+            - --save
+            - ""
+            - --appendonly
+            - "no"
+            - --maxmemory
+            - 128mb
+            - --maxmemory-policy
+            - allkeys-lru
+            - --protected-mode
+            - "no"
+          ports:
+            - name: redis
+              containerPort: 6379
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            periodSeconds: 2
+            timeoutSeconds: 2
+          livenessProbe:
+            tcpSocket:
+              port: redis
+            periodSeconds: 10
+            timeoutSeconds: 2
+          # requests — для планировщика; CPU без лимита (как PostgreSQL на стенде), чтобы троттлинг
+          # не искажал задержки; память ограничена с запасом над maxmemory.
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        # Рабочий каталог redis-server (/data); на диск ничего не пишется, но каталог должен быть доступен.
+        - name: data
+          emptyDir:
+            sizeLimit: 64Mi

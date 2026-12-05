@@ -1,0 +1,28 @@
+# SIS #4, локальный стенд: эталонная база catalog_seed на 1 030 927 товаров (как итоговый бенчмарк SIS #3,
+# checksum 41922479563f07fd787371520ff5e955). DSN администратора — из Secret postgres (ключ admin-dsn).
+# Запускает bench/sis4/kind-up.sh, только если checksum catalog_seed не совпадает (seed пересоздаёт таблицы).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: catalog-seed
+  labels:
+    app.kubernetes.io/name: catalog-seed
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+      containers:
+        - name: seed
+          image: catalog-tools:sis4
+          imagePullPolicy: IfNotPresent
+          command: ["seed", "-db", "catalog_seed", "-products", "1030927"]
+          env:
+            - name: CATALOG_PG_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: postgres
+                  key: admin-dsn

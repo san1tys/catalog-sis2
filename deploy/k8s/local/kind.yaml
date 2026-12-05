@@ -1,0 +1,9 @@
+# SIS #4: отдельный локальный кластер kind для стенда API (один узел). Не пересекается со стендами SIS #3:
+# свой контейнер узла catalog-sis4-control-plane, своя docker-сеть kind, данные PostgreSQL — в PVC внутри узла.
+# Создание: bench/sis4/kind-up.sh (make sis4-kind-up). Удаление ТОЛЬКО этого кластера: make sis4-kind-down.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: catalog-sis4
+nodes:
+  - role: control-plane
+    image: kindest/node:v1.32.2

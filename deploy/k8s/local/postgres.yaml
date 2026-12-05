@@ -1,0 +1,84 @@
+# SIS #4, локальный стенд: тестовый PostgreSQL 16 (настройки по умолчанию, как в итоговом бенчмарке SIS #3).
+# Только для kind-кластера catalog-sis4; пароль — в Secret postgres (создаёт bench/sis4/kind-up.sh, в репозиторий не кладётся).
+# Данные — PVC на standard StorageClass kind (local-path внутри контейнера узла), к томам SIS #3 отношения не имеют.
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  labels:
+    app.kubernetes.io/name: postgres
+spec:
+  selector:
+    app.kubernetes.io/name: postgres
+  ports:
+    - name: pg
+      port: 5432
+      targetPort: pg
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  labels:
+    app.kubernetes.io/name: postgres
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: postgres
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: postgres
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: postgres
+          image: postgres:16
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: POSTGRES_USER
+              value: catalog
+            - name: POSTGRES_DB
+              value: catalog
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres
+                  key: password
+            # Подкаталог: корень тома local-path может быть непустым.
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          ports:
+            - name: pg
+              containerPort: 5432
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "catalog", "-d", "postgres", "-q"]
+            periodSeconds: 2
+            timeoutSeconds: 3
+          # Без CPU-лимита (как контейнер PostgreSQL в SIS #3); requests — только для планировщика.
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+            - name: dshm
+              mountPath: /dev/shm
+      volumes:
+        # Аналог shm_size: 256mb из compose.final.yaml.
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 256Mi
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 5Gi
