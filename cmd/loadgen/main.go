@@ -65,6 +65,9 @@ type params struct {
 	HotSeed    int64  `json:"hot_seed,omitempty"`
 	HotRange   string `json:"hot_id_range,omitempty"`
 	HotSetHash string `json:"hot_set_sha256,omitempty"` // одинаков у прогонов с кэшем и без — набор тот же
+	// Ступенчатая нагрузка (-stages) и переподключение (-close-idle-every); в прогонах без них полей нет.
+	Stages         []stageParam `json:"stages,omitempty"`
+	CloseIdleEvery string       `json:"close_idle_every,omitempty"`
 }
 
 type obs struct {
@@ -75,6 +78,7 @@ type obs struct {
 	latency time.Duration
 	bytes   int
 	xcache  string // заголовок X-Cache ответа (hit/miss/bypass); пусто — заголовка нет
+	stage   int    // номер ступени (1…) в режиме -stages; 0 — без ступеней
 }
 
 var searchTemplates = []struct {
@@ -243,6 +247,11 @@ func main() {
 	hotN := flag.Int("hot-ids", 0, "профиль популярных товаров: размер горячего набора id (0 — выключен, GET равномерно по всем активным id)")
 	hotPct := flag.Int("hot-percent", 90, "доля GET карточек из горячего набора, % (при -hot-ids > 0)")
 	hotSeed := flag.Int64("hot-seed", 42, "seed выбора горячего набора (отдельный от -seed)")
+	stagesFlag := flag.String("stages", "", "ступенчатая нагрузка: список READ/WRITE@DUR через запятую, например 200/25@90s,400/50@90s; "+
+		"чтения и записи open-loop, ступени идут подряд без пауз, прогрев -warmup — с темпом первой ступени; "+
+		"окно измерения = сумма ступеней; несовместим с -read-rate, -write-rate, -duration")
+	closeIdle := flag.Duration("close-idle-every", 0, "закрывать простаивающие keep-alive соединения с этим периодом (0 — нет); "+
+		"нужно, чтобы новые pod за Service (HPA) получали часть соединений")
 	flag.Parse()
 	if *agg != "" {
 		if err := aggregate(*agg); err != nil {
@@ -252,6 +261,24 @@ func main() {
 	}
 	if *out == "" {
 		fatal(fmt.Errorf("-out обязателен"))
+	}
+	var sch *schedule
+	if *stagesFlag != "" {
+		st, err := parseStages(*stagesFlag)
+		if err != nil {
+			fatal(err)
+		}
+		flag.Visit(func(f *flag.Flag) {
+			switch f.Name {
+			case "read-rate", "write-rate", "duration", "concurrency":
+				fatal(fmt.Errorf("-%s несовместим с -stages: темп и длительность задаются ступенями", f.Name))
+			}
+		})
+		sch = newSchedule(*warmup, st)
+		*duration = sch.total() - *warmup
+	}
+	if *closeIdle < 0 {
+		fatal(fmt.Errorf("-close-idle-every должен быть >= 0"))
 	}
 	if *hotN < 0 || *hotPct < 0 || *hotPct > 100 {
 		fatal(fmt.Errorf("-hot-ids должен быть >= 0, -hot-percent — от 0 до 100"))
@@ -269,7 +296,7 @@ func main() {
 	}
 	base := "http://" + *addr
 	idle := *conc + 4
-	if *readRate > 0 && *maxInflight > idle {
+	if (*readRate > 0 || sch != nil) && *maxInflight > idle {
 		idle = *maxInflight
 	}
 	tr := &http.Transport{DisableCompression: true, MaxIdleConnsPerHost: idle, MaxIdleConns: idle}
@@ -290,6 +317,9 @@ func main() {
 			return
 		}
 		o.at = t.Sub(measureStart)
+		if sch != nil {
+			o.stage = sch.index(t.Sub(started)) + 1
+		}
 		rows = append(rows, o)
 	}
 
@@ -309,7 +339,7 @@ func main() {
 			return "categories", "/v1/categories"
 		}
 	}
-	if *readRate > 0 {
+	if *readRate > 0 && sch == nil {
 		// Open-loop: один диспетчер ставит запросы по расписанию, latency — от запланированного времени.
 		wg.Add(1)
 		go func() {
@@ -343,7 +373,7 @@ func main() {
 			}
 		}()
 	}
-	for w := 0; w < *conc && *readRate <= 0; w++ {
+	for w := 0; w < *conc && *readRate <= 0 && sch == nil; w++ {
 		wg.Add(1)
 		go func(w int) {
 			defer wg.Done()
@@ -361,50 +391,91 @@ func main() {
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		if *writeRate <= 0 {
+		if *writeRate <= 0 || sch != nil {
 			return
 		}
-		rng := rand.New(rand.NewSource(*seed*1000 + 999))
+		gen := newWriteGen(*seed, *maxID, *hiddenPct, *repeat)
 		interval := time.Duration(float64(time.Second) / *writeRate)
 		next := started
-		updID := *maxID
-		hideID := int64(1)
-		var seq int
 		for time.Now().Before(end) {
 			if d := time.Until(next); d > 0 {
 				time.Sleep(d)
 			}
 			next = next.Add(interval)
-			seq++
 			t := time.Now()
-			var op string
-			var st, n int
-			var ek string
-			var d time.Duration
-			switch r := rng.Intn(100); {
-			case r < 70:
-				op = "create"
-				body := fmt.Sprintf(`{"category_id":%d,"brand_id":%d,"title":"Load product %d-%d","description":"created by loadgen","price_minor":%d,"currency":"KZT","in_stock":true,"attributes":{"color":"black"},"image_keys":["products/lg.jpg"]}`,
-					2+rng.Intn(19), 1+rng.Intn(50), *repeat, seq, 10000+rng.Intn(9900)*100)
-				st, n, ek, d = do(hc, *timeout, "POST", base+"/v1/admin/products", map[string]string{"Content-Type": "application/json", "X-Actor-Id": "loadgen", "Idempotency-Key": fmt.Sprintf("lg-%d-%d", *repeat, seq)}, []byte(body))
-			case r < 95:
-				op = "update"
-				updID = prevActive(updID, *hiddenPct)
-				body := fmt.Sprintf(`{"price_minor":%d}`, 10000+rng.Intn(9900)*100)
-				st, n, ek, d = do(hc, *timeout, "PATCH", base+"/v1/admin/products/"+strconv.FormatInt(updID, 10), map[string]string{"Content-Type": "application/json", "If-Match": `"1"`}, []byte(body))
-				updID--
-				if updID < *maxID/2 {
-					updID = *maxID
-				}
-			default:
-				op = "hide"
-				hideID = nextActive(hideID, *maxID/2, *hiddenPct)
-				st, n, ek, d = do(hc, *timeout, "DELETE", base+"/v1/admin/products/"+strconv.FormatInt(hideID, 10), map[string]string{"If-Match": `"1"`}, nil)
-				hideID++
-			}
-			record(obs{op: op, status: st, errKind: ek, latency: d, bytes: n}, t)
+			w := gen.next()
+			st, n, ek, d := do(hc, *timeout, w.method, base+w.path, w.hdr, w.body)
+			record(obs{op: w.op, status: st, errKind: ek, latency: d, bytes: n}, t)
 		}
 	}()
+	if sch != nil {
+		// Ступенчатая нагрузка (-stages): чтения и записи — open-loop по одному расписанию, без пауз между
+		// ступенями; latency — от запланированного времени; общий лимит -max-inflight.
+		sem := make(chan struct{}, *maxInflight)
+		launch := func(rate func(stageSpec) float64, pick func() (op, method, path string, hdr map[string]string, body []byte, read bool)) {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				off, ok := sch.first(rate)
+				for ok {
+					sched := started.Add(off)
+					if d := time.Until(sched); d > 0 {
+						time.Sleep(d)
+					}
+					op, method, path, hdr, body, read := pick()
+					select {
+					case sem <- struct{}{}:
+						wg.Add(1)
+						go func() {
+							defer wg.Done()
+							defer func() { <-sem }()
+							var st, n int
+							var ek, xc string
+							var d time.Duration
+							if read {
+								st, n, ek, d, xc = doX(hc, *timeout, method, base+path, hdr, body)
+							} else {
+								st, n, ek, d = do(hc, *timeout, method, base+path, hdr, body)
+							}
+							if ek != "request" {
+								d = time.Since(sched)
+							}
+							record(obs{op: op, status: st, errKind: ek, latency: d, bytes: n, xcache: xc}, sched)
+						}()
+					default:
+						record(obs{op: op, errKind: "dropped_client_limit"}, sched)
+					}
+					off, ok = sch.after(off, rate)
+				}
+			}()
+		}
+		rrng := rand.New(rand.NewSource(*seed*1000 + 998))
+		launch(func(s stageSpec) float64 { return s.Read }, func() (string, string, string, map[string]string, []byte, bool) {
+			op, path := pickRead(rrng)
+			return op, "GET", path, nil, nil, true
+		})
+		gen := newWriteGen(*seed, *maxID, *hiddenPct, *repeat)
+		launch(func(s stageSpec) float64 { return s.Write }, func() (string, string, string, map[string]string, []byte, bool) {
+			w := gen.next()
+			return w.op, w.method, w.path, w.hdr, w.body, false
+		})
+	}
+	if *closeIdle > 0 {
+		// Периодически закрываются простаивающие keep-alive соединения: следующие запросы открывают новые, и
+		// L4-балансировка Service (kube-proxy) распределяет их и на pod, появившиеся после старта (HPA).
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			t := time.NewTicker(*closeIdle)
+			defer t.Stop()
+			for now := range t.C {
+				if !now.Before(end) {
+					return
+				}
+				tr.CloseIdleConnections()
+			}
+		}()
+	}
 	wg.Wait()
 	finished := time.Now()
 
@@ -425,6 +496,16 @@ func main() {
 		p.ReadMix = "70% GET /v1/products/{id} (равномерно по активным id), 25% GET /v1/search, 5% GET /v1/categories; open-loop fixed-rate readers, latency от запланированного времени отправки, сверх -max-inflight запрос пишется как dropped_client_limit"
 		p.Mode = fmt.Sprintf("open-loop fixed-rate readers (%.0f req/s, max-inflight %d) + fixed-rate writer; keep-alive клиент→сервер", *readRate, *maxInflight)
 	}
+	if sch != nil {
+		p.ReadRate, p.WriteRatePerSec, p.Concurrency, p.MaxInflight = 0, 0, 0, *maxInflight
+		p.Stages = sch.params()
+		p.ReadMix = "70% GET /v1/products/{id} (равномерно по активным id), 25% GET /v1/search, 5% GET /v1/categories; open-loop по ступеням (stages), latency от запланированного времени отправки, сверх -max-inflight запрос пишется как dropped_client_limit"
+		p.WriteMix = "70% create (Idempotency-Key уникален), 25% update (PATCH price_minor, If-Match 1), 5% hide (DELETE, If-Match 1); open-loop по ступеням (stages), latency от запланированного времени, тот же лимит -max-inflight"
+		p.Mode = fmt.Sprintf("stepped open-loop: %d ступеней подряд (stages), чтения и записи по расписанию, max-inflight %d; keep-alive клиент→сервер", len(p.Stages), *maxInflight)
+	}
+	if *closeIdle > 0 {
+		p.CloseIdleEvery = closeIdle.String()
+	}
 	if len(hot) > 0 {
 		p.HotIDs, p.HotPercent, p.HotSeed, p.HotRange, p.HotSetHash = len(hot), *hotPct, *hotSeed, hotRange, hotHash
 		p.ReadMix = strings.Replace(p.ReadMix, "(равномерно по активным id)",
@@ -435,10 +516,18 @@ func main() {
 	sort.Slice(rows, func(i, j int) bool { return rows[i].at < rows[j].at })
 	var raw [][]string
 	for _, r := range rows {
-		raw = append(raw, []string{strconv.Itoa(*repeat), strconv.FormatInt(r.at.Nanoseconds(), 10), r.op, strconv.Itoa(r.status), r.errKind, strconv.FormatInt(r.latency.Nanoseconds(), 10), strconv.Itoa(r.bytes), r.xcache})
+		row := []string{strconv.Itoa(*repeat), strconv.FormatInt(r.at.Nanoseconds(), 10), r.op, strconv.Itoa(r.status), r.errKind, strconv.FormatInt(r.latency.Nanoseconds(), 10), strconv.Itoa(r.bytes), r.xcache}
+		if sch != nil {
+			row = append(row, strconv.Itoa(r.stage))
+		}
+		raw = append(raw, row)
 	}
-	// Столбец x_cache добавлен в конец; -aggregate читает и старые файлы без него.
-	if err := writeCSV(filepath.Join(*out, "raw.csv"), []string{"repeat", "offset_ns", "operation", "http_status", "error_kind", "latency_ns", "response_bytes", "x_cache"}, raw); err != nil {
+	// Столбец x_cache добавлен в конец; -aggregate читает и старые файлы без него. Столбец stage — только в режиме -stages.
+	rawHeader := []string{"repeat", "offset_ns", "operation", "http_status", "error_kind", "latency_ns", "response_bytes", "x_cache"}
+	if sch != nil {
+		rawHeader = append(rawHeader, "stage")
+	}
+	if err := writeCSV(filepath.Join(*out, "raw.csv"), rawHeader, raw); err != nil {
 		fatal(err)
 	}
 	writeJSON(filepath.Join(*out, "error-samples.json"), samples)
@@ -449,9 +538,18 @@ func main() {
 			dropped++
 		}
 	}
-	writeJSON(filepath.Join(*out, "summary.json"), map[string]any{"warmup_requests_discarded": warmN, "measured_seconds": p.MeasuredSeconds, "dropped_client_limit": dropped, "operations": stats})
+	summary := map[string]any{"warmup_requests_discarded": warmN, "measured_seconds": p.MeasuredSeconds, "dropped_client_limit": dropped, "operations": stats}
+	var stageStats []stageSummary
+	if sch != nil {
+		stageStats = summarizeStages(sch, rows)
+		summary["stages"] = stageStats
+	}
+	writeJSON(filepath.Join(*out, "summary.json"), summary)
 	for _, s := range stats {
 		fmt.Printf("repeat %d %-10s n=%-6d err=%-4d rps=%7.1f p50=%8.2f p95=%8.2f p99=%8.2f ms%s\n", *repeat, s.Operation, s.Requests, s.Errors, s.RPS, s.P50, s.P95, s.P99, s.cacheText())
+	}
+	for _, s := range stageStats {
+		fmt.Println(s.text())
 	}
 }
 
