@@ -12,7 +12,9 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/csv"
+	"encoding/hex"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -54,6 +56,12 @@ type params struct {
 	StartedUTC      string  `json:"started_utc"`
 	FinishedUTC     string  `json:"finished_utc"`
 	MeasuredSeconds float64 `json:"measured_seconds_actual"`
+	// Профиль популярных товаров (-hot-ids > 0); в прогонах без него поля отсутствуют.
+	HotIDs     int    `json:"hot_ids,omitempty"`
+	HotPercent int    `json:"hot_percent,omitempty"`
+	HotSeed    int64  `json:"hot_seed,omitempty"`
+	HotRange   string `json:"hot_id_range,omitempty"`
+	HotSetHash string `json:"hot_set_sha256,omitempty"` // одинаков у прогонов с кэшем и без — набор тот же
 }
 
 type obs struct {
@@ -63,6 +71,7 @@ type obs struct {
 	errKind string
 	latency time.Duration
 	bytes   int
+	xcache  string // заголовок X-Cache ответа (hit/miss/bypass); пусто — заголовка нет
 }
 
 var searchTemplates = []struct {
@@ -148,7 +157,39 @@ func classify(err error, ctx context.Context) string {
 	return "transport"
 }
 
+// hotSet выбирает n разных активных id из [maxID/4, 3*maxID/4] детерминированно по seed. Этот диапазон
+// не задевают записи loadgen: update идёт вниз от maxID (не ниже maxID/2), hide — вверх от 1 (не выше
+// maxID/2), а за прогон они проходят лишь сотни id; create добавляет id > maxID.
+func hotSet(n int, seed, maxID int64, hiddenPct int) (ids []int64, idRange, hash string, err error) {
+	lo, hi := maxID/4, 3*maxID/4
+	if lo < 1 || int64(n) > (hi-lo+1)/2 {
+		return nil, "", "", fmt.Errorf("-hot-ids %d слишком велик для диапазона [%d, %d]", n, lo, hi)
+	}
+	rng := rand.New(rand.NewSource(seed))
+	seen := make(map[int64]bool, n)
+	ids = make([]int64, 0, n)
+	for len(ids) < n {
+		id := lo + rng.Int63n(hi-lo+1)
+		if isHidden(id, hiddenPct) || seen[id] {
+			continue
+		}
+		seen[id] = true
+		ids = append(ids, id)
+	}
+	h := sha256.New()
+	for _, id := range ids {
+		fmt.Fprintf(h, "%d\n", id)
+	}
+	return ids, fmt.Sprintf("[%d, %d]", lo, hi), hex.EncodeToString(h.Sum(nil)), nil
+}
+
 func do(hc *http.Client, timeout time.Duration, method, url string, hdr map[string]string, body []byte) (status int, n int, errKind string, d time.Duration) {
+	status, n, errKind, d, _ = doX(hc, timeout, method, url, hdr, body)
+	return
+}
+
+// doX — do с заголовком X-Cache ответа.
+func doX(hc *http.Client, timeout time.Duration, method, url string, hdr map[string]string, body []byte) (status int, n int, errKind string, d time.Duration, xcache string) {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 	var rd io.Reader
@@ -157,7 +198,7 @@ func do(hc *http.Client, timeout time.Duration, method, url string, hdr map[stri
 	}
 	req, err := http.NewRequestWithContext(ctx, method, url, rd)
 	if err != nil {
-		return 0, 0, "request", 0
+		return 0, 0, "request", 0, ""
 	}
 	for k, v := range hdr {
 		req.Header.Set(k, v)
@@ -165,19 +206,20 @@ func do(hc *http.Client, timeout time.Duration, method, url string, hdr map[stri
 	start := time.Now()
 	resp, err := hc.Do(req)
 	if err != nil {
-		return 0, 0, classify(err, ctx), time.Since(start)
+		return 0, 0, classify(err, ctx), time.Since(start), ""
 	}
+	xcache = resp.Header.Get("X-Cache")
 	b, err := io.ReadAll(resp.Body)
 	resp.Body.Close()
 	d = time.Since(start)
 	if err != nil {
-		return 0, 0, classify(err, ctx), d
+		return 0, 0, classify(err, ctx), d, xcache
 	}
 	if resp.StatusCode >= 400 {
 		errSample(resp.StatusCode, b)
-		return resp.StatusCode, len(b), "http_" + strconv.Itoa(resp.StatusCode), d
+		return resp.StatusCode, len(b), "http_" + strconv.Itoa(resp.StatusCode), d, xcache
 	}
-	return resp.StatusCode, len(b), "", d
+	return resp.StatusCode, len(b), "", d, xcache
 }
 
 func main() {
@@ -195,6 +237,9 @@ func main() {
 	hiddenPct := flag.Int("hidden-percent", 3, "доля скрытых в seed, %")
 	repeat := flag.Int("repeat", 1, "номер повтора")
 	out := flag.String("out", "", "каталог результатов повтора")
+	hotN := flag.Int("hot-ids", 0, "профиль популярных товаров: размер горячего набора id (0 — выключен, GET равномерно по всем активным id)")
+	hotPct := flag.Int("hot-percent", 90, "доля GET карточек из горячего набора, % (при -hot-ids > 0)")
+	hotSeed := flag.Int64("hot-seed", 42, "seed выбора горячего набора (отдельный от -seed)")
 	flag.Parse()
 	if *agg != "" {
 		if err := aggregate(*agg); err != nil {
@@ -204,6 +249,17 @@ func main() {
 	}
 	if *out == "" {
 		fatal(fmt.Errorf("-out обязателен"))
+	}
+	if *hotN < 0 || *hotPct < 0 || *hotPct > 100 {
+		fatal(fmt.Errorf("-hot-ids должен быть >= 0, -hot-percent — от 0 до 100"))
+	}
+	var hot []int64
+	var hotRange, hotHash string
+	if *hotN > 0 {
+		var err error
+		if hot, hotRange, hotHash, err = hotSet(*hotN, *hotSeed, *maxID, *hiddenPct); err != nil {
+			fatal(err)
+		}
 	}
 	if err := os.MkdirAll(*out, 0o755); err != nil {
 		fatal(err)
@@ -238,6 +294,10 @@ func main() {
 	pickRead := func(rng *rand.Rand) (op, path string) {
 		switch n := rng.Intn(100); {
 		case n < 70:
+			// Без -hot-ids последовательность выборок та же, что раньше (лишних обращений к rng нет).
+			if len(hot) > 0 && rng.Intn(100) < *hotPct {
+				return "get", "/v1/products/" + strconv.FormatInt(hot[rng.Intn(len(hot))], 10)
+			}
 			return "get", "/v1/products/" + strconv.FormatInt(nextActive(1+rng.Int63n(*maxID), *maxID, *hiddenPct), 10)
 		case n < 95:
 			_, path = pickSearch(rng)
@@ -268,11 +328,11 @@ func main() {
 					go func() {
 						defer wg.Done()
 						defer func() { <-sem }()
-						st, n, ek, d := do(hc, *timeout, "GET", base+path, nil, nil)
+						st, n, ek, d, xc := doX(hc, *timeout, "GET", base+path, nil, nil)
 						if ek != "request" {
 							d = time.Since(sched)
 						}
-						record(obs{op: op, status: st, errKind: ek, latency: d, bytes: n}, sched)
+						record(obs{op: op, status: st, errKind: ek, latency: d, bytes: n, xcache: xc}, sched)
 					}()
 				default:
 					record(obs{op: op, errKind: "dropped_client_limit"}, sched)
@@ -288,8 +348,8 @@ func main() {
 			for time.Now().Before(end) {
 				op, path := pickRead(rng)
 				t := time.Now()
-				st, n, ek, d := do(hc, *timeout, "GET", base+path, nil, nil)
-				record(obs{op: op, status: st, errKind: ek, latency: d, bytes: n}, t)
+				st, n, ek, d, xc := doX(hc, *timeout, "GET", base+path, nil, nil)
+				record(obs{op: op, status: st, errKind: ek, latency: d, bytes: n, xcache: xc}, t)
 			}
 		}(w)
 	}
@@ -362,14 +422,20 @@ func main() {
 		p.ReadMix = "70% GET /v1/products/{id} (равномерно по активным id), 25% GET /v1/search, 5% GET /v1/categories; open-loop fixed-rate readers, latency от запланированного времени отправки, сверх -max-inflight запрос пишется как dropped_client_limit"
 		p.Mode = fmt.Sprintf("open-loop fixed-rate readers (%.0f req/s, max-inflight %d) + fixed-rate writer; keep-alive клиент→сервер", *readRate, *maxInflight)
 	}
+	if len(hot) > 0 {
+		p.HotIDs, p.HotPercent, p.HotSeed, p.HotRange, p.HotSetHash = len(hot), *hotPct, *hotSeed, hotRange, hotHash
+		p.ReadMix = strings.Replace(p.ReadMix, "(равномерно по активным id)",
+			fmt.Sprintf("(%d%% — из горячего набора %d активных id %s, seed %d, равномерно внутри набора; остальные — равномерно по всем активным id)", *hotPct, len(hot), hotRange, *hotSeed), 1)
+	}
 	writeJSON(filepath.Join(*out, "params.json"), p)
 
 	sort.Slice(rows, func(i, j int) bool { return rows[i].at < rows[j].at })
 	var raw [][]string
 	for _, r := range rows {
-		raw = append(raw, []string{strconv.Itoa(*repeat), strconv.FormatInt(r.at.Nanoseconds(), 10), r.op, strconv.Itoa(r.status), r.errKind, strconv.FormatInt(r.latency.Nanoseconds(), 10), strconv.Itoa(r.bytes)})
+		raw = append(raw, []string{strconv.Itoa(*repeat), strconv.FormatInt(r.at.Nanoseconds(), 10), r.op, strconv.Itoa(r.status), r.errKind, strconv.FormatInt(r.latency.Nanoseconds(), 10), strconv.Itoa(r.bytes), r.xcache})
 	}
-	if err := writeCSV(filepath.Join(*out, "raw.csv"), []string{"repeat", "offset_ns", "operation", "http_status", "error_kind", "latency_ns", "response_bytes"}, raw); err != nil {
+	// Столбец x_cache добавлен в конец; -aggregate читает и старые файлы без него.
+	if err := writeCSV(filepath.Join(*out, "raw.csv"), []string{"repeat", "offset_ns", "operation", "http_status", "error_kind", "latency_ns", "response_bytes", "x_cache"}, raw); err != nil {
 		fatal(err)
 	}
 	writeJSON(filepath.Join(*out, "error-samples.json"), samples)
@@ -382,7 +448,7 @@ func main() {
 	}
 	writeJSON(filepath.Join(*out, "summary.json"), map[string]any{"warmup_requests_discarded": warmN, "measured_seconds": p.MeasuredSeconds, "dropped_client_limit": dropped, "operations": stats})
 	for _, s := range stats {
-		fmt.Printf("repeat %d %-10s n=%-6d err=%-4d rps=%7.1f p50=%8.2f p95=%8.2f p99=%8.2f ms\n", *repeat, s.Operation, s.Requests, s.Errors, s.RPS, s.P50, s.P95, s.P99)
+		fmt.Printf("repeat %d %-10s n=%-6d err=%-4d rps=%7.1f p50=%8.2f p95=%8.2f p99=%8.2f ms%s\n", *repeat, s.Operation, s.Requests, s.Errors, s.RPS, s.P50, s.P95, s.P99, s.cacheText())
 	}
 }
 
@@ -399,6 +465,29 @@ type opStat struct {
 	Max       float64        `json:"max_ms"`
 	P95OK     float64        `json:"p95_success_only_ms"`
 	P99OK     float64        `json:"p99_success_only_ms"`
+	// X-Cache по ответам get в окне измерения; только для операции get и только если сервер отдавал
+	// заголовок (в старых прогонах и других операциях полей нет).
+	CacheHits    *int     `json:"cache_hits,omitempty"`
+	CacheMisses  *int     `json:"cache_misses,omitempty"`
+	CacheBypass  *int     `json:"cache_bypass,omitempty"`
+	CacheHitRate *float64 `json:"cache_hit_rate,omitempty"` // hits / (hits + misses + bypass)
+}
+
+func (s opStat) hasCache() bool { return s.CacheHitRate != nil }
+
+func (s opStat) cacheText() string {
+	if !s.hasCache() {
+		return ""
+	}
+	return fmt.Sprintf(" cache hit=%d miss=%d bypass=%d hit_rate=%.4f", *s.CacheHits, *s.CacheMisses, *s.CacheBypass, *s.CacheHitRate)
+}
+
+// cacheCSV — значения столбцов cache_* summary.csv (пусто, если заголовка не было).
+func (s opStat) cacheCSV() []string {
+	if !s.hasCache() {
+		return []string{"", "", "", ""}
+	}
+	return []string{strconv.Itoa(*s.CacheHits), strconv.Itoa(*s.CacheMisses), strconv.Itoa(*s.CacheBypass), fmt.Sprintf("%.4f", *s.CacheHitRate)}
 }
 
 var opOrder = []string{"get", "search", "categories", "create", "update", "hide", "READS", "WRITES", "ALL"}
@@ -418,9 +507,18 @@ func summarize(rows []obs, secs float64) []opStat {
 	group := func(name string, match func(string) bool) opStat {
 		s := opStat{Operation: name, ErrKinds: map[string]int{}}
 		var all, ok []float64
+		var hit, miss, byp int
 		for _, r := range rows {
 			if !match(r.op) {
 				continue
+			}
+			switch r.xcache {
+			case "hit":
+				hit++
+			case "miss":
+				miss++
+			case "bypass":
+				byp++
 			}
 			ms := float64(r.latency) / float64(time.Millisecond)
 			s.Requests++
@@ -443,6 +541,10 @@ func summarize(rows []obs, secs float64) []opStat {
 		s.P95OK, s.P99OK = quantile(ok, .95), quantile(ok, .99)
 		if len(s.ErrKinds) == 0 {
 			s.ErrKinds = nil
+		}
+		if name == "get" && hit+miss+byp > 0 {
+			rate := float64(hit) / float64(hit+miss+byp)
+			s.CacheHits, s.CacheMisses, s.CacheBypass, s.CacheHitRate = &hit, &miss, &byp, &rate
 		}
 		return s
 	}
@@ -508,11 +610,16 @@ func aggregate(dir string) error {
 	var md strings.Builder
 	md.WriteString("| Повтор | Операция | Запросов | Ошибок | RPS | p50 мс | p95 мс | p99 мс | max мс |\n|---|---|---:|---:|---:|---:|---:|---:|---:|\n")
 	var totalSecs float64
+	var cacheMD []string // строки таблицы X-Cache (только если сервер отдавал заголовок)
 	emit := func(label string, stats []opStat) {
 		for _, s := range stats {
 			kinds, _ := json.Marshal(s.ErrKinds)
-			csvRows = append(csvRows, []string{label, s.Operation, strconv.Itoa(s.Requests), strconv.Itoa(s.Successes), strconv.Itoa(s.Errors), fmt.Sprintf("%.2f", s.RPS), fmt.Sprintf("%.3f", s.P50), fmt.Sprintf("%.3f", s.P95), fmt.Sprintf("%.3f", s.P99), fmt.Sprintf("%.3f", s.Max), fmt.Sprintf("%.3f", s.P95OK), fmt.Sprintf("%.3f", s.P99OK), string(kinds)})
+			row := []string{label, s.Operation, strconv.Itoa(s.Requests), strconv.Itoa(s.Successes), strconv.Itoa(s.Errors), fmt.Sprintf("%.2f", s.RPS), fmt.Sprintf("%.3f", s.P50), fmt.Sprintf("%.3f", s.P95), fmt.Sprintf("%.3f", s.P99), fmt.Sprintf("%.3f", s.Max), fmt.Sprintf("%.3f", s.P95OK), fmt.Sprintf("%.3f", s.P99OK), string(kinds)}
+			csvRows = append(csvRows, append(row, s.cacheCSV()...))
 			md.WriteString(fmt.Sprintf("| %s | %s | %d | %d | %.1f | %.2f | %.2f | %.2f | %.2f |\n", label, s.Operation, s.Requests, s.Errors, s.RPS, s.P50, s.P95, s.P99, s.Max))
+			if s.hasCache() {
+				cacheMD = append(cacheMD, fmt.Sprintf("| %s | %d | %d | %d | %.4f |", label, *s.CacheHits, *s.CacheMisses, *s.CacheBypass, *s.CacheHitRate))
+			}
 		}
 	}
 	for _, f := range files {
@@ -532,7 +639,11 @@ func aggregate(dir string) error {
 			st, _ := strconv.Atoi(r[3])
 			lat, _ := strconv.ParseInt(r[5], 10, 64)
 			b, _ := strconv.Atoi(r[6])
-			rows = append(rows, obs{at: time.Duration(at), op: r[2], status: st, errKind: r[4], latency: time.Duration(lat), bytes: b})
+			o := obs{at: time.Duration(at), op: r[2], status: st, errKind: r[4], latency: time.Duration(lat), bytes: b}
+			if len(r) > 7 { // столбец x_cache есть только в новых raw.csv
+				o.xcache = r[7]
+			}
+			rows = append(rows, o)
 		}
 		var p params
 		pb, err := os.ReadFile(filepath.Join(filepath.Dir(f), "params.json"))
@@ -547,6 +658,17 @@ func aggregate(dir string) error {
 		all = append(all, rows...)
 	}
 	emit("all", summarize(all, totalSecs))
+	if len(cacheMD) > 0 {
+		// Столбцы cache_* добавляются в конец, только если в серии был заголовок X-Cache: для старых
+		// каталогов (baseline) summary.csv и summary.md остаются байт в байт прежними.
+		header = append(header, "cache_hits", "cache_misses", "cache_bypass", "cache_hit_rate")
+		md.WriteString("\nX-Cache по ответам get (окно измерения):\n\n| Повтор | hit | miss | bypass | hit rate |\n|---|---:|---:|---:|---:|\n")
+		md.WriteString(strings.Join(cacheMD, "\n") + "\n")
+	} else {
+		for i := range csvRows {
+			csvRows[i] = csvRows[i][:len(csvRows[i])-4]
+		}
+	}
 	if err := writeCSV(filepath.Join(dir, "summary.csv"), header, csvRows); err != nil {
 		return err
 	}
