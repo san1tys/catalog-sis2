@@ -1,0 +1,5 @@
+read_rate=500 write_rate=10 max_inflight=2000 warmup=15s duration=120s timeout=2.5s seed=1 max_id=1030927 hidden_percent=3
+target=Service catalog-api:8080 (loadgen в pod catalog-toolbox), replicas=1, Redis cache=on (redis:6379), без Kafka/HPA
+cooldown=20s cpu_sample_every=2s
+cache=on redis_addr=redis:6379 cache_ttl=60s redis_flushall_before=1
+hot_ids=0 hot_percent=- hot_seed=-

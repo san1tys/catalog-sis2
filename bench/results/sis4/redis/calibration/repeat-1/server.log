@@ -1,0 +1,8 @@
+2026/12/05 07:41:36 cursor key: из файла /etc/catalog/cursor-key (ключей: 1, первый подписывает)
+2026/12/05 07:41:36 cache: включён, Redis redis:6379, TTL 1m0s, таймаут 50ms, bypass 1s, ключи catalog:v1:product:{id}; PING ok
+Catalog: REST http://[::]:8080, gRPC [::]:50051; store: postgres catalog@postgres:5432/catalog pool(max=16 min=0 lifetime=1h0m0s idle=30m0s simple=false) (пул соединений)
+cache-stats: {"hits":0,"misses":69,"bypass":0,"errors":0,"decode_errors":0,"bypass_entered":0,"sets":69,"set_errors":0,"set_skipped_invalidated":0,"invalidations":1,"invalidation_errors":0,"hit_rate":0,"pg_reads":69}
+2026/12/05 07:41:47 cache: Redis SET: write tcp 10.244.0.67:43838->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 07:41:48 cache: Redis снова доступен — bypass снят
+cache-stats: {"hits":4,"misses":3220,"bypass":350,"errors":3,"decode_errors":0,"bypass_entered":1,"sets":3202,"set_errors":1,"set_skipped_invalidated":0,"invalidations":30,"invalidation_errors":0,"hit_rate":0.001119194180190263,"pg_reads":3570}
+cache-stats: {"hits":26,"misses":6708,"bypass":350,"errors":3,"decode_errors":0,"bypass_entered":1,"sets":6690,"set_errors":1,"set_skipped_invalidated":0,"invalidations":68,"invalidation_errors":0,"hit_rate":0.0036702428006775835,"pg_reads":7058}

@@ -1,0 +1,53 @@
+# SIS #4: проверка Deployment catalog-api в kind (2026-12-05T06:43:06Z)
+kind: kind v0.27.0 go1.25.1 darwin/arm64
+kubectl: client v1.32.2, server v1.32.2
+контекст kind-catalog-sis4, namespace catalog-sis4, узел catalog-sis4-control-plane
+== 1. rollout status (deploy/k8s/deployment.yaml, replicas 2)
+deployment "catalog-api" successfully rolled out
+replicas: spec=2 ready=2 updated=2 available=2
+NAME                           READY   STATUS    RESTARTS   AGE   IP            NODE                         NOMINATED NODE   READINESS GATES
+catalog-api-5f8c899c68-7kbxw   1/1     Running   0          53s   10.244.0.16   catalog-sis4-control-plane   <none>           <none>
+catalog-api-5f8c899c68-96lxw   1/1     Running   0          56s   10.244.0.15   catalog-sis4-control-plane   <none>           <none>
+образ: docker.io/library/catalog-api:sis4 sha256:1b8eb5a6c01e3d4083f66c1c27e4e635f743d26c46cd44d8832137358c720393
+== 2. индексы S1 (база catalog)
+products_brand_price_idx
+products_cat_price_idx
+products: 1030927
+== [before] здоровье pod
+  catalog-api-5f8c899c68-7kbxw (10.244.0.16): port-forward livez=200 readyz=200; изнутри кластера livez=200 readyz=200
+  catalog-api-5f8c899c68-96lxw (10.244.0.15): port-forward livez=200 readyz=200; изнутри кластера livez=200 readyz=200
+  через Service catalog-api:8080 (из pod catalog-toolbox): /v1/categories=200 /readyz=200
+== [before] перенос курсора A=catalog-api-5f8c899c68-7kbxw → B=catalog-api-5f8c899c68-96lxw (category=2&sort=price_asc&limit=20)
+  A стр.1: {"n":20,"first":35401,"last":312601}
+  стр.2 по курсору A: на A=200, на B=200
+  стр.2 B == стр.2 A: {"n":20,"first":319201,"last":596401}
+  стык страниц: цена последнего стр.1 = 10300 <= цена первого стр.2 = 10300; дублей нет
+  цепочка 5 страниц A,B,A,B,A совпадает с выдачей одного A: да (100 товаров, без дублей)
+== 5. kubectl rollout restart
+pod до: catalog-api-5f8c899c68-7kbxw catalog-api-5f8c899c68-96lxw
+deployment.apps/catalog-api restarted
+Waiting for deployment "catalog-api" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "catalog-api" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "catalog-api" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "catalog-api" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "catalog-api" rollout to finish: 1 old replicas are pending termination...
+deployment "catalog-api" successfully rolled out
+pod после: catalog-api-56696b5674-7kw98 catalog-api-56696b5674-v4hjh
+NAME                           READY   STATUS    RESTARTS   AGE   IP            NODE                         NOMINATED NODE   READINESS GATES
+catalog-api-56696b5674-7kw98   1/1     Running   0          12s   10.244.0.19   catalog-sis4-control-plane   <none>           <none>
+catalog-api-56696b5674-v4hjh   1/1     Running   0          9s    10.244.0.20   catalog-sis4-control-plane   <none>           <none>
+replicas: spec=2 ready=2 updated=2 available=2
+курсор, выданный catalog-api-5f8c899c68-7kbxw до restart (возраст 12 с), на новом pod catalog-api-56696b5674-v4hjh: 200, страница совпадает со стр.2 до restart
+== [after] здоровье pod
+  catalog-api-56696b5674-7kw98 (10.244.0.19): port-forward livez=200 readyz=200; изнутри кластера livez=200 readyz=200
+  catalog-api-56696b5674-v4hjh (10.244.0.20): port-forward livez=200 readyz=200; изнутри кластера livez=200 readyz=200
+  через Service catalog-api:8080 (из pod catalog-toolbox): /v1/categories=200 /readyz=200
+== [after] перенос курсора A=catalog-api-56696b5674-7kw98 → B=catalog-api-56696b5674-v4hjh (category=2&sort=price_asc&limit=20)
+  A стр.1: {"n":20,"first":35401,"last":312601}
+  стр.2 по курсору A: на A=200, на B=200
+  стр.2 B == стр.2 A: {"n":20,"first":319201,"last":596401}
+  стык страниц: цена последнего стр.1 = 10300 <= цена первого стр.2 = 10300; дублей нет
+  цепочка 5 страниц A,B,A,B,A совпадает с выдачей одного A: да (100 товаров, без дублей)
+== 6. секреты в сохранённых файлах
+значения Secret (пароль, DSN, cursor-key) в bench/results/sis4/k8s не найдены
+ВСЕ ПРОВЕРКИ ПРОЙДЕНЫ

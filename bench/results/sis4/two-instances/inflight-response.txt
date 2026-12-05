@@ -1,0 +1,11 @@
+HTTP/1.1 200 OK
+Content-Length: 219
+Content-Type: application/json
+Etag: "1"
+Idempotency-Replayed: true
+Location: /v1/admin/products/2000001
+X-Request-Id: d6233536a7d5990a
+Date: Fri, 04 Dec 2026 20:41:17 GMT
+Connection: close
+
+{"id":2000001,"category_id":2,"title":"sis4 sigterm in-flight check","brand_id":1,"description":"","price_minor":100,"currency":"KZT","in_stock":true,"status":"active","version":1,"updated_at":"2026-12-04T20:39:53.89Z"}

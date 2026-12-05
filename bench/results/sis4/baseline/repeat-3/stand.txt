@@ -1,0 +1,10 @@
+date_utc=2026-12-05T06:53:25Z
+kind=kind v0.27.0 go1.25.1 darwin/arm64
+kubectl_client=v1.32.2
+k8s_server=v1.32.2
+node=catalog-sis4-control-plane node_cpu=8 node_mem=8127900Ki
+pod=catalog-api-56696b5674-gc79c image=docker.io/library/catalog-api:sis4 sha256:1b8eb5a6c01e3d4083f66c1c27e4e635f743d26c46cd44d8832137358c720393 qos=Burstable resources={"limits":{"memory":"256Mi"},"requests":{"cpu":"100m","memory":"64Mi"}}
+pod=postgres-0 image=docker.io/library/postgres:16 sha256:15316c337be9290eff799ec243b007491d7602901ffc16c0428ad018f8059935 qos=Burstable resources={"requests":{"cpu":"250m","memory":"256Mi"}}
+pod=catalog-toolbox image=docker.io/library/catalog-tools:sis4 sha256:40de073dfc22309bf2e3f13ad3a8d5f7a8afdf9ad808a824aeeb20a15d686a5c qos=BestEffort resources={}
+api_args=["-store=postgres","-pg-pool","-pg-max-conns=16","-http-addr=0.0.0.0:8080","-grpc-addr=0.0.0.0:50051","-cursor-key-file=/etc/catalog/cursor-key","-shutdown-delay=5s","-shutdown-timeout=10s","-ready-timeout=1s"]
+api_restarts=0 api_ready=true

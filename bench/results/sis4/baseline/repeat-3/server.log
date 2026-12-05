@@ -1,0 +1,2 @@
+2026/12/05 06:53:22 cursor key: из файла /etc/catalog/cursor-key (ключей: 1, первый подписывает)
+Catalog: REST http://[::]:8080, gRPC [::]:50051; store: postgres catalog@postgres:5432/catalog pool(max=16 min=0 lifetime=1h0m0s idle=30m0s simple=false) (пул соединений)

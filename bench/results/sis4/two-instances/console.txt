@@ -1,0 +1,28 @@
+== 1. индексы S1 (база catalog, контейнер catalog-sis3-pg)
+products_brand_price_idx
+products_cat_price_idx
+products: 2000001
+запущены A :18181, B :18182 (общий ключ), C :18183 (другой ключ); -store postgres -pg-pool, shutdown-delay=1s, shutdown-timeout=10s
+== 2. здоровье
+  :18181 livez=200 readyz=200
+  :18182 livez=200 readyz=200
+== 3. переносимость курсора (category=2, sort=price_asc, limit=20; индекс products_cat_price_idx)
+  A стр.1: {"n":20,"first":2000001,"last":306001}
+  стр.2 по курсору A: на A=200, на B=200, на C (другой ключ)=400 "INVALID_ARGUMENT"
+  стр.2 B == стр.2 A: {"n":20,"first":312601,"last":589801}
+  цепочка 5 страниц A,B,A,B,A совпадает с выдачей одного A: да
+== 4. SIGTERM экземпляру B во время начатого запроса
+  SIGTERM отправлен B (pid 84783), тело начатого запроса досылается через 1,5 с (после паузы 1s, уже во время Shutdown)
+  B во время паузы: readyz=503 livez=200 /v1/categories=200
+  A в это время: readyz=200
+  начатый запрос: HTTP/1.1 200 OK
+  B завершился с кодом 0 через 1.59 с после SIGTERM
+  после остановки B: readyz=000 (000 = соединение отклонено)
+  лог B:
+    2026/12/05 01:41:14 cursor key: из $CATALOG_CURSOR_KEY (ключей: 1, первый подписывает)
+    2026/12/05 01:41:15 shutdown: сигнал получен; /readyz=503, пауза 1s, затем ожидание запросов до 10s
+    2026/12/05 01:41:17 shutdown: транспорты остановлены за 1.537s
+    route-stats: {"primary_admin_get":0,"primary_categories":1,"primary_get":0,"primary_reads":4,"primary_search":3,"primary_writes":1,"replica_categories":0,"replica_get":0,"replica_reads":0,"replica_search":0}
+    2026/12/05 01:41:17 shutdown: пул PostgreSQL закрыт
+ключи в логах не найдены
+ВСЕ ПРОВЕРКИ ПРОЙДЕНЫ

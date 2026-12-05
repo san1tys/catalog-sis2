@@ -1,0 +1,128 @@
+{
+ "window_utc": [
+  "2026-12-05T07:57:23.470491+00:00",
+  "2026-12-05T07:59:27Z"
+ ],
+ "latency": {
+  "measured_seconds": 123.53,
+  "dropped_client_limit": 6566,
+  "READS": {
+   "requests": 60000,
+   "successes": 47127,
+   "errors": 12873,
+   "success_rps": 381.5,
+   "p50_ms": 5.54,
+   "p95_ms": 6432.35,
+   "p99_ms": 10869.44,
+   "max_ms": 13671.52,
+   "error_kinds": {
+    "client_timeout": 5279,
+    "dropped_client_limit": 6566,
+    "http_504": 968,
+    "transport": 60
+   }
+  },
+  "WRITES": {
+   "requests": 1032,
+   "successes": 1026,
+   "errors": 6,
+   "success_rps": 8.31,
+   "p50_ms": 4.99,
+   "p95_ms": 143.18,
+   "p99_ms": 1352.75,
+   "max_ms": 10157.26,
+   "error_kinds": {
+    "client_timeout": 6
+   }
+  },
+  "ALL": {
+   "requests": 61032,
+   "successes": 48153,
+   "errors": 12879,
+   "success_rps": 389.81,
+   "p50_ms": 5.51,
+   "p95_ms": 6379.82,
+   "p99_ms": 10846.74,
+   "max_ms": 13671.52,
+   "error_kinds": {
+    "client_timeout": 5285,
+    "dropped_client_limit": 6566,
+    "http_504": 968,
+    "transport": 60
+   }
+  }
+ },
+ "cpu": {
+  "samples": 44,
+  "span_s": 123.9,
+  "api": {
+   "avg_mcpu": 485.6,
+   "max_mcpu": 902.1,
+   "p50_mcpu": 423.1,
+   "mem_max_mib": 82.4,
+   "anon_max_mib": 74.2
+  },
+  "pg": {
+   "avg_mcpu": 861.7,
+   "max_mcpu": 1535.9,
+   "p50_mcpu": 708.5,
+   "mem_max_mib": 234.7,
+   "anon_max_mib": 43.0
+  },
+  "lg": {
+   "avg_mcpu": 439.6,
+   "max_mcpu": 1008.5,
+   "p50_mcpu": 342.7,
+   "mem_max_mib": 107.9,
+   "anon_max_mib": 89.7
+  },
+  "node": {
+   "avg_mcpu": 3287.1,
+   "max_mcpu": 6011.0,
+   "p50_mcpu": 2397.1
+  },
+  "redis": {
+   "avg_mcpu": 71.1,
+   "max_mcpu": 169.1,
+   "p50_mcpu": 58.4,
+   "mem_max_mib": 13.9,
+   "anon_max_mib": 12.6
+  }
+ },
+ "pgconn": {
+  "samples": 124,
+  "conns_avg": 15.1,
+  "conns_max": 17,
+  "active_avg": 2.04,
+  "active_max": 11
+ },
+ "dbstat": {
+  "seconds": 147.3,
+  "tup_returned_per_s": 29196.7,
+  "tup_fetched_per_s": 28583.5,
+  "xact_commit_per_s": 264.9,
+  "blks_read_per_s": 246.4,
+  "blks_hit_per_s": 17061.9,
+  "hit_ratio_pct": 98.577
+ },
+ "redis": {
+  "seconds": 147,
+  "keyspace_hits": 19134,
+  "keyspace_hits_per_s": 130.2,
+  "keyspace_misses": 4454,
+  "keyspace_misses_per_s": 30.3,
+  "expired_keys": 3656,
+  "expired_keys_per_s": 24.9,
+  "evicted_keys": 0,
+  "evicted_keys_per_s": 0.0,
+  "total_commands_processed": 28486,
+  "total_commands_processed_per_s": 193.8,
+  "total_connections_received": 386,
+  "total_connections_received_per_s": 2.6,
+  "rejected_connections": 0,
+  "rejected_connections_per_s": 0.0,
+  "hit_rate": 0.8112,
+  "keys_after": 572,
+  "used_memory_mib_after": 1.6
+ }
+}

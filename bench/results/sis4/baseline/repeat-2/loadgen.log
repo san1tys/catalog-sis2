@@ -1,0 +1,9 @@
+repeat 2 get        n=42019  err=0    rps=  350.1 p50=    1.27 p95=    2.95 p99=    6.70 ms
+repeat 2 search     n=14937  err=0    rps=  124.5 p50=    1.87 p95=    4.09 p99=    9.08 ms
+repeat 2 categories n=3044   err=0    rps=   25.4 p50=    1.19 p95=    2.87 p99=    6.11 ms
+repeat 2 create     n=883    err=0    rps=    7.4 p50=    2.90 p95=    6.90 p99=   18.18 ms
+repeat 2 update     n=250    err=0    rps=    2.1 p50=    2.42 p95=    4.98 p99=    9.86 ms
+repeat 2 hide       n=68     err=0    rps=    0.6 p50=    2.02 p95=   11.06 p99=   60.07 ms
+repeat 2 READS      n=60000  err=0    rps=  500.0 p50=    1.44 p95=    3.33 p99=    7.48 ms
+repeat 2 WRITES     n=1201   err=0    rps=   10.0 p50=    2.74 p95=    6.51 p99=   16.45 ms
+repeat 2 ALL        n=61201  err=0    rps=  510.0 p50=    1.47 p95=    3.45 p99=    7.68 ms

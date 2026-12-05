@@ -1,0 +1,5 @@
+2026/12/05 01:41:14 cursor key: из $CATALOG_CURSOR_KEY (ключей: 1, первый подписывает)
+2026/12/05 01:41:20 shutdown: сигнал получен; /readyz=503, пауза 1s, затем ожидание запросов до 10s
+2026/12/05 01:41:21 shutdown: транспорты остановлены за 1.002s
+route-stats: {"primary_admin_get":0,"primary_categories":0,"primary_get":0,"primary_reads":10,"primary_search":10,"primary_writes":0,"replica_categories":0,"replica_get":0,"replica_reads":0,"replica_search":0}
+2026/12/05 01:41:21 shutdown: пул PostgreSQL закрыт

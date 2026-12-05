@@ -1,0 +1,89 @@
+{
+ "window_utc": [
+  "2026-12-05T06:45:43.994524+00:00",
+  "2026-12-05T06:46:14Z"
+ ],
+ "latency": {
+  "measured_seconds": 30.01,
+  "dropped_client_limit": 0,
+  "READS": {
+   "requests": 15000,
+   "successes": 15000,
+   "errors": 0,
+   "success_rps": 499.91,
+   "p50_ms": 1.64,
+   "p95_ms": 3.78,
+   "p99_ms": 12.72,
+   "max_ms": 91.19,
+   "error_kinds": {}
+  },
+  "WRITES": {
+   "requests": 301,
+   "successes": 301,
+   "errors": 0,
+   "success_rps": 10.03,
+   "p50_ms": 3.05,
+   "p95_ms": 7.2,
+   "p99_ms": 40.22,
+   "max_ms": 79.27,
+   "error_kinds": {}
+  },
+  "ALL": {
+   "requests": 15301,
+   "successes": 15301,
+   "errors": 0,
+   "success_rps": 509.94,
+   "p50_ms": 1.66,
+   "p95_ms": 3.92,
+   "p99_ms": 13.06,
+   "max_ms": 91.19,
+   "error_kinds": {}
+  }
+ },
+ "cpu": {
+  "samples": 15,
+  "span_s": 29.9,
+  "api": {
+   "avg_mcpu": 201.0,
+   "max_mcpu": 225.3,
+   "p50_mcpu": 200.3,
+   "mem_max_mib": 16.6,
+   "anon_max_mib": 12.7
+  },
+  "pg": {
+   "avg_mcpu": 205.9,
+   "max_mcpu": 283.0,
+   "p50_mcpu": 191.4,
+   "mem_max_mib": 188.5,
+   "anon_max_mib": 37.8
+  },
+  "lg": {
+   "avg_mcpu": 151.2,
+   "max_mcpu": 168.5,
+   "p50_mcpu": 150.3,
+   "mem_max_mib": 14.3,
+   "anon_max_mib": 10.0
+  },
+  "node": {
+   "avg_mcpu": 746.2,
+   "max_mcpu": 920.3,
+   "p50_mcpu": 732.3
+  }
+ },
+ "pgconn": {
+  "samples": 31,
+  "conns_avg": 16,
+  "conns_max": 16,
+  "active_avg": 0.26,
+  "active_max": 3
+ },
+ "dbstat": {
+  "seconds": 50.3,
+  "tup_returned_per_s": 36791.2,
+  "tup_fetched_per_s": 35813.9,
+  "xact_commit_per_s": 452.8,
+  "blks_read_per_s": 571.7,
+  "blks_hit_per_s": 12214.9,
+  "hit_ratio_pct": 95.529
+ }
+}

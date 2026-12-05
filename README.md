@@ -1,4 +1,4 @@
-# Product Catalog — SIS #2 и SIS #3
+# Product Catalog — SIS #2, SIS #3 и SIS #4
 
 Go-сервис каталога товаров. Одна бизнес-логика доступна по двум протоколам: **gRPC/protobuf поверх HTTP/2** и **REST/JSON поверх HTTP/1.1**. Хранилище выбирается флагом: в памяти (по умолчанию) или PostgreSQL.
 
@@ -12,8 +12,9 @@ gRPC клиент ─────── HTTP/2 ────┘                  
 |---|---|---|
 | **SIS #2** | протоколы, идемпотентность, таймауты и повторы, сравнение latency/payload | только Go |
 | **SIS #3** | PostgreSQL: схема, индексы, пул, outbox, read replica, итоговый бенчмарк | Go, Docker, `psql` |
+| **SIS #4** | несколько pod: общий ключ курсоров, `/livez`, `/readyz`, завершение по SIGTERM, манифесты Kubernetes | Go, Docker (для проверки на PostgreSQL) |
 
-Содержание: [Запуск](#запуск) · [Контракт](#контракт) · [Идемпотентность и версии](#идемпотентность-и-версии) · [Таймауты и повторы](#таймауты-и-повторы) · [Проверки](#проверки) · [Измерения SIS #2](#измерения-sis-2) · [SIS #3](#sis-3-postgresql) · [Границы работы](#границы-работы) · [Структура](#структура-проекта)
+Содержание: [Запуск](#запуск) · [Контракт](#контракт) · [Идемпотентность и версии](#идемпотентность-и-версии) · [Таймауты и повторы](#таймауты-и-повторы) · [Проверки](#проверки) · [Измерения SIS #2](#измерения-sis-2) · [SIS #3](#sis-3-postgresql) · [SIS #4](#sis-4-несколько-экземпляров-api) ([Redis](#redis-cache-aside-для-публичных-карточек)) · [Границы работы](#границы-работы) · [Структура](#структура-проекта)
 
 ---
 
@@ -253,6 +254,123 @@ make final-down        # удалить только проект catalog-sis3-f
 
 Стенд `compose.final.yaml` (проект `catalog-sis3-final`) создаётся с новыми томом и сетью. Генератор нагрузки `cmd/loadgen` по умолчанию работает замкнутым циклом. Флаг `-read-rate` включает фиксированный темп чтения (open-loop): задержка считается от запланированного времени, а `-max-inflight` ограничивает число запросов в полёте. Результаты S3 и S4 в итоговом отчёте взяты из сохранённых серий (`s3/fresh-stand/`, `s4/`). Цифры, планы, ограничения и команды — в [final/REPORT.md](bench/results/sis3/final/REPORT.md).
 
+# SIS #4: несколько экземпляров API
+
+Этап 1 — подготовка API к работе в нескольких pod Kubernetes на PostgreSQL с индексами S1 и пулом pgxpool. Redis, Kafka и HPA — следующие этапы, на этом этапе их нет.
+
+## Один экземпляр — как раньше
+
+`./bin/server` (или `make run`, `make run-pg`) запускается без новых настроек. Ключ подписи курсоров поиска тогда случайный на каждый процесс, и в лог пишется предупреждение: курсоры не переносимы между экземплярами. Для одного процесса это не важно.
+
+## Общий ключ курсоров
+
+Курсор поиска подписан HMAC-SHA256. Чтобы курсор, выданный одним pod, принимался другим, всем экземплярам нужен один ключ:
+
+| Источник | Формат |
+|---|---|
+| `-cursor-key-file PATH` (приоритет) | файл, например смонтированный Secret |
+| `CATALOG_CURSOR_KEY` | переменная окружения, например из `secretKeyRef` |
+
+Ключ записывается в base64 (подходит `openssl rand -base64 32`) и после декодирования должен быть не короче 32 байт. Короткий, битый или пустой ключ — понятная ошибка при старте; значение ключа не печатается в логи и не передаётся аргументами процесса. **Ротация:** `новый,старый` (через запятую или с новой строки): новый подписывает, старый ещё принимается. Курсор живёт 1 минуту, поэтому старый ключ можно убрать через минуту после выкладки.
+
+```sh
+export CATALOG_CURSOR_KEY="$(openssl rand -base64 32)"   # один и тот же для всех экземпляров
+CATALOG_PG_DSN=... ./bin/server -store postgres -pg-pool -http-addr 127.0.0.1:8081 -grpc-addr 127.0.0.1:50061 &
+CATALOG_PG_DSN=... ./bin/server -store postgres -pg-pool -http-addr 127.0.0.1:8082 -grpc-addr 127.0.0.1:50062 &
+```
+
+Адреса по умолчанию остаются локальными (`127.0.0.1`); в pod — `-http-addr 0.0.0.0:8080 -grpc-addr 0.0.0.0:50051` (или `CATALOG_HTTP_ADDR`, `CATALOG_GRPC_ADDR`). Параметры pgxpool задаются флагами `-pg-pool`, `-pg-max-conns` и т.д. (в манифесте — `args`), DSN — через `CATALOG_PG_DSN`.
+
+## Проверки здоровья
+
+| Эндпоинт | Ответ |
+|---|---|
+| `GET /livez` | `200 ok`, пока процесс обслуживает HTTP. В БД не ходит: сбой PostgreSQL не перезапускает pod. |
+| `GET /readyz` | `200 ok`, если хранилище отвечает (для postgres — `Ping` через пул, таймаут `-ready-timeout`, по умолчанию 1s); `503` при недоступном хранилище и во время завершения. |
+| gRPC `grpc.health.v1.Health` | `SERVING` для `""` и `catalog.v1.CatalogService`; `NOT_SERVING` с начала завершения. |
+
+Эндпоинты работают вне обёртки `/v1`: не требуют заголовков дедлайна и не меняют контракт API.
+
+## Завершение по SIGTERM
+
+1. `/readyz` сразу отвечает `503`, gRPC health — `NOT_SERVING`. Запросы продолжают обслуживаться.
+2. Пауза `-shutdown-delay`: за это время Kubernetes убирает pod из Endpoints. По умолчанию `0`: локально балансировщика нет и ждать некого, `Ctrl-C` останавливает сервер как раньше. В манифесте — `5s`.
+3. Graceful shutdown HTTP и gRPC: новые соединения не принимаются, начатые запросы дорабатывают в пределах `-shutdown-timeout` (по умолчанию `10s`: больше потолка запроса `-timeout` 2s и `WriteTimeout` 5s), затем оставшиеся соединения закрываются.
+4. Закрытие пула PostgreSQL, выход с кодом 0. Повторный сигнал завершает процесс сразу.
+
+`terminationGracePeriodSeconds` должен быть больше `shutdown-delay + shutdown-timeout`: в манифесте 20 > 5 + 10.
+
+## Kubernetes и Docker
+
+`deploy/k8s/` — Deployment (`replicas: 2`, `-store postgres -pg-pool`, ключ курсоров файлом из Secret, `livenessProbe` `/livez`, `readinessProbe` `/readyz`, `startupProbe`) и Service (порты 8080 и 50051). Пример Secret без реальных значений — `deploy/k8s/examples/secret.yaml` (подкаталог, чтобы `kubectl apply -f deploy/k8s/` его не применял). `Dockerfile` — multi-stage сборка в `distroless/static:nonroot`, пользователь задан числом (`USER 65532:65532`); в манифесте `runAsNonRoot: true` вместе с `runAsUser`/`runAsGroup: 65532` (с именем `nonroot` kubelet не может проверить non-root и не запускает контейнер). Файл ключа монтируется с `defaultMode: 0444`, поэтому `fsGroup` не нужен. Индексы S1 накатываются заранее (`go run ./cmd/migrate`).
+
+```sh
+kubectl create secret generic catalog-api \
+  --from-literal=pg-dsn='postgres://catalog:<пароль>@<host>:5432/catalog' \
+  --from-literal=cursor-key="$(openssl rand -base64 32)"
+docker build -t catalog-api:sis4 . && kubectl apply -f deploy/k8s/
+```
+
+## Проверки SIS #4
+
+- `make test-race`: `TestCursorPortableAcrossInstances` (два экземпляра на общем хранилище: выдача с чередованием A/B совпадает с выдачей одного экземпляра для REST и gRPC; другой ключ — `INVALID_ARGUMENT`; ротация; экземпляр без ключа), `TestHealthEndpoints`, `TestGracefulStopDrainsInFlight`, `TestSIGTERMGracefulShutdown` (собранный бинарник получает SIGTERM: `/readyz` → 503, начатый запрос завершается 201, код выхода 0, ключа нет в логе), `TestCursorKeyConfig`. С `make test-pg` тест переносимости идёт на общей схеме PostgreSQL.
+- `make sis4-check` (нужен PostgreSQL на `PG_PORT` с базой `catalog` и индексами S1): три процесса `bin/server -store postgres -pg-pool` — A и B с общим ключом, C с другим. Курсор A продолжает выдачу на B, C отвечает 400; затем SIGTERM процессу B во время начатого POST. Результат — `bench/results/sis4/two-instances/console.txt`. Начатый запрос использует фиксированный `Idempotency-Key`: первый прогон добавляет в `catalog` одну строку (201), повторные получают replay (200).
+
+Результат прогона на базе `catalog` (2 млн товаров, индексы S1, pgxpool): курсор A принят B (страница 2 совпадает, цепочка A,B,A,B,A совпадает с выдачей одного A), C — `400 INVALID_ARGUMENT`; после SIGTERM B отвечал `/readyz=503`, продолжая обслуживать `/v1`, начатый запрос завершился успешно на фазе shutdown, B вышел с кодом 0 через ~1,6 с (пауза 1s + ожидание запроса).
+
+## Локальный Kubernetes-стенд (kind)
+
+Отдельный kind-кластер `catalog-sis4` (один узел, namespace `catalog-sis4`) с тестовым PostgreSQL 16 в том же кластере. Контейнеры, тома и сети SIS #3 не используются и не затрагиваются; манифесты стенда лежат в `deploy/k8s/local/` (подкаталог: `kubectl apply -f deploy/k8s/` их не применяет). Нужны Docker, `kubectl`, `kind` (ищется в `PATH`, затем `~/go/bin/kind`), `jq` и bash ≥ 4 (скрипты `bench/sis4/` используют `mapfile`; системный `/bin/bash` на macOS — 3.2, нужен bash из Homebrew раньше в `PATH`: `brew install bash`).
+
+```sh
+make sis4-kind-up      # кластер, образы catalog-api:sis4 и catalog-tools:sis4, PostgreSQL (StatefulSet + PVC),
+                       # catalog_seed 1 030 927 товаров (Job seed), catalog = копия + индексы S1 (Job migrate), deploy/k8s/ на 2 pod
+make sis4-k8s-check    # rollout 2 pod и rollout restart, /livez и /readyz каждого pod, Service, перенос курсора между pod
+make sis4-kind-down    # удалить ТОЛЬКО кластер catalog-sis4
+```
+
+- Пароль PostgreSQL и ключ курсоров генерируются `openssl rand` при первом `sis4-kind-up` и хранятся только в Secret `postgres` и `catalog-api` кластера: не печатаются, не попадают в аргументы процессов и в файлы репозитория (`sis4-k8s-check` проверяет результаты grep-ом по значениям Secret). Повторный `sis4-kind-up` идемпотентен: Secret не пересоздаются, seed пропускается при совпавшей контрольной сумме, pod перезапускаются только при новом образе API.
+- seed, migrate и loadgen работают внутри кластера (образ `catalog-tools:sis4` из `deploy/k8s/local/tools.Dockerfile`, Job и pod `catalog-toolbox`), без port-forward к базе. `postgres:16` загружается в kind архивом одной платформы (`kind load docker-image` не справляется с мультиплатформенным образом Docker Desktop).
+- Результат проверки — [bench/results/sis4/k8s/console.txt](bench/results/sis4/k8s/console.txt) и json страниц: оба pod Ready до и после `rollout restart`, `/livez` и `/readyz` = 200 (через port-forward к pod и изнутри кластера по IP pod), Service отвечает 200, страница 2 по курсору pod A одинакова на A и B, цепочка A,B,A,B,A совпадает с выдачей одного A, курсор старого pod принимается новым после restart.
+
+## Базовый замер на одном pod (без Redis, Kafka и HPA)
+
+`make sis4-baseline` — три повтора по методике итогового бенчмарка SIS #3: перед каждым повтором API scale 0, свежая копия `catalog` из `catalog_seed`, checksum, индексы S1, `CHECKPOINT`, рестарт pod PostgreSQL и остывание 20 с, API scale 1. Нагрузка — `cmd/loadgen` в pod внутри кластера через Service `catalog-api:8080`, фиксированный темп: 500 чтений/с + 10 записей/с, прогрев 15 с, окно 120 с (`READ_RATE`, `WRITE_RATE`, `WARMUP`, `DURATION` переопределяются, но для сравнения после Redis профиль не меняется). Во время замера сохраняются CPU и память pod API и PostgreSQL по cgroup узла kind, соединения и счётчики `pg_stat_database`. `make sis4-baseline-calibrate` — пробный прогон 30 с (в итог не входит).
+
+Итоги, команды воспроизведения и ограничения — [bench/results/sis4/baseline/REPORT.md](bench/results/sis4/baseline/REPORT.md).
+
+## Redis cache-aside для публичных карточек
+
+Опциональный кэш `GET /v1/products/{id}` (и gRPC `GetProduct`) в Redis; без адреса Redis сервис работает как раньше. Код — `internal/cache` (клиент `github.com/redis/go-redis/v9`).
+
+| Флаг `cmd/server` | Окружение | По умолчанию | Смысл |
+|---|---|---|---|
+| `-redis-addr` | `CATALOG_REDIS_ADDR` | пусто — кэш выключен | `host:port` Redis; пароль, если нужен, — только `CATALOG_REDIS_PASSWORD` (не печатается) |
+| `-cache-ttl` | `CATALOG_CACHE_TTL` | `60s` | TTL карточки |
+| `-redis-timeout` | `CATALOG_REDIS_TIMEOUT` | `50ms` | потолок одной операции (dial/read/write, ожидание пула), без повторов |
+| `-redis-bypass` | `CATALOG_REDIS_BYPASS` | `1s` | после ошибки Redis столько времени читать мимо кэша |
+| `-cache-stats-every` | `CATALOG_CACHE_STATS_EVERY` | `10s` | период строки `cache-stats: {...}` в stderr (и при завершении) |
+
+- **Чтение.** Ключ `catalog:v1:product:{id}` (`v1` — версия формата значения, JSON карточки). Hit — ответ из Redis без PostgreSQL; miss — PostgreSQL, затем `SET` с TTL, только если товар найден и активен. 404 (нет товара или скрыт) и ошибки PostgreSQL не кэшируются. REST отдаёт источник заголовком `X-Cache: hit | miss | bypass` (`bypass` — кэш выключен или недоступен); контракт gRPC не меняется.
+- **Админское чтение** `GET /v1/admin/products/{id}` всегда идёт в PostgreSQL (primary), кэш не читает и не пишет, `X-Cache` не ставится.
+- **Инвалидация.** После успешных `PATCH` и `DELETE` (скрытие) — `DEL` ключа; неуспешные (412, 404, ошибка) кэш не трогают. `POST` инвалидации не требует: новый id раньше давал только 404, а 404 не кэшируется. Ошибка `DEL` не делает запись неуспешной (счётчик `invalidation_errors`), устаревание тогда ограничено TTL. Гонка «чтение miss → запись + `DEL` → `SET` старой версии» внутри процесса сужена счётчиками инвалидаций: `SET` пропускается, если после чтения была инвалидация этого id (`set_skipped_invalidated`); между pod окно остаётся и ограничено TTL.
+- **Ограничение: кэш вместе с репликой PostgreSQL (`-pg-replica-dsn`).** Публичный miss читает реплику. Если она ещё не получила только что выполненные `PATCH` или `DELETE`, а `DEL` уже прошёл, в кэш попадёт старая версия, в том числе ещё не скрытая. Тогда задержка реплики в несколько миллисекунд растягивается до TTL. Сочетание кэша и реплики не проверялось: на kind-стенде реплики нет. Если оно нужно, на miss читайте карточку с primary или используйте короткий TTL.
+- **Fallback.** Ошибка или таймаут Redis — ответ из PostgreSQL (запрос успешен) и bypass-окно: чтения не ходят в Redis, затем один пробный запрос; `DEL` выполняется и в окне. Отмена запроса клиентом сбоем Redis не считается. Redis не входит в `/readyz`.
+- **Счётчики** (`cache-stats`): `hits`, `misses`, `bypass`, `errors`, `bypass_entered`, `sets`, `set_errors`, `set_skipped_invalidated`, `invalidations`, `invalidation_errors`, `hit_rate`, `pg_reads` (= misses + bypass).
+- **Тесты** `internal/service/cache_test.go`, `internal/transport/httpserver/xcache_test.go`: miss → hit без обращения к хранилищу, обновление и неуспешное обновление, скрытие (публичный 404, админский 200), админское чтение без кэша, fallback на закрытом порту и «молчащем» TCP-сервере (время ≤ таймаут + запас, bypass-окно), `X-Cache`. С реальным Redis: `docker run -d --rm -p 16379:6379 redis:7-alpine`, затем `CATALOG_TEST_REDIS_ADDR=127.0.0.1:16379 go test -count=1 ./internal/service/`.
+
+На kind-стенде (`deploy/k8s/local/redis.yaml`: Redis 7, без персистентности, `maxmemory 128mb allkeys-lru`; базовый `deploy/k8s/deployment.yaml` Redis не требует, кэш включается `kubectl set env deployment/catalog-api CATALOG_REDIS_ADDR=redis:6379 CATALOG_CACHE_TTL=60s`, выключается `CATALOG_REDIS_ADDR-`):
+
+```sh
+make sis4-redis-up       # пересобрать/загрузить образы API и инструментов, загрузить redis:7-alpine, применить redis.yaml
+make sis4-redis-check    # miss/hit, PATCH, скрытие, fallback при Redis scale 0 → bench/results/sis4/redis/check/console.txt
+make sis4-redis-uniform  # профиль базового замера с кэшем, 3 повтора → bench/results/sis4/redis/uniform/ (≈15 мин)
+make sis4-redis-hot      # горячий набор HOT_IDS=1000, HOT_PERCENT=90: off,on ×3 → bench/results/sis4/redis/hot/{off,on}/ (≈30 мин)
+make sis4-redis-compare  # bench/results/sis4/redis/compare.md: p50/p95/p99 get, hit rate, чтения карточек из PostgreSQL, pg_stat_database, CPU
+```
+
+Серии идут через `bench/sis4/run-baseline.sh` с `CACHE=on|off` (перед каждым повтором — свежая `catalog`, рестарт PostgreSQL и `FLUSHALL` Redis; `INFO` Redis до/после и CPU pod Redis в `cpu.csv`). loadgen считает `X-Cache` ответов get (`cache_hits`, `cache_misses`, `cache_bypass`, `cache_hit_rate` в `summary.json`/`summary.csv`); `-hot-ids N -hot-percent P -hot-seed S` — N фиксированных активных id из `[max_id/4, 3·max_id/4]`, которые не задевают записи loadgen. В конце серий Deployment возвращается к 2 репликам без Redis env. Итоги — [bench/results/sis4/redis/REPORT.md](bench/results/sis4/redis/REPORT.md).
+
 ---
 
 ## Границы работы
@@ -277,4 +395,6 @@ make final-down        # удалить только проект catalog-sis3-f
 | `cmd/bench` | сравнение REST и gRPC (SIS #2) |
 | `cmd/migrate`, `cmd/seed`, `cmd/loadgen`, `cmd/outboxbench` | миграции, наполнение, нагрузка и замер outbox (SIS #3) |
 | `compose*.yaml`, `bench/sis3/` | стенды и скрипты замеров |
+| `internal/cache` | опциональный Redis cache-aside публичных карточек (SIS #4) |
+| `deploy/k8s/`, `Dockerfile`, `bench/sis4/` | манифесты Kubernetes, образ, проверка двух экземпляров, kind-стенд (`deploy/k8s/local/`), базовый замер и замеры с Redis (SIS #4) |
 | `bench/results/` | отчёты и сырые результаты |

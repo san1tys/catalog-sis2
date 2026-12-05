@@ -1,0 +1,11 @@
+repeat-1: окно 2026-12-05T07:57:23.470491+00:00 … 2026-12-05T07:59:27Z
+  READS  успешно   381.50/с ошибок 12873 p50    5.54 p95  6432.35 p99 10869.44 мс {'client_timeout': 5279, 'dropped_client_limit': 6566, 'http_504': 968, 'transport': 60}
+  WRITES успешно     8.31/с ошибок     6 p50    4.99 p95   143.18 p99  1352.75 мс {'client_timeout': 6}
+  ALL    успешно   389.81/с ошибок 12879 p50    5.51 p95  6379.82 p99 10846.74 мс {'client_timeout': 5285, 'dropped_client_limit': 6566, 'http_504': 968, 'transport': 60}
+  CPU API: среднее 485.6 m, медиана 423.1 m, max 902.1 m, память max 82.4 МиБ (anon 74.2)
+  CPU PostgreSQL: среднее 861.7 m, медиана 708.5 m, max 1535.9 m, память max 234.7 МиБ (anon 43.0)
+  CPU loadgen: среднее 439.6 m, медиана 342.7 m, max 1008.5 m, память max 107.9 МиБ (anon 89.7)
+  CPU узел kind: среднее 3287.1 m, медиана 2397.1 m, max 6011.0 m
+  CPU Redis: среднее 71.1 m, медиана 58.4 m, max 169.1 m, память max 13.9 МиБ (anon 12.6)
+  PostgreSQL: соединений 15.1 (max 17), active 2.04 (max 11); xact/s 264.9, tup_returned/s 29196.7, tup_fetched/s 28583.5, blks_read/s 246.4, hit ratio 98.577%
+  Redis (INFO, до/после loadgen): keyspace_hits 19134 misses 4454 hit rate 0.8112, команд/с 193.8, evicted 0, expired 3656, ключей после 572, used_memory 1.6 МиБ

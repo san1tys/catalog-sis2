@@ -1,0 +1,1 @@
+Catalog: REST http://127.0.0.1:18182, gRPC 127.0.0.1:15152; store: postgres catalog@127.0.0.1:5433/catalog pool(max=16 min=0 lifetime=1h0m0s idle=30m0s simple=false) (пул соединений)
