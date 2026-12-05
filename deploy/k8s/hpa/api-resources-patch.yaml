@@ -1,0 +1,23 @@
+# SIS #4, HPA: ресурсы pod API для серии HPA (strategic merge patch к Deployment catalog-api).
+# Применяется одинаково во всех трёх режимах (1 pod, 5 pod, HPA 1…5) скриптом bench/sis4/run-hpa.sh:
+#   kubectl patch deployment catalog-api --patch-file deploy/k8s/hpa/api-resources-patch.yaml
+# Базовый deploy/k8s/deployment.yaml (requests 100m, без лимита CPU) не меняется: на нём сняты baseline, Redis и Kafka.
+# Почему так (калибровка bench/results/sis4/hpa/calibration/):
+#   - без лимита один pod тратит ≈ 0,3 ядра на 1000 RPS (чтения:записи = 8:1, hot 90 % / 1000 id, кэш Redis) и может
+#     занять все 8 CPU узла — тогда «1 pod» и «5 pod» не отличаются по ёмкости, HPA нечего показать;
+#   - requests.cpu = limits.cpu = 250m: utilization HPA считается от requests, при request = limit 100 % — это потолок
+#     pod; один pod упирается в лимит около 800 RPS — насыщение в режиме «1 pod» достигается на средних ступенях;
+#   - 5 pod × 250m = 1,25 ядра на API: больше, чем API потребовал без лимита на ступени, где стенд уже деградировал
+#     (≈ 0,7–0,9 ядра на 2400–3200 чтений/с), т. е. при maxReplicas pod API не должны быть первым ограничением.
+spec:
+  template:
+    spec:
+      containers:
+        - name: api
+          resources:
+            requests:
+              cpu: 250m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi

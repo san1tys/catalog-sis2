@@ -1,0 +1,51 @@
+# SIS #4: HPA для Deployment catalog-api по CPU (autoscaling/v2, источник метрик — metrics-server,
+# deploy/k8s/local/metrics-server.yaml). Ресурсы pod — deploy/k8s/hpa/api-resources-patch.yaml (request = limit = 250m).
+# Лежит в подкаталоге: bench/sis4/kind-up.sh делает kubectl apply -f deploy/k8s/ (без рекурсии), и HPA не должен
+# появляться в сериях baseline/Redis/Kafka, где число pod задаёт скрипт. Применяет bench/sis4/run-hpa.sh (MODE=hpa).
+# Выбор чисел (1 узел kind, 8 CPU; на нём же PostgreSQL, Redis, Kafka, relay, consumer, loadgen, control plane):
+#   maxReplicas 5 — 5 × -pg-max-conns 16 = 80 соединений PostgreSQL при max_connections = 100 (ещё relay 4, служебные);
+#                   6 pod (96) не оставили бы запаса. 5 × 250m = 1,25 ядра — больше, чем API занимал без лимита там,
+#                   где стенд уже деградировал (калибровка): остальное CPU узла — PostgreSQL, loadgen, Kafka и др.;
+#   averageUtilization 60 — масштабирование, когда pod в среднем занят на 150m из 250m: запас 40 % покрывает время
+#                   реакции (scrape metrics-server 15 с + цикл HPA 15 с + запуск pod ≈ 5 с) при росте нагрузки на ступень;
+#   behavior.scaleUp — без окна стабилизации, не больше +2 pod или +100 % за 15 с (что больше): быстрый рост на ступени;
+#   behavior.scaleDown — окно стабилизации 60 с (по умолчанию 300 с), не больше −1 pod за 30 с: снижение видно в
+#                   окне наблюдения после нагрузки, а кратковременные провалы CPU между замерами не снимают pod.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: catalog-api
+  labels:
+    app.kubernetes.io/name: catalog-api
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: catalog-api
+  minReplicas: 1
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 60
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      selectPolicy: Max
+      policies:
+        - type: Pods
+          value: 2
+          periodSeconds: 15
+        - type: Percent
+          value: 100
+          periodSeconds: 15
+    scaleDown:
+      stabilizationWindowSeconds: 60
+      selectPolicy: Max
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 30

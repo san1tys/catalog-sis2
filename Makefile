@@ -206,3 +206,19 @@ sis4-kafka-fault-kafka: ## отказ Kafka (scale 0 на FAULT_FOR с) под �
 sis4-kafka-fault-redis: ## отказ Redis (scale 0 на FAULT_FOR с) под нагрузкой → $(KAFKA_OUT)/faults/redis/ (≈8 мин)
 	@FAULT=redis FAULT_AT=$(FAULT_AT) FAULT_FOR=$(FAULT_FOR) READ_RATE=$(FAULT_READ_RATE) WRITE_RATE=$(FAULT_WRITE_RATE) DURATION=$(FAULT_DURATION) OUT=$(KAFKA_OUT)/faults/redis bench/sis4/run-kafka-faults.sh
 sis4-kafka-faults: sis4-kafka-fault-kafka sis4-kafka-fault-redis ## оба сценария отказа подряд
+
+# ---- SIS #4: HPA — одинаковый ступенчатый тест: 1 pod, N = maxReplicas pod, HPA 1…N (тот же kind-стенд, Redis, Kafka, outbox) ----
+# Ресурсы pod API — deploy/k8s/hpa/api-resources-patch.yaml, HPA — deploy/k8s/hpa/hpa.yaml; профиль: чтения:записи = 8:1
+# (как серия Kafka 400/50), 90 % GET из 1000 горячих id. Ступени READ/WRITE@DUR — флаг loadgen -stages.
+HPA_OUT    ?= bench/results/sis4/hpa
+HPA_STAGES ?= 200/25@90s,400/50@90s,600/75@90s,800/100@90s,1200/150@90s,1600/200@90s,2400/300@90s,3200/400@90s,4000/500@90s
+HPA_MODE   ?= hpa
+.PHONY: sis4-hpa-up sis4-hpa sis4-hpa-mode sis4-hpa-compare
+sis4-hpa-up: sis4-build-tools ## образ инструментов (loadgen -stages), metrics-server в kind, проверка Metrics API → $(HPA_OUT)/metrics-check.txt
+	@OUT=$(HPA_OUT) bench/sis4/hpa-up.sh
+sis4-hpa: ## серия: one-pod, fixed-N, hpa по одному прогону с расписанием HPA_STAGES → $(HPA_OUT)/<режим>/ + compare.md (≈55 мин)
+	@ROOT=$(HPA_OUT) STAGES="$(HPA_STAGES)" bench/sis4/run-hpa-all.sh
+sis4-hpa-mode: ## один режим HPA_MODE=one-pod|fixed|hpa с тем же расписанием → $(HPA_OUT)/<режим>/ (без сжатия raw.csv и compare)
+	@MODE=$(HPA_MODE) STAGES="$(HPA_STAGES)" bench/sis4/run-hpa.sh
+sis4-hpa-compare: ## таблица сравнения режимов по ступеням $(HPA_OUT)/compare.md и compare.csv (только чтение результатов)
+	python3 -I bench/sis4/hpa-compare.py --root $(HPA_OUT) > /dev/null
