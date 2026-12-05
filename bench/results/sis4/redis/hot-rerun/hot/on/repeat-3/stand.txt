@@ -1,0 +1,13 @@
+date_utc=2026-12-05T08:29:32Z
+kind=kind v0.27.0 go1.25.1 darwin/arm64
+kubectl_client=v1.32.2
+k8s_server=v1.32.2
+node=catalog-sis4-control-plane node_cpu=8 node_mem=8127900Ki
+pod=catalog-api-6cbb6dd9c7-h98sx image=docker.io/library/catalog-api:sis4 sha256:3af6f73174758faa5f9489ab83bb334f12f8ac0ece8a56d539358f301a3ec494 qos=Burstable resources={"limits":{"memory":"256Mi"},"requests":{"cpu":"100m","memory":"64Mi"}}
+pod=postgres-0 image=docker.io/library/postgres:16 sha256:15316c337be9290eff799ec243b007491d7602901ffc16c0428ad018f8059935 qos=Burstable resources={"requests":{"cpu":"250m","memory":"256Mi"}}
+pod=catalog-toolbox image=docker.io/library/catalog-tools:sis4 sha256:0b69c988ba3f229fecd0c370507c691d697e4a0dde21be329af34d08e32ec504 qos=BestEffort resources={}
+pod=redis-87fd5c586-vr5dt image=docker.io/library/redis:7-alpine sha256:49898aa0365c1577275e77a57b9ffa8a6ebd9d13eb981610a679e64185eaf0f2 qos=Burstable resources={"limits":{"memory":"256Mi"},"requests":{"cpu":"50m","memory":"64Mi"}}
+api_args=["-store=postgres","-pg-pool","-pg-max-conns=16","-http-addr=0.0.0.0:8080","-grpc-addr=0.0.0.0:50051","-cursor-key-file=/etc/catalog/cursor-key","-shutdown-delay=5s","-shutdown-timeout=10s","-ready-timeout=1s"]
+api_env=[{"name":"CATALOG_PG_DSN","value":"<secretKeyRef>"},{"name":"CATALOG_REDIS_ADDR","value":"redis:6379"},{"name":"CATALOG_CACHE_TTL","value":"60s"}]
+redis_args=["redis-server","--save","","--appendonly","no","--maxmemory","128mb","--maxmemory-policy","allkeys-lru","--protected-mode","no"] redis_version=7.4.8
+api_restarts=0 api_ready=true

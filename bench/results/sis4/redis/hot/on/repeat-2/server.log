@@ -1,0 +1,21 @@
+2026/12/05 08:03:35 cursor key: из файла /etc/catalog/cursor-key (ключей: 1, первый подписывает)
+2026/12/05 08:03:35 cache: включён, Redis redis:6379, TTL 1m0s, таймаут 50ms, bypass 1s, ключи catalog:v1:product:{id}; PING ok
+Catalog: REST http://[::]:8080, gRPC [::]:50051; store: postgres catalog@postgres:5432/catalog pool(max=16 min=0 lifetime=1h0m0s idle=30m0s simple=false) (пул соединений)
+cache-stats: {"hits":391,"misses":736,"bypass":0,"errors":0,"decode_errors":0,"bypass_entered":0,"sets":736,"set_errors":0,"set_skipped_invalidated":0,"invalidations":10,"invalidation_errors":0,"hit_rate":0.3469387755102041,"pg_reads":736}
+cache-stats: {"hits":3189,"misses":1443,"bypass":0,"errors":0,"decode_errors":0,"bypass_entered":0,"sets":1443,"set_errors":0,"set_skipped_invalidated":0,"invalidations":42,"invalidation_errors":0,"hit_rate":0.6884715025906736,"pg_reads":1443}
+cache-stats: {"hits":6347,"misses":1808,"bypass":0,"errors":0,"decode_errors":0,"bypass_entered":0,"sets":1808,"set_errors":0,"set_skipped_invalidated":0,"invalidations":75,"invalidation_errors":0,"hit_rate":0.778295524218271,"pg_reads":1808}
+cache-stats: {"hits":9504,"misses":2184,"bypass":0,"errors":0,"decode_errors":0,"bypass_entered":0,"sets":2184,"set_errors":0,"set_skipped_invalidated":0,"invalidations":94,"invalidation_errors":0,"hit_rate":0.813141683778234,"pg_reads":2184}
+cache-stats: {"hits":12649,"misses":2531,"bypass":0,"errors":0,"decode_errors":0,"bypass_entered":0,"sets":2531,"set_errors":0,"set_skipped_invalidated":0,"invalidations":118,"invalidation_errors":0,"hit_rate":0.8332674571805007,"pg_reads":2531}
+cache-stats: {"hits":15834,"misses":2857,"bypass":0,"errors":0,"decode_errors":0,"bypass_entered":0,"sets":2857,"set_errors":0,"set_skipped_invalidated":0,"invalidations":147,"invalidation_errors":0,"hit_rate":0.8471456850890803,"pg_reads":2857}
+2026/12/05 08:04:41 cache: Redis GET: read tcp 10.244.0.98:36004->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 08:04:42 cache: Redis снова доступен — bypass снят
+cache-stats: {"hits":18388,"misses":3445,"bypass":371,"errors":3,"decode_errors":0,"bypass_entered":1,"sets":3445,"set_errors":0,"set_skipped_invalidated":0,"invalidations":168,"invalidation_errors":0,"hit_rate":0.8281390740407134,"pg_reads":3816}
+cache-stats: {"hits":20885,"misses":4475,"bypass":371,"errors":3,"decode_errors":0,"bypass_entered":1,"sets":4475,"set_errors":0,"set_skipped_invalidated":0,"invalidations":194,"invalidation_errors":0,"hit_rate":0.8116668609848043,"pg_reads":4846}
+cache-stats: {"hits":23994,"misses":4883,"bypass":371,"errors":3,"decode_errors":0,"bypass_entered":1,"sets":4883,"set_errors":0,"set_skipped_invalidated":0,"invalidations":226,"invalidation_errors":0,"hit_rate":0.8203637855579868,"pg_reads":5254}
+cache-stats: {"hits":27094,"misses":5238,"bypass":371,"errors":3,"decode_errors":0,"bypass_entered":1,"sets":5238,"set_errors":0,"set_skipped_invalidated":0,"invalidations":253,"invalidation_errors":0,"hit_rate":0.8284866831789133,"pg_reads":5609}
+cache-stats: {"hits":30295,"misses":5562,"bypass":371,"errors":3,"decode_errors":0,"bypass_entered":1,"sets":5562,"set_errors":0,"set_skipped_invalidated":0,"invalidations":278,"invalidation_errors":0,"hit_rate":0.8362316440322403,"pg_reads":5933}
+cache-stats: {"hits":33440,"misses":5919,"bypass":371,"errors":3,"decode_errors":0,"bypass_entered":1,"sets":5919,"set_errors":0,"set_skipped_invalidated":0,"invalidations":312,"invalidation_errors":0,"hit_rate":0.8416813491064686,"pg_reads":6290}
+cache-stats: {"hits":36537,"misses":6336,"bypass":371,"errors":3,"decode_errors":0,"bypass_entered":1,"sets":6336,"set_errors":0,"set_skipped_invalidated":0,"invalidations":340,"invalidation_errors":0,"hit_rate":0.8449033391915641,"pg_reads":6707}
+2026/12/05 08:05:48 cache: Redis GET: read tcp 10.244.0.98:36046->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 08:05:49 cache: Redis снова доступен — bypass снят
+cache-stats: {"hits":38666,"misses":7340,"bypass":729,"errors":4,"decode_errors":0,"bypass_entered":2,"sets":7335,"set_errors":0,"set_skipped_invalidated":0,"invalidations":360,"invalidation_errors":0,"hit_rate":0.8273456724082593,"pg_reads":8069}

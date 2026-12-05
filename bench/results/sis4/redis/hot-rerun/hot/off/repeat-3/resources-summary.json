@@ -1,0 +1,116 @@
+{
+ "window_utc": [
+  "2026-12-05T08:26:42.997451+00:00",
+  "2026-12-05T08:28:43Z"
+ ],
+ "latency": {
+  "measured_seconds": 120.0,
+  "dropped_client_limit": 0,
+  "READS": {
+   "requests": 60000,
+   "successes": 60000,
+   "errors": 0,
+   "success_rps": 499.99,
+   "p50_ms": 1.59,
+   "p95_ms": 3.47,
+   "p99_ms": 7.13,
+   "max_ms": 43.47,
+   "error_kinds": {}
+  },
+  "WRITES": {
+   "requests": 1201,
+   "successes": 1201,
+   "errors": 0,
+   "success_rps": 10.01,
+   "p50_ms": 2.94,
+   "p95_ms": 6.25,
+   "p99_ms": 12.86,
+   "max_ms": 59.68,
+   "error_kinds": {}
+  },
+  "ALL": {
+   "requests": 61201,
+   "successes": 61201,
+   "errors": 0,
+   "success_rps": 510.0,
+   "p50_ms": 1.61,
+   "p95_ms": 3.54,
+   "p99_ms": 7.33,
+   "max_ms": 59.68,
+   "error_kinds": {}
+  }
+ },
+ "cpu": {
+  "samples": 57,
+  "span_s": 118.6,
+  "api": {
+   "avg_mcpu": 194.4,
+   "max_mcpu": 209.3,
+   "p50_mcpu": 195.8,
+   "mem_max_mib": 15.1,
+   "anon_max_mib": 13.4
+  },
+  "pg": {
+   "avg_mcpu": 168.2,
+   "max_mcpu": 223.0,
+   "p50_mcpu": 166.2,
+   "mem_max_mib": 191.9,
+   "anon_max_mib": 40.3
+  },
+  "lg": {
+   "avg_mcpu": 149.8,
+   "max_mcpu": 176.0,
+   "p50_mcpu": 149.8,
+   "mem_max_mib": 29.3,
+   "anon_max_mib": 23.9
+  },
+  "node": {
+   "avg_mcpu": 722.4,
+   "max_mcpu": 823.1,
+   "p50_mcpu": 720.9
+  },
+  "redis": {
+   "avg_mcpu": 10.8,
+   "max_mcpu": 19.9,
+   "p50_mcpu": 10.4,
+   "mem_max_mib": 12.6,
+   "anon_max_mib": 11.2
+  }
+ },
+ "pgconn": {
+  "samples": 121,
+  "conns_avg": 16,
+  "conns_max": 16,
+  "active_avg": 0.06,
+  "active_max": 1
+ },
+ "dbstat": {
+  "seconds": 140.8,
+  "tup_returned_per_s": 36246.1,
+  "tup_fetched_per_s": 35431.9,
+  "xact_commit_per_s": 490.7,
+  "blks_read_per_s": 306.0,
+  "blks_hit_per_s": 22001.4,
+  "hit_ratio_pct": 98.628
+ },
+ "redis": {
+  "seconds": 141,
+  "keyspace_hits": 0,
+  "keyspace_hits_per_s": 0.0,
+  "keyspace_misses": 0,
+  "keyspace_misses_per_s": 0.0,
+  "expired_keys": 0,
+  "expired_keys_per_s": 0.0,
+  "evicted_keys": 0,
+  "evicted_keys_per_s": 0.0,
+  "total_commands_processed": 75,
+  "total_commands_processed_per_s": 0.5,
+  "total_connections_received": 89,
+  "total_connections_received_per_s": 0.6,
+  "rejected_connections": 0,
+  "rejected_connections_per_s": 0.0,
+  "hit_rate": null,
+  "keys_after": 0,
+  "used_memory_mib_after": 1.1
+ }
+}

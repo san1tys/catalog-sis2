@@ -10,3 +10,4 @@ pod=redis-87fd5c586-vr5dt image=docker.io/library/redis:7-alpine sha256:49898aa0
 api_args=["-store=postgres","-pg-pool","-pg-max-conns=16","-http-addr=0.0.0.0:8080","-grpc-addr=0.0.0.0:50051","-cursor-key-file=/etc/catalog/cursor-key","-shutdown-delay=5s","-shutdown-timeout=10s","-ready-timeout=1s"]
 api_env=[{"name":"CATALOG_PG_DSN","value":"<secretKeyRef>"},{"name":"CATALOG_REDIS_ADDR","value":"redis:6379"},{"name":"CATALOG_CACHE_TTL","value":"60s"}]
 redis_args=["redis-server","--save","","--appendonly","no","--maxmemory","128mb","--maxmemory-policy","allkeys-lru","--protected-mode","no"] redis_version=7.4.8
+api_restarts=0 api_ready=true

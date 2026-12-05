@@ -1,0 +1,3 @@
+2026/12/05 08:13:53 cursor key: из файла /etc/catalog/cursor-key (ключей: 1, первый подписывает)
+2026/12/05 08:13:53 cache: выключен (-redis-addr / $CATALOG_REDIS_ADDR не задан), публичные карточки читаются из хранилища
+Catalog: REST http://[::]:8080, gRPC [::]:50051; store: postgres catalog@postgres:5432/catalog pool(max=16 min=0 lifetime=1h0m0s idle=30m0s simple=false) (пул соединений)

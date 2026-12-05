@@ -1,0 +1,11 @@
+repeat-2: окно 2026-12-05T08:03:56.996752+00:00 … 2026-12-05T08:05:57Z
+  READS  успешно   499.99/с ошибок     0 p50    1.38 p95     5.77 p99    41.60 мс 
+  WRITES успешно    10.01/с ошибок     0 p50    2.87 p95    13.93 p99    44.47 мс 
+  ALL    успешно   509.99/с ошибок     0 p50    1.42 p95     5.98 p99    41.83 мс 
+  CPU API: среднее 216.4 m, медиана 202.3 m, max 482.1 m, память max 23.8 МиБ (anon 19.1)
+  CPU PostgreSQL: среднее 181.6 m, медиана 148.3 m, max 614.3 m, память max 193.7 МиБ (anon 42.3)
+  CPU loadgen: среднее 165.3 m, медиана 149.7 m, max 405.8 m, память max 37.1 МиБ (anon 26.8)
+  CPU узел kind: среднее 860.9 m, медиана 747.5 m, max 2276.7 m
+  CPU Redis: среднее 37.4 m, медиана 34.0 m, max 102.9 m, память max 15.9 МиБ (anon 11.6)
+  PostgreSQL: соединений 16 (max 16), active 0.09 (max 3); xact/s 212.5, tup_returned/s 36082.2, tup_fetched/s 35034.3, blks_read/s 315.0, hit ratio 98.361%
+  Redis (INFO, до/после loadgen): keyspace_hits 39115 misses 7467 hit rate 0.8397, команд/с 383.8, evicted 0, expired 4499, ключей после 2946, used_memory 2.9 МиБ
