@@ -1,0 +1,2 @@
+t_s,ts_ms,deploy_spec,pods_ready,hpa_desired,hpa_current,hpa_cpu_util,api_pods
+-25.2,1796484790300,5,5,,,,8njfc gnh5b lvjsd qkzzr tzj9b

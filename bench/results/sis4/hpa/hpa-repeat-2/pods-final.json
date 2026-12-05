@@ -1,0 +1,40 @@
+[
+  {
+    "name": "catalog-api-86f4cdd9f8-88zdq",
+    "created": "2026-12-05T15:22:36Z",
+    "start": "2026-12-05T15:22:37Z",
+    "ready_since": "2026-12-05T15:29:19Z",
+    "image": "docker.io/library/catalog-api:sis4",
+    "image_id": "sha256:444ea9ee5567c149a3f707b34834b2eaee4f2e9bf76b095f2b60fd2d83b02b44",
+    "restarts": 1,
+    "resources": {
+      "limits": {
+        "cpu": "250m",
+        "memory": "256Mi"
+      },
+      "requests": {
+        "cpu": "250m",
+        "memory": "64Mi"
+      }
+    }
+  },
+  {
+    "name": "catalog-api-86f4cdd9f8-96w45",
+    "created": "2026-12-05T15:14:15Z",
+    "start": "2026-12-05T15:14:15Z",
+    "ready_since": "2026-12-05T15:29:23Z",
+    "image": "docker.io/library/catalog-api:sis4",
+    "image_id": "sha256:444ea9ee5567c149a3f707b34834b2eaee4f2e9bf76b095f2b60fd2d83b02b44",
+    "restarts": 0,
+    "resources": {
+      "limits": {
+        "cpu": "250m",
+        "memory": "256Mi"
+      },
+      "requests": {
+        "cpu": "250m",
+        "memory": "64Mi"
+      }
+    }
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "404": [
+    "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"product not found\",\"request_id\":\"28eec852d1cbb0e1\"}}",
+    "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"product not found\",\"request_id\":\"8cfc10cadc2b6fcc\"}}",
+    "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"product not found\",\"request_id\":\"9df2c66c7db88e34\"}}",
+    "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"product not found\",\"request_id\":\"ac194662d860326d\"}}",
+    "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"product not found\",\"request_id\":\"497901db99e7b09f\"}}"
+  ]
+}

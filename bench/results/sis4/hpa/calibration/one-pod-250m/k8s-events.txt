@@ -1,0 +1,62 @@
+LAST                   FIRST                  COUNT    KIND          NAME                            REASON              MESSAGE
+<nil>                  <nil>                  <none>   Pod           catalog-api-78689f6656-mwf7b    Scheduled           Successfully assigned catalog-sis4/catalog-api-78689f6656-mwf7b to catalog-sis4-control-plane
+<nil>                  <nil>                  <none>   Pod           catalog-api-86f4cdd9f8-jzhxl    Scheduled           Successfully assigned catalog-sis4/catalog-api-86f4cdd9f8-jzhxl to catalog-sis4-control-plane
+<nil>                  <nil>                  <none>   Pod           catalog-api-78689f6656-ssrgz    Scheduled           Successfully assigned catalog-sis4/catalog-api-78689f6656-ssrgz to catalog-sis4-control-plane
+<nil>                  <nil>                  <none>   Pod           catalog-api-7f597b66f5-gghvq    Scheduled           Successfully assigned catalog-sis4/catalog-api-7f597b66f5-gghvq to catalog-sis4-control-plane
+<nil>                  <nil>                  <none>   Pod           catalog-api-7f597b66f5-gz8xt    Scheduled           Successfully assigned catalog-sis4/catalog-api-7f597b66f5-gz8xt to catalog-sis4-control-plane
+2026-12-05T14:00:31Z   2026-12-05T14:00:31Z   1        ReplicaSet    catalog-api-7f597b66f5          SuccessfulDelete    Deleted pod: catalog-api-7f597b66f5-z2zpt
+2026-12-05T14:00:31Z   2026-12-05T14:00:31Z   1        Pod           catalog-api-7f597b66f5-z2zpt    Killing             Stopping container api
+2026-12-05T14:00:31Z   2026-12-05T14:00:31Z   1        Pod           catalog-api-7f597b66f5-dhrb6    Killing             Stopping container api
+2026-12-05T14:00:31Z   2026-12-05T14:00:31Z   1        ReplicaSet    catalog-api-7f597b66f5          SuccessfulDelete    Deleted pod: catalog-api-7f597b66f5-dhrb6
+2026-12-05T14:00:31Z   2026-12-05T14:00:31Z   1        ReplicaSet    outbox-relay-6d87445d7f         SuccessfulDelete    Deleted pod: outbox-relay-6d87445d7f-89h4c
+2026-12-05T14:00:35Z   2026-12-05T14:00:33Z   2        Pod           catalog-api-7f597b66f5-dhrb6    Unhealthy           Readiness probe failed: HTTP probe failed with statuscode: 503
+2026-12-05T14:00:35Z   2026-12-05T14:00:33Z   2        Pod           catalog-api-7f597b66f5-z2zpt    Unhealthy           Readiness probe failed: HTTP probe failed with statuscode: 503
+2026-12-05T14:01:15Z   2026-12-05T14:01:15Z   1        ReplicaSet    catalog-api-78689f6656          SuccessfulCreate    Created pod: catalog-api-78689f6656-mwf7b
+2026-12-05T14:01:15Z   2026-12-05T14:01:15Z   1        Pod           catalog-api-78689f6656-mwf7b    Pulled              Container image "catalog-api:sis4" already present on machine
+2026-12-05T14:01:15Z   2026-12-05T14:01:15Z   1        Pod           catalog-api-78689f6656-mwf7b    Created             Created container: api
+2026-12-05T14:01:15Z   2026-12-05T14:01:15Z   1        Pod           catalog-api-78689f6656-mwf7b    Started             Started container api
+2026-12-05T14:01:15Z   2026-12-05T14:01:15Z   1        Deployment    catalog-api                     ScalingReplicaSet   Scaled up replica set catalog-api-78689f6656 from 0 to 1
+2026-12-05T14:01:17Z   2026-12-05T14:01:17Z   1        ReplicaSet    outbox-relay-6d87445d7f         SuccessfulCreate    Created pod: outbox-relay-6d87445d7f-nczwc
+2026-12-05T14:01:18Z   2026-12-05T14:01:18Z   1        Pod           outbox-relay-6d87445d7f-nczwc   Pulled              Container image "catalog-api:sis4" already present on machine
+2026-12-05T14:04:29Z   2026-12-05T14:04:29Z   1        Pod           catalog-api-78689f6656-ssrgz    Pulled              Container image "catalog-api:sis4" already present on machine
+2026-12-05T14:04:29Z   2026-12-05T12:36:37Z   4        Deployment    catalog-api                     ScalingReplicaSet   Scaled up replica set catalog-api-7f597b66f5 from 0 to 1
+2026-12-05T14:04:29Z   2026-12-05T14:04:29Z   1        Pod           catalog-api-78689f6656-ssrgz    Created             Created container: api
+2026-12-05T14:04:29Z   2026-12-05T14:04:29Z   1        ReplicaSet    catalog-api-78689f6656          SuccessfulCreate    Created pod: catalog-api-78689f6656-ssrgz
+2026-12-05T14:04:29Z   2026-12-05T14:04:29Z   1        Pod           catalog-api-7f597b66f5-gghvq    Pulled              Container image "catalog-api:sis4" already present on machine
+2026-12-05T14:04:29Z   2026-12-05T14:04:29Z   1        Deployment    catalog-api                     ScalingReplicaSet   Scaled up replica set catalog-api-78689f6656 from 1 to 2
+2026-12-05T14:04:29Z   2026-12-05T14:04:29Z   1        Pod           catalog-api-7f597b66f5-gghvq    Created             Created container: api
+2026-12-05T14:04:29Z   2026-12-05T14:04:29Z   1        ReplicaSet    catalog-api-7f597b66f5          SuccessfulCreate    Created pod: catalog-api-7f597b66f5-gghvq
+2026-12-05T14:04:30Z   2026-12-05T14:04:30Z   1        Pod           catalog-api-78689f6656-ssrgz    Started             Started container api
+2026-12-05T14:04:30Z   2026-12-05T14:04:30Z   1        Pod           catalog-api-7f597b66f5-gghvq    Started             Started container api
+2026-12-05T14:04:31Z   2026-12-05T14:04:31Z   1        Deployment    catalog-api                     ScalingReplicaSet   Scaled down replica set catalog-api-78689f6656 from 2 to 1
+2026-12-05T14:04:31Z   2026-12-05T12:36:39Z   3        Deployment    catalog-api                     ScalingReplicaSet   Scaled up replica set catalog-api-7f597b66f5 from 1 to 2
+2026-12-05T14:04:31Z   2026-12-05T14:04:31Z   1        ReplicaSet    catalog-api-7f597b66f5          SuccessfulCreate    Created pod: catalog-api-7f597b66f5-gz8xt
+2026-12-05T14:04:31Z   2026-12-05T14:04:31Z   1        ReplicaSet    catalog-api-78689f6656          SuccessfulDelete    Deleted pod: catalog-api-78689f6656-ssrgz
+2026-12-05T14:04:32Z   2026-12-05T14:04:32Z   1        Pod           catalog-api-7f597b66f5-gz8xt    Pulled              Container image "catalog-api:sis4" already present on machine
+2026-12-05T14:04:32Z   2026-12-05T14:04:32Z   1        Pod           catalog-api-7f597b66f5-gz8xt    Created             Created container: api
+2026-12-05T14:04:32Z   2026-12-05T14:04:32Z   1        Pod           catalog-api-7f597b66f5-gz8xt    Started             Started container api
+2026-12-05T14:04:33Z   2026-12-05T14:04:33Z   1        Deployment    catalog-api                     ScalingReplicaSet   Scaled down replica set catalog-api-78689f6656 from 1 to 0
+2026-12-05T14:04:33Z   2026-12-05T14:04:33Z   1        Pod           catalog-api-78689f6656-ssrgz    Killing             Stopping container api
+2026-12-05T14:04:33Z   2026-12-05T14:04:33Z   1        ReplicaSet    catalog-api-78689f6656          SuccessfulDelete    Deleted pod: catalog-api-78689f6656-mwf7b
+2026-12-05T14:04:33Z   2026-12-05T14:04:33Z   1        Pod           catalog-api-78689f6656-mwf7b    Killing             Stopping container api
+2026-12-05T14:04:37Z   2026-12-05T14:04:35Z   2        Pod           catalog-api-78689f6656-ssrgz    Unhealthy           Readiness probe failed: HTTP probe failed with statuscode: 503
+2026-12-05T14:04:37Z   2026-12-05T14:04:35Z   2        Pod           catalog-api-78689f6656-mwf7b    Unhealthy           Readiness probe failed: HTTP probe failed with statuscode: 503
+2026-12-05T14:05:37Z   2026-12-05T14:05:37Z   1        Pod           catalog-api-7f597b66f5-gghvq    Killing             Stopping container api
+2026-12-05T14:05:37Z   2026-12-05T14:05:37Z   1        Pod           catalog-api-7f597b66f5-gz8xt    Killing             Stopping container api
+2026-12-05T14:05:37Z   2026-12-05T14:00:31Z   2        Deployment    catalog-api                     ScalingReplicaSet   Scaled down replica set catalog-api-7f597b66f5 from 2 to 0
+2026-12-05T14:05:37Z   2026-12-05T14:05:37Z   1        ReplicaSet    catalog-api-7f597b66f5          SuccessfulDelete    Deleted pod: catalog-api-7f597b66f5-gz8xt
+2026-12-05T14:05:37Z   2026-12-05T12:30:52Z   3        Deployment    outbox-relay                    ScalingReplicaSet   Scaled down replica set outbox-relay-6d87445d7f from 1 to 0
+2026-12-05T14:05:37Z   2026-12-05T14:05:37Z   1        ReplicaSet    outbox-relay-6d87445d7f         SuccessfulDelete    Deleted pod: outbox-relay-6d87445d7f-nczwc
+2026-12-05T14:05:37Z   2026-12-05T14:05:37Z   1        ReplicaSet    catalog-api-7f597b66f5          SuccessfulDelete    Deleted pod: catalog-api-7f597b66f5-gghvq
+2026-12-05T14:05:41Z   2026-12-05T14:05:39Z   2        Pod           catalog-api-7f597b66f5-gghvq    Unhealthy           Readiness probe failed: HTTP probe failed with statuscode: 503
+2026-12-05T14:05:41Z   2026-12-05T14:05:39Z   2        Pod           catalog-api-7f597b66f5-gz8xt    Unhealthy           Readiness probe failed: HTTP probe failed with statuscode: 503
+2026-12-05T14:06:11Z   2026-12-05T14:06:11Z   1        ReplicaSet    catalog-api-86f4cdd9f8          SuccessfulCreate    Created pod: catalog-api-86f4cdd9f8-jzhxl
+2026-12-05T14:06:11Z   2026-12-05T14:06:11Z   1        Deployment    catalog-api                     ScalingReplicaSet   Scaled up replica set catalog-api-86f4cdd9f8 from 0 to 1
+2026-12-05T14:06:12Z   2026-12-05T14:06:12Z   1        Pod           catalog-api-86f4cdd9f8-jzhxl    Started             Started container api
+2026-12-05T14:06:12Z   2026-12-05T14:06:12Z   1        Pod           catalog-api-86f4cdd9f8-jzhxl    Created             Created container: api
+2026-12-05T14:06:12Z   2026-12-05T14:06:12Z   1        Pod           catalog-api-86f4cdd9f8-jzhxl    Pulled              Container image "catalog-api:sis4" already present on machine
+2026-12-05T14:06:14Z   2026-12-05T14:06:14Z   1        Pod           outbox-relay-6d87445d7f-wt4hl   Pulled              Container image "catalog-api:sis4" already present on machine
+2026-12-05T14:06:14Z   2026-12-05T12:30:50Z   4        Deployment    outbox-relay                    ScalingReplicaSet   Scaled up replica set outbox-relay-6d87445d7f from 0 to 1
+2026-12-05T14:06:14Z   2026-12-05T14:06:14Z   1        ReplicaSet    outbox-relay-6d87445d7f         SuccessfulCreate    Created pod: outbox-relay-6d87445d7f-wt4hl
+2026-12-05T14:08:23Z   2026-12-05T14:08:23Z   1        Pod           catalog-api-86f4cdd9f8-jzhxl    Unhealthy           Readiness probe failed: Get "http://10.244.0.78:8080/readyz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+2026-12-05T14:08:33Z   2026-12-05T14:08:09Z   11       Pod           catalog-api-86f4cdd9f8-jzhxl    Unhealthy           Readiness probe failed: HTTP probe failed with statuscode: 503

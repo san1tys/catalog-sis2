@@ -1,0 +1,14 @@
+repeat 1 get        n=176545 err=54   rps= 1176.1 p50=    1.15 p95=   75.61 p99=  232.76 ms cache hit=138948 miss=17565 bypass=20002 hit_rate=0.7872
+repeat 1 search     n=63014  err=9    rps=  419.8 p50=    1.66 p95=  129.78 p99=  271.53 ms
+repeat 1 categories n=12441  err=1    rps=   82.9 p50=    1.17 p95=  130.61 p99=  275.06 ms
+repeat 1 create     n=22102  err=1    rps=  147.2 p50=    2.91 p95=  139.40 p99=  278.52 ms
+repeat 1 update     n=7791   err=0    rps=   51.9 p50=    2.70 p95=  144.54 p99=  298.62 ms
+repeat 1 hide       n=1607   err=0    rps=   10.7 p50=    2.55 p95=  143.19 p99=  288.25 ms
+repeat 1 READS      n=252000 err=64   rps= 1678.7 p50=    1.28 p95=   91.46 p99=  250.52 ms
+repeat 1 WRITES     n=31500  err=1    rps=  209.8 p50=    2.84 p95=  140.85 p99=  281.29 ms
+repeat 1 ALL        n=283500 err=65   rps= 1888.5 p50=    1.43 p95=   97.60 p99=  254.82 ms
+stage 1 [    0..   30 s] target read 400/s write 50/s → ok read 400.0/s write 50.0/s dropped=0 | READS err=0 p95=3.81 p99=22.78 ms | WRITES err=0 p95=8.98 p99=47.85 ms
+stage 2 [   30..   60 s] target read 800/s write 100/s → ok read 800.0/s write 100.0/s dropped=0 | READS err=0 p95=5.77 p99=32.65 ms | WRITES err=0 p95=14.73 p99=69.55 ms
+stage 3 [   60..   90 s] target read 1600/s write 200/s → ok read 1599.9/s write 200.0/s dropped=0 | READS err=3 p95=7.66 p99=41.75 ms | WRITES err=0 p95=18.83 p99=72.72 ms
+stage 4 [   90..  120 s] target read 2400/s write 300/s → ok read 2399.8/s write 300.0/s dropped=0 | READS err=6 p95=63.74 p99=189.91 ms | WRITES err=0 p95=97.71 p99=207.68 ms
+stage 5 [  120..  150 s] target read 3200/s write 400/s → ok read 3198.2/s write 400.0/s dropped=41 | READS err=55 p95=173.58 p99=443.25 ms | WRITES err=1 p95=211.93 p99=484.67 ms

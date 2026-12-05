@@ -1,0 +1,77 @@
+# 2026-12-05T14:54:48Z HPA перед нагрузкой
+NAME          REFERENCE                TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+catalog-api   Deployment/catalog-api   cpu: 0%/60%   1         5         1          32s
+Name:                                                  catalog-api
+Namespace:                                             catalog-sis4
+Labels:                                                app.kubernetes.io/name=catalog-api
+Annotations:                                           <none>
+CreationTimestamp:                                     Sat, 05 Dec 2026 19:54:16 +0500
+Reference:                                             Deployment/catalog-api
+Metrics:                                               ( current / target )
+  resource cpu on pods  (as a percentage of request):  0% (2m) / 60%
+Min replicas:                                          1
+Max replicas:                                          5
+Behavior:
+  Scale Up:
+    Stabilization Window: 0 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Pods     Value: 2    Period: 15 seconds
+      - Type: Percent  Value: 100  Period: 15 seconds
+  Scale Down:
+    Stabilization Window: 60 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Pods  Value: 1  Period: 30 seconds
+Deployment pods:    1 current / 1 desired
+Conditions:
+  Type            Status  Reason               Message
+  ----            ------  ------               -------
+  AbleToScale     True    ScaleDownStabilized  recent recommendations were higher than current one, applying the highest recent recommendation
+  ScalingActive   True    ValidMetricFound     the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)
+  ScalingLimited  False   DesiredWithinRange   the desired count is within the acceptable range
+Events:
+  Type     Reason                        Age   From                       Message
+  ----     ------                        ----  ----                       -------
+  Warning  FailedGetResourceMetric       17s   horizontal-pod-autoscaler  failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+  Warning  FailedComputeMetricsReplicas  17s   horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+## status
+{
+  "conditions": [
+    {
+      "lastTransitionTime": "2026-12-05T14:54:31Z",
+      "message": "recent recommendations were higher than current one, applying the highest recent recommendation",
+      "reason": "ScaleDownStabilized",
+      "status": "True",
+      "type": "AbleToScale"
+    },
+    {
+      "lastTransitionTime": "2026-12-05T14:54:46Z",
+      "message": "the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)",
+      "reason": "ValidMetricFound",
+      "status": "True",
+      "type": "ScalingActive"
+    },
+    {
+      "lastTransitionTime": "2026-12-05T14:54:46Z",
+      "message": "the desired count is within the acceptable range",
+      "reason": "DesiredWithinRange",
+      "status": "False",
+      "type": "ScalingLimited"
+    }
+  ],
+  "currentMetrics": [
+    {
+      "resource": {
+        "current": {
+          "averageUtilization": 0,
+          "averageValue": "2m"
+        },
+        "name": "cpu"
+      },
+      "type": "Resource"
+    }
+  ],
+  "currentReplicas": 1,
+  "desiredReplicas": 1
+}

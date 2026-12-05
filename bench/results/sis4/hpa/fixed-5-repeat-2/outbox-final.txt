@@ -1,0 +1,5 @@
+ total  | pending | max_attempts | avg_publish_delay_s | max_publish_delay_s 
+--------+---------+--------------+---------------------+---------------------
+ 108098 |       0 |            1 |               0.102 |               1.760
+(1 row)
+

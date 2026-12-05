@@ -1,0 +1,304 @@
+2026/12/05 15:02:43 cursor key: из файла /etc/catalog/cursor-key (ключей: 1, первый подписывает)
+2026/12/05 15:02:43 cache: включён, Redis redis:6379, TTL 1m0s, таймаут 50ms, bypass 1s, ключи catalog:v2:product:{id} (версионированные, tombstone), инвалидация: в запросе записи и consumer событий; PING ok
+Catalog: REST http://[::]:8080, gRPC [::]:50051; store: postgres catalog@postgres:5432/catalog pool(max=16 min=0 lifetime=1h0m0s idle=30m0s simple=false) (пул соединений)
+2026/12/05 15:02:44 cache: Redis SET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:02:45 cache: Redis снова доступен — bypass снят
+2026/12/05 15:02:45 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:02:46 cache: Redis снова доступен — bypass снят
+2026/12/05 15:02:46 cache: Redis GET: read tcp 10.244.0.114:50550->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:02:50 cache: Redis снова доступен — bypass снят
+2026/12/05 15:02:50 cache: Redis GET: redis: connection pool timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:02:51 cache: Redis снова доступен — bypass снят
+2026/12/05 15:02:51 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:02:52 cache: Redis снова доступен — bypass снят
+2026/12/05 15:02:52 cache: Redis GET: redis: connection pool timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":0,"misses":99,"tombstone_misses":0,"bypass":2794,"errors":157,"decode_errors":0,"bypass_entered":6,"sets":13,"set_errors":7,"set_skipped_stale":0,"invalidations":20,"invalidations_noop":9,"invalidation_errors":6,"hit_rate":0,"pg_reads":2893}
+2026/12/05 15:02:53 cache: Redis снова доступен — bypass снят
+2026/12/05 15:02:53 cache: Redis GET: read tcp 10.244.0.114:50484->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:02:55 cache: Redis снова доступен — bypass снят
+2026/12/05 15:02:55 cache: Redis GET: dial tcp 10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:02:57 cache: Redis снова доступен — bypass снят
+2026/12/05 15:02:57 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:02:58 cache: Redis снова доступен — bypass снят
+2026/12/05 15:02:58 cache: Redis GET: read tcp 10.244.0.114:58386->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:02:59 cache: Redis снова доступен — bypass снят
+2026/12/05 15:02:59 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:03:00 cache: Redis снова доступен — bypass снят
+2026/12/05 15:03:01 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:03:03 cache: Redis снова доступен — bypass снят
+2026/12/05 15:03:03 cache: Redis GET: redis: connection pool timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":4,"misses":241,"tombstone_misses":0,"bypass":6250,"errors":202,"decode_errors":0,"bypass_entered":12,"sets":13,"set_errors":7,"set_skipped_stale":0,"invalidations":45,"invalidations_noop":18,"invalidation_errors":6,"hit_rate":0.0006158583525789069,"pg_reads":6491}
+2026/12/05 15:03:04 cache: Redis снова доступен — bypass снят
+2026/12/05 15:03:05 cache: Redis GET: read tcp 10.244.0.114:58260->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:03:06 cache: Redis снова доступен — bypass снят
+2026/12/05 15:03:06 cache: Redis GET: redis: connection pool timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:03:10 cache: Redis снова доступен — bypass снят
+2026/12/05 15:03:10 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:03:11 cache: Redis снова доступен — bypass снят
+2026/12/05 15:03:12 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:03:13 cache: Redis снова доступен — bypass снят
+2026/12/05 15:03:13 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":4,"misses":317,"tombstone_misses":0,"bypass":7939,"errors":240,"decode_errors":0,"bypass_entered":18,"sets":13,"set_errors":7,"set_skipped_stale":0,"invalidations":45,"invalidations_noop":18,"invalidation_errors":6,"hit_rate":0.00048426150121065375,"pg_reads":8256}
+2026/12/05 15:03:14 cache: Redis снова доступен — bypass снят
+2026/12/05 15:03:14 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:03:16 cache: Redis снова доступен — bypass снят
+2026/12/05 15:03:16 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:03:18 cache: Redis снова доступен — bypass снят
+2026/12/05 15:03:18 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:03:19 cache: Redis снова доступен — bypass снят
+2026/12/05 15:03:20 cache: Redis GET: redis: connection pool timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:03:22 cache: Redis снова доступен — bypass снят
+2026/12/05 15:03:22 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":5,"misses":352,"tombstone_misses":0,"bypass":9985,"errors":274,"decode_errors":0,"bypass_entered":23,"sets":13,"set_errors":9,"set_skipped_stale":0,"invalidations":46,"invalidations_noop":19,"invalidation_errors":6,"hit_rate":0.0004834654805646877,"pg_reads":10337}
+2026/12/05 15:03:24 cache: Redis снова доступен — bypass снят
+2026/12/05 15:03:24 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":5,"misses":354,"tombstone_misses":0,"bypass":12744,"errors":287,"decode_errors":0,"bypass_entered":24,"sets":13,"set_errors":9,"set_skipped_stale":0,"invalidations":46,"invalidations_noop":19,"invalidation_errors":10,"hit_rate":0.0003815920018316416,"pg_reads":13098}
+cache-stats: {"hits":5,"misses":354,"tombstone_misses":0,"bypass":14753,"errors":295,"decode_errors":0,"bypass_entered":24,"sets":13,"set_errors":9,"set_skipped_stale":0,"invalidations":46,"invalidations_noop":19,"invalidation_errors":11,"hit_rate":0.0003308628904182107,"pg_reads":15107}
+2026/12/05 15:03:51 cache: Redis снова доступен — bypass снят
+2026/12/05 15:03:51 cache: Redis SET: read tcp 10.244.0.114:53586->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:03:53 cache: Redis снова доступен — bypass снят
+cache-stats: {"hits":5,"misses":356,"tombstone_misses":0,"bypass":15646,"errors":301,"decode_errors":0,"bypass_entered":25,"sets":13,"set_errors":10,"set_skipped_stale":0,"invalidations":54,"invalidations_noop":19,"invalidation_errors":12,"hit_rate":0.00031236334103829577,"pg_reads":16002}
+2026/12/05 15:03:53 cache: Redis GET: read tcp 10.244.0.114:53610->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:03:55 cache: Redis снова доступен — bypass снят
+2026/12/05 15:03:55 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:03:57 cache: Redis снова доступен — bypass снят
+2026/12/05 15:03:57 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:04:02 cache: Redis снова доступен — bypass снят
+cache-stats: {"hits":5,"misses":362,"tombstone_misses":0,"bypass":16011,"errors":346,"decode_errors":0,"bypass_entered":28,"sets":14,"set_errors":11,"set_skipped_stale":0,"invalidations":68,"invalidations_noop":20,"invalidation_errors":14,"hit_rate":0.0003052875809012089,"pg_reads":16373}
+2026/12/05 15:04:03 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:04:05 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:04:05 cache: Redis снова доступен — bypass снят
+2026/12/05 15:04:08 cache: Redis снова доступен — bypass снят
+2026/12/05 15:04:08 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:04:10 cache: Redis снова доступен — bypass снят
+2026/12/05 15:04:10 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":5,"misses":372,"tombstone_misses":0,"bypass":16762,"errors":371,"decode_errors":0,"bypass_entered":32,"sets":17,"set_errors":11,"set_skipped_stale":0,"invalidations":69,"invalidations_noop":21,"invalidation_errors":16,"hit_rate":0.0002917323064356147,"pg_reads":17134}
+2026/12/05 15:04:20 cache: Redis снова доступен — bypass снят
+2026/12/05 15:04:21 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:04:23 cache: Redis снова доступен — bypass снят
+cache-stats: {"hits":5,"misses":374,"tombstone_misses":0,"bypass":17318,"errors":376,"decode_errors":0,"bypass_entered":33,"sets":18,"set_errors":11,"set_skipped_stale":0,"invalidations":70,"invalidations_noop":21,"invalidation_errors":16,"hit_rate":0.0002825337627846528,"pg_reads":17692}
+2026/12/05 15:04:23 cache: Redis GET: read tcp 10.244.0.114:53122->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:04:28 cache: Redis снова доступен — bypass снят
+2026/12/05 15:04:28 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:04:30 cache: Redis снова доступен — bypass снят
+2026/12/05 15:04:30 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:04:32 cache: Redis снова доступен — bypass снят
+2026/12/05 15:04:32 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":7,"misses":379,"tombstone_misses":0,"bypass":17603,"errors":395,"decode_errors":0,"bypass_entered":37,"sets":18,"set_errors":11,"set_skipped_stale":0,"invalidations":76,"invalidations_noop":21,"invalidation_errors":18,"hit_rate":0.0003891266885318806,"pg_reads":17982}
+2026/12/05 15:04:36 cache: Redis снова доступен — bypass снят
+2026/12/05 15:04:37 cache: Redis GET: redis: connection pool timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:04:39 cache: Redis снова доступен — bypass снят
+2026/12/05 15:04:39 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":7,"misses":383,"tombstone_misses":0,"bypass":17888,"errors":460,"decode_errors":0,"bypass_entered":39,"sets":18,"set_errors":11,"set_skipped_stale":0,"invalidations":76,"invalidations_noop":21,"invalidation_errors":21,"hit_rate":0.0003829740671845935,"pg_reads":18271}
+2026/12/05 15:04:48 cache: Redis снова доступен — bypass снят
+2026/12/05 15:04:48 cache: Redis GET: redis: connection pool timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":7,"misses":385,"tombstone_misses":0,"bypass":18464,"errors":499,"decode_errors":0,"bypass_entered":40,"sets":18,"set_errors":11,"set_skipped_stale":0,"invalidations":84,"invalidations_noop":21,"invalidation_errors":25,"hit_rate":0.000371234620280017,"pg_reads":18849}
+2026/12/05 15:04:56 cache: Redis снова доступен — bypass снят
+2026/12/05 15:04:56 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:04:57 cache: Redis снова доступен — bypass снят
+2026/12/05 15:04:58 cache: Redis GET: redis: connection pool timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:05:00 cache: Redis снова доступен — bypass снят
+2026/12/05 15:05:00 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":9,"misses":392,"tombstone_misses":0,"bypass":19113,"errors":558,"decode_errors":0,"bypass_entered":43,"sets":18,"set_errors":11,"set_skipped_stale":0,"invalidations":94,"invalidations_noop":22,"invalidation_errors":28,"hit_rate":0.0004612073383212053,"pg_reads":19505}
+2026/12/05 15:05:08 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:05:07 cache: Redis снова доступен — bypass снят
+2026/12/05 15:05:10 cache: Redis снова доступен — bypass снят
+2026/12/05 15:05:11 cache: Redis GET: read tcp 10.244.0.114:42866->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:05:12 cache: Redis снова доступен — bypass снят
+2026/12/05 15:05:12 cache: Redis SET: redis: connection pool timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":22,"misses":545,"tombstone_misses":0,"bypass":19877,"errors":579,"decode_errors":0,"bypass_entered":46,"sets":23,"set_errors":15,"set_skipped_stale":0,"invalidations":116,"invalidations_noop":26,"invalidation_errors":29,"hit_rate":0.001076110350225005,"pg_reads":20422}
+2026/12/05 15:05:13 cache: Redis снова доступен — bypass снят
+2026/12/05 15:05:15 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:05:17 cache: Redis снова доступен — bypass снят
+2026/12/05 15:05:18 cache: Redis GET: read tcp 10.244.0.114:42592->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:05:19 cache: Redis снова доступен — bypass снят
+2026/12/05 15:05:20 cache: Redis GET: read tcp 10.244.0.114:42560->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:05:22 cache: Redis снова доступен — bypass снят
+2026/12/05 15:05:22 cache: Redis GET: dial tcp 10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":39,"misses":732,"tombstone_misses":0,"bypass":20042,"errors":600,"decode_errors":0,"bypass_entered":50,"sets":41,"set_errors":19,"set_skipped_stale":0,"invalidations":131,"invalidations_noop":26,"invalidation_errors":29,"hit_rate":0.0018738288569643974,"pg_reads":20774}
+2026/12/05 15:05:25 cache: Redis снова доступен — bypass снят
+2026/12/05 15:05:26 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:05:27 cache: Redis снова доступен — bypass снят
+2026/12/05 15:05:27 cache: Redis GET: read tcp 10.244.0.114:42544->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:05:30 cache: Redis снова доступен — bypass снят
+2026/12/05 15:05:30 cache: Redis GET: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:05:31 cache: Redis снова доступен — bypass снят
+2026/12/05 15:05:31 cache: Redis GET: write tcp 10.244.0.114:45442->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":54,"misses":819,"tombstone_misses":0,"bypass":20847,"errors":613,"decode_errors":0,"bypass_entered":54,"sets":84,"set_errors":19,"set_skipped_stale":0,"invalidations":153,"invalidations_noop":27,"invalidation_errors":29,"hit_rate":0.002486187845303867,"pg_reads":21666}
+2026/12/05 15:05:34 cache: Redis снова доступен — bypass снят
+2026/12/05 15:05:34 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:05:38 cache: Redis снова доступен — bypass снят
+2026/12/05 15:05:39 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:05:40 cache: Redis снова доступен — bypass снят
+2026/12/05 15:05:40 cache: Redis GET: dial tcp: lookup redis: operation was canceled — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:05:42 cache: Redis снова доступен — bypass снят
+2026/12/05 15:05:42 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":56,"misses":843,"tombstone_misses":0,"bypass":21295,"errors":626,"decode_errors":0,"bypass_entered":58,"sets":86,"set_errors":20,"set_skipped_stale":0,"invalidations":154,"invalidations_noop":27,"invalidation_errors":30,"hit_rate":0.0025232044696764894,"pg_reads":22138}
+2026/12/05 15:05:43 cache: Redis снова доступен — bypass снят
+2026/12/05 15:05:44 cache: Redis GET: write tcp 10.244.0.114:42918->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":57,"misses":845,"tombstone_misses":0,"bypass":21874,"errors":663,"decode_errors":0,"bypass_entered":59,"sets":86,"set_errors":21,"set_skipped_stale":0,"invalidations":158,"invalidations_noop":27,"invalidation_errors":44,"hit_rate":0.0025026343519494202,"pg_reads":22719}
+2026/12/05 15:06:01 cache: Redis снова доступен — bypass снят
+2026/12/05 15:06:02 cache: Redis SET: read tcp 10.244.0.114:55274->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":75,"misses":933,"tombstone_misses":0,"bypass":22823,"errors":673,"decode_errors":0,"bypass_entered":60,"sets":173,"set_errors":22,"set_skipped_stale":0,"invalidations":176,"invalidations_noop":27,"invalidation_errors":48,"hit_rate":0.0031471612605429903,"pg_reads":23756}
+2026/12/05 15:06:04 cache: Redis снова доступен — bypass снят
+2026/12/05 15:06:04 cache: Redis GET: dial tcp 10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:06:06 cache: Redis снова доступен — bypass снят
+2026/12/05 15:06:06 cache: Redis GET: dial tcp 10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:06:07 cache: Redis снова доступен — bypass снят
+2026/12/05 15:06:07 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:06:09 cache: Redis снова доступен — bypass снят
+2026/12/05 15:06:09 cache: Redis GET: redis: connection pool timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:06:10 cache: Redis снова доступен — bypass снят
+2026/12/05 15:06:10 cache: Redis GET: dial tcp 10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:06:12 cache: Redis снова доступен — bypass снят
+2026/12/05 15:06:12 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":80,"misses":949,"tombstone_misses":0,"bypass":23699,"errors":731,"decode_errors":0,"bypass_entered":66,"sets":174,"set_errors":24,"set_skipped_stale":0,"invalidations":180,"invalidations_noop":27,"invalidation_errors":50,"hit_rate":0.003235198964736331,"pg_reads":24648}
+2026/12/05 15:06:14 cache: Redis снова доступен — bypass снят
+2026/12/05 15:06:14 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:06:16 cache: Redis снова доступен — bypass снят
+2026/12/05 15:06:19 cache: Redis GET: dial tcp 10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:06:21 cache: Redis снова доступен — bypass снят
+2026/12/05 15:06:21 cache: Redis GET: dial tcp 10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:06:22 cache: Redis снова доступен — bypass снят
+cache-stats: {"hits":83,"misses":961,"tombstone_misses":0,"bypass":24028,"errors":757,"decode_errors":0,"bypass_entered":69,"sets":180,"set_errors":25,"set_skipped_stale":0,"invalidations":188,"invalidations_noop":27,"invalidation_errors":50,"hit_rate":0.0033104658583280153,"pg_reads":24989}
+2026/12/05 15:06:23 cache: Redis SET: read tcp 10.244.0.114:55502->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:06:25 cache: Redis снова доступен — bypass снят
+2026/12/05 15:06:26 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:06:27 cache: Redis снова доступен — bypass снят
+2026/12/05 15:06:28 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:06:32 cache: Redis снова доступен — bypass снят
+2026/12/05 15:06:32 cache: Redis GET: read tcp 10.244.0.114:34600->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":84,"misses":972,"tombstone_misses":0,"bypass":24396,"errors":792,"decode_errors":0,"bypass_entered":73,"sets":182,"set_errors":26,"set_skipped_stale":0,"invalidations":199,"invalidations_noop":27,"invalidation_errors":64,"hit_rate":0.0033003300330033004,"pg_reads":25368}
+cache-stats: {"hits":84,"misses":972,"tombstone_misses":0,"bypass":24881,"errors":803,"decode_errors":0,"bypass_entered":73,"sets":182,"set_errors":26,"set_skipped_stale":0,"invalidations":203,"invalidations_noop":27,"invalidation_errors":69,"hit_rate":0.0032386166480317695,"pg_reads":25853}
+2026/12/05 15:06:44 cache: Redis снова доступен — bypass снят
+2026/12/05 15:06:45 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:06:48 cache: Redis снова доступен — bypass снят
+2026/12/05 15:06:48 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:06:50 cache: Redis снова доступен — bypass снят
+2026/12/05 15:06:51 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:06:51 cache: Redis снова доступен — bypass снят
+2026/12/05 15:06:51 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:06:53 cache: Redis снова доступен — bypass снят
+2026/12/05 15:06:53 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":86,"misses":997,"tombstone_misses":0,"bypass":26044,"errors":830,"decode_errors":0,"bypass_entered":78,"sets":189,"set_errors":26,"set_skipped_stale":0,"invalidations":219,"invalidations_noop":28,"invalidation_errors":74,"hit_rate":0.0031702731595827038,"pg_reads":27041}
+2026/12/05 15:06:54 cache: Redis снова доступен — bypass снят
+2026/12/05 15:06:55 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:07:00 cache: Redis снова доступен — bypass снят
+2026/12/05 15:07:01 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:07:02 cache: Redis снова доступен — bypass снят
+2026/12/05 15:07:02 cache: Redis GET: dial tcp 10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":90,"misses":1023,"tombstone_misses":0,"bypass":26875,"errors":845,"decode_errors":0,"bypass_entered":81,"sets":202,"set_errors":26,"set_skipped_stale":0,"invalidations":228,"invalidations_noop":28,"invalidation_errors":75,"hit_rate":0.003215663855938259,"pg_reads":27898}
+2026/12/05 15:07:04 cache: Redis снова доступен — bypass снят
+2026/12/05 15:07:04 cache: Redis GET: read tcp 10.244.0.114:34622->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:07:07 cache: Redis снова доступен — bypass снят
+2026/12/05 15:07:07 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:07:09 cache: Redis снова доступен — bypass снят
+2026/12/05 15:07:09 cache: Redis GET: dial tcp: lookup redis: operation was canceled — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:07:10 cache: Redis снова доступен — bypass снят
+2026/12/05 15:07:10 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:07:12 cache: Redis снова доступен — bypass снят
+2026/12/05 15:07:12 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:07:13 cache: Redis снова доступен — bypass снят
+2026/12/05 15:07:13 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":92,"misses":1041,"tombstone_misses":0,"bypass":27962,"errors":857,"decode_errors":0,"bypass_entered":87,"sets":203,"set_errors":26,"set_skipped_stale":0,"invalidations":243,"invalidations_noop":30,"invalidation_errors":76,"hit_rate":0.0031620553359683794,"pg_reads":29003}
+2026/12/05 15:07:14 cache: Redis снова доступен — bypass снят
+2026/12/05 15:07:14 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:07:15 cache: Redis снова доступен — bypass снят
+2026/12/05 15:07:15 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:07:17 cache: Redis снова доступен — bypass снят
+2026/12/05 15:07:17 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:07:20 cache: Redis снова доступен — bypass снят
+2026/12/05 15:07:20 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:07:21 cache: Redis снова доступен — bypass снят
+2026/12/05 15:07:22 cache: Redis SET: read tcp 10.244.0.114:37198->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":92,"misses":1056,"tombstone_misses":0,"bypass":28679,"errors":873,"decode_errors":0,"bypass_entered":92,"sets":206,"set_errors":27,"set_skipped_stale":0,"invalidations":258,"invalidations_noop":38,"invalidation_errors":85,"hit_rate":0.0030844536829047506,"pg_reads":29735}
+2026/12/05 15:07:23 cache: Redis снова доступен — bypass снят
+2026/12/05 15:07:24 cache: Redis SET: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:07:30 cache: Redis снова доступен — bypass снят
+2026/12/05 15:07:31 cache: Redis GET: write tcp 10.244.0.114:57420->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":99,"misses":1104,"tombstone_misses":0,"bypass":29444,"errors":885,"decode_errors":0,"bypass_entered":94,"sets":206,"set_errors":29,"set_skipped_stale":0,"invalidations":269,"invalidations_noop":44,"invalidation_errors":90,"hit_rate":0.0032303324958397233,"pg_reads":30548}
+2026/12/05 15:07:36 cache: Redis снова доступен — bypass снят
+2026/12/05 15:07:37 cache: Redis GET: read tcp 10.244.0.114:57442->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:07:38 cache: Redis снова доступен — bypass снят
+2026/12/05 15:07:38 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:07:39 cache: Redis снова доступен — bypass снят
+2026/12/05 15:07:40 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:07:41 cache: Redis снова доступен — bypass снят
+2026/12/05 15:07:41 cache: Redis GET: read tcp 10.244.0.114:57510->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:07:42 cache: Redis снова доступен — bypass снят
+2026/12/05 15:07:43 cache: Redis GET: redis: connection pool timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":103,"misses":1150,"tombstone_misses":0,"bypass":30141,"errors":939,"decode_errors":0,"bypass_entered":99,"sets":207,"set_errors":29,"set_skipped_stale":0,"invalidations":279,"invalidations_noop":46,"invalidation_errors":93,"hit_rate":0.0032808816971395807,"pg_reads":31291}
+2026/12/05 15:07:44 cache: Redis снова доступен — bypass снят
+2026/12/05 15:07:45 cache: Redis GET: write tcp 10.244.0.114:57498->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:07:47 cache: Redis снова доступен — bypass снят
+2026/12/05 15:07:47 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:07:50 cache: Redis снова доступен — bypass снят
+2026/12/05 15:07:50 cache: Redis GET: read tcp 10.244.0.114:57400->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:07:51 cache: Redis снова доступен — bypass снят
+2026/12/05 15:07:51 cache: Redis SET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:07:53 cache: Redis снова доступен — bypass снят
+cache-stats: {"hits":106,"misses":1181,"tombstone_misses":0,"bypass":30708,"errors":979,"decode_errors":0,"bypass_entered":103,"sets":211,"set_errors":32,"set_skipped_stale":0,"invalidations":290,"invalidations_noop":49,"invalidation_errors":97,"hit_rate":0.00331301765900922,"pg_reads":31889}
+2026/12/05 15:07:53 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:07:58 cache: Redis снова доступен — bypass снят
+2026/12/05 15:07:59 cache: Redis GET: read tcp 10.244.0.114:54162->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":107,"misses":1186,"tombstone_misses":0,"bypass":31136,"errors":997,"decode_errors":0,"bypass_entered":105,"sets":211,"set_errors":33,"set_skipped_stale":0,"invalidations":297,"invalidations_noop":49,"invalidation_errors":105,"hit_rate":0.003299515865429091,"pg_reads":32322}
+2026/12/05 15:08:10 cache: Redis снова доступен — bypass снят
+2026/12/05 15:08:11 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:08:12 cache: Redis снова доступен — bypass снят
+2026/12/05 15:08:12 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":107,"misses":1192,"tombstone_misses":0,"bypass":31747,"errors":1015,"decode_errors":0,"bypass_entered":107,"sets":212,"set_errors":35,"set_skipped_stale":0,"invalidations":300,"invalidations_noop":49,"invalidation_errors":113,"hit_rate":0.00323791079101858,"pg_reads":32939}
+2026/12/05 15:08:14 cache: Redis снова доступен — bypass снят
+2026/12/05 15:08:14 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:08:22 cache: Redis снова доступен — bypass снят
+cache-stats: {"hits":108,"misses":1200,"tombstone_misses":0,"bypass":32129,"errors":1018,"decode_errors":0,"bypass_entered":108,"sets":218,"set_errors":35,"set_skipped_stale":0,"invalidations":301,"invalidations_noop":49,"invalidation_errors":113,"hit_rate":0.0032299548404462123,"pg_reads":33329}
+2026/12/05 15:08:24 cache: Redis GET: read tcp 10.244.0.114:43450->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:08:25 cache: Redis снова доступен — bypass снят
+2026/12/05 15:08:25 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:08:26 cache: Redis снова доступен — bypass снят
+2026/12/05 15:08:27 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:08:32 cache: Redis снова доступен — bypass снят
+2026/12/05 15:08:32 cache: Redis GET: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":111,"misses":1234,"tombstone_misses":0,"bypass":32863,"errors":1039,"decode_errors":0,"bypass_entered":112,"sets":237,"set_errors":35,"set_skipped_stale":0,"invalidations":303,"invalidations_noop":50,"invalidation_errors":117,"hit_rate":0.0032448550046772686,"pg_reads":34097}
+2026/12/05 15:08:37 cache: Redis снова доступен — bypass снят
+2026/12/05 15:08:38 cache: Redis SET: read tcp 10.244.0.114:36434->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:08:40 cache: Redis снова доступен — bypass снят
+2026/12/05 15:08:40 cache: Redis GET: write tcp 10.244.0.114:36440->10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:08:42 cache: Redis снова доступен — bypass снят
+2026/12/05 15:08:42 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":113,"misses":1254,"tombstone_misses":0,"bypass":33126,"errors":1052,"decode_errors":0,"bypass_entered":115,"sets":250,"set_errors":36,"set_skipped_stale":0,"invalidations":305,"invalidations_noop":50,"invalidation_errors":122,"hit_rate":0.0032760270199750675,"pg_reads":34380}
+2026/12/05 15:08:44 cache: Redis снова доступен — bypass снят
+2026/12/05 15:08:45 cache: Redis GET: dial tcp: lookup redis: operation was canceled — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:08:46 cache: Redis снова доступен — bypass снят
+2026/12/05 15:08:46 cache: Redis GET: dial tcp 10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:08:48 cache: Redis снова доступен — bypass снят
+2026/12/05 15:08:48 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:08:49 cache: Redis снова доступен — bypass снят
+2026/12/05 15:08:49 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:08:51 cache: Redis снова доступен — bypass снят
+2026/12/05 15:08:51 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":113,"misses":1275,"tombstone_misses":0,"bypass":33792,"errors":1079,"decode_errors":0,"bypass_entered":120,"sets":258,"set_errors":36,"set_skipped_stale":0,"invalidations":325,"invalidations_noop":52,"invalidation_errors":134,"hit_rate":0.0032120523024445707,"pg_reads":35067}
+2026/12/05 15:08:56 cache: Redis снова доступен — bypass снят
+2026/12/05 15:08:56 cache: Redis GET: dial tcp 10.96.111.193:6379: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:08:59 cache: Redis снова доступен — bypass снят
+2026/12/05 15:08:59 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:09:00 cache: Redis снова доступен — bypass снят
+2026/12/05 15:09:00 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":114,"misses":1282,"tombstone_misses":0,"bypass":34638,"errors":1109,"decode_errors":0,"bypass_entered":123,"sets":258,"set_errors":37,"set_skipped_stale":0,"invalidations":335,"invalidations_noop":54,"invalidation_errors":139,"hit_rate":0.0031636787478492535,"pg_reads":35920}
+2026/12/05 15:09:03 cache: Redis снова доступен — bypass снят
+2026/12/05 15:09:04 cache: Redis GET: dial tcp: lookup redis: i/o timeout — bypass на 1s (чтения из PostgreSQL)
+2026/12/05 15:09:05 cache: Redis снова доступен — bypass снят
+2026/12/05 15:09:05 cache: Redis GET: dial tcp: lookup redis: operation was canceled — bypass на 1s (чтения из PostgreSQL)
+cache-stats: {"hits":114,"misses":1287,"tombstone_misses":0,"bypass":34758,"errors":1111,"decode_errors":0,"bypass_entered":125,"sets":258,"set_errors":37,"set_skipped_stale":0,"invalidations":335,"invalidations_noop":54,"invalidation_errors":139,"hit_rate":0.003152742055919688,"pg_reads":36045}
+cache-stats: {"hits":114,"misses":1287,"tombstone_misses":0,"bypass":34758,"errors":1111,"decode_errors":0,"bypass_entered":125,"sets":258,"set_errors":37,"set_skipped_stale":0,"invalidations":335,"invalidations_noop":54,"invalidation_errors":139,"hit_rate":0.003152742055919688,"pg_reads":36045}
+cache-stats: {"hits":114,"misses":1287,"tombstone_misses":0,"bypass":34758,"errors":1111,"decode_errors":0,"bypass_entered":125,"sets":258,"set_errors":37,"set_skipped_stale":0,"invalidations":335,"invalidations_noop":54,"invalidation_errors":139,"hit_rate":0.003152742055919688,"pg_reads":36045}
+cache-stats: {"hits":114,"misses":1287,"tombstone_misses":0,"bypass":34758,"errors":1111,"decode_errors":0,"bypass_entered":125,"sets":258,"set_errors":37,"set_skipped_stale":0,"invalidations":335,"invalidations_noop":54,"invalidation_errors":139,"hit_rate":0.003152742055919688,"pg_reads":36045}
+cache-stats: {"hits":114,"misses":1287,"tombstone_misses":0,"bypass":34758,"errors":1111,"decode_errors":0,"bypass_entered":125,"sets":258,"set_errors":37,"set_skipped_stale":0,"invalidations":335,"invalidations_noop":54,"invalidation_errors":139,"hit_rate":0.003152742055919688,"pg_reads":36045}
+cache-stats: {"hits":114,"misses":1287,"tombstone_misses":0,"bypass":34758,"errors":1111,"decode_errors":0,"bypass_entered":125,"sets":258,"set_errors":37,"set_skipped_stale":0,"invalidations":335,"invalidations_noop":54,"invalidation_errors":139,"hit_rate":0.003152742055919688,"pg_reads":36045}
+cache-stats: {"hits":114,"misses":1287,"tombstone_misses":0,"bypass":34758,"errors":1111,"decode_errors":0,"bypass_entered":125,"sets":258,"set_errors":37,"set_skipped_stale":0,"invalidations":335,"invalidations_noop":54,"invalidation_errors":139,"hit_rate":0.003152742055919688,"pg_reads":36045}
+cache-stats: {"hits":114,"misses":1287,"tombstone_misses":0,"bypass":34758,"errors":1111,"decode_errors":0,"bypass_entered":125,"sets":258,"set_errors":37,"set_skipped_stale":0,"invalidations":335,"invalidations_noop":54,"invalidation_errors":139,"hit_rate":0.003152742055919688,"pg_reads":36045}
+cache-stats: {"hits":114,"misses":1287,"tombstone_misses":0,"bypass":34758,"errors":1111,"decode_errors":0,"bypass_entered":125,"sets":258,"set_errors":37,"set_skipped_stale":0,"invalidations":335,"invalidations_noop":54,"invalidation_errors":139,"hit_rate":0.003152742055919688,"pg_reads":36045}
+cache-stats: {"hits":114,"misses":1287,"tombstone_misses":0,"bypass":34758,"errors":1111,"decode_errors":0,"bypass_entered":125,"sets":258,"set_errors":37,"set_skipped_stale":0,"invalidations":335,"invalidations_noop":54,"invalidation_errors":139,"hit_rate":0.003152742055919688,"pg_reads":36045}
+cache-stats: {"hits":114,"misses":1287,"tombstone_misses":0,"bypass":34758,"errors":1111,"decode_errors":0,"bypass_entered":125,"sets":258,"set_errors":37,"set_skipped_stale":0,"invalidations":335,"invalidations_noop":54,"invalidation_errors":139,"hit_rate":0.003152742055919688,"pg_reads":36045}
+cache-stats: {"hits":114,"misses":1287,"tombstone_misses":0,"bypass":34758,"errors":1111,"decode_errors":0,"bypass_entered":125,"sets":258,"set_errors":37,"set_skipped_stale":0,"invalidations":335,"invalidations_noop":54,"invalidation_errors":139,"hit_rate":0.003152742055919688,"pg_reads":36045}
+cache-stats: {"hits":114,"misses":1287,"tombstone_misses":0,"bypass":34758,"errors":1111,"decode_errors":0,"bypass_entered":125,"sets":258,"set_errors":37,"set_skipped_stale":0,"invalidations":335,"invalidations_noop":54,"invalidation_errors":139,"hit_rate":0.003152742055919688,"pg_reads":36045}
+cache-stats: {"hits":114,"misses":1287,"tombstone_misses":0,"bypass":34758,"errors":1111,"decode_errors":0,"bypass_entered":125,"sets":258,"set_errors":37,"set_skipped_stale":0,"invalidations":335,"invalidations_noop":54,"invalidation_errors":139,"hit_rate":0.003152742055919688,"pg_reads":36045}

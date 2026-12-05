@@ -1,0 +1,7 @@
+ts_ms,event
+1796482456782,api_ready
+1796482456876,hpa_applied
+1796482488427,hpa_metrics_active
+1796482518456,load_start
+1796483366279,load_end
+1796483488916,tail_end

@@ -1,0 +1,28 @@
+# 2026-12-05T14:00:21Z проверка Metrics API (metrics-server) на kind-кластере catalog-sis4
+## kubectl get apiservice v1beta1.metrics.k8s.io
+NAME                     SERVICE                      AVAILABLE   AGE
+v1beta1.metrics.k8s.io   kube-system/metrics-server   True        11m
+## metrics-server: образ и аргументы
+registry.k8s.io/metrics-server/metrics-server:v0.7.2 ["--cert-dir=/tmp","--secure-port=10250","--kubelet-preferred-address-types=InternalIP,ExternalIP,Hostname","--kubelet-use-node-status-port","--metric-resolution=15s","--kubelet-insecure-tls"]
+## kubectl top nodes
+NAME                         CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+catalog-sis4-control-plane   316m         3%       2362Mi          29%         
+## kubectl -n catalog-sis4 top pods
+NAME                                 CPU(cores)   MEMORY(bytes)   
+cache-invalidator-6cc4bf68ff-krb9w   3m           12Mi            
+catalog-api-7f597b66f5-dhrb6         2m           10Mi            
+catalog-api-7f597b66f5-z2zpt         1m           9Mi             
+kafka-0                              25m          470Mi           
+outbox-relay-6d87445d7f-89h4c        9m           11Mi            
+postgres-0                           24m          279Mi           
+redis-87fd5c586-8m9dz                11m          9Mi             
+## kubectl get --raw /apis/metrics.k8s.io/v1beta1/nodes (usage, timestamp, window)
+{"name":"catalog-sis4-control-plane","timestamp":"2026-12-05T14:00:01Z","window":"10.066s","usage":{"cpu":"315928074n","memory":"2418968Ki"}}
+## kubectl get --raw /apis/metrics.k8s.io/v1beta1/namespaces/catalog-sis4/pods
+{"name":"cache-invalidator-6cc4bf68ff-krb9w","timestamp":"2026-12-05T13:59:59Z","window":"17.353s","cpu":["2756814n"]}
+{"name":"catalog-api-7f597b66f5-dhrb6","timestamp":"2026-12-05T13:59:56Z","window":"13.894s","cpu":["1487116n"]}
+{"name":"catalog-api-7f597b66f5-z2zpt","timestamp":"2026-12-05T14:00:09Z","window":"32.362s","cpu":["896390n"]}
+{"name":"kafka-0","timestamp":"2026-12-05T14:00:04Z","window":"16.904s","cpu":["24761890n"]}
+{"name":"outbox-relay-6d87445d7f-89h4c","timestamp":"2026-12-05T13:59:54Z","window":"12.22s","cpu":["8097054n"]}
+{"name":"postgres-0","timestamp":"2026-12-05T13:59:53Z","window":"28.078s","cpu":["23892941n"]}
+{"name":"redis-87fd5c586-8m9dz","timestamp":"2026-12-05T14:00:09Z","window":"21.799s","cpu":["10717831n"]}

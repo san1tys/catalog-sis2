@@ -1,0 +1,178 @@
+t_s,ts_ms,deploy_spec,pods_ready,hpa_desired,hpa_current,hpa_cpu_util,api_pods
+-74.4,1796482459211,1,1,0,,,bgpjk
+-59.7,1796482473880,1,1,0,1,,bgpjk
+-44.8,1796482488791,1,1,1,1,0,bgpjk
+149.2,1796482682854,2,1,2,1,66,4rrjj(nr) bgpjk
+151.4,1796482684963,2,2,2,1,66,4rrjj bgpjk
+164.3,1796482697866,2,2,2,2,68,4rrjj bgpjk
+223.2,1796482756791,2,1,2,2,54,4rrjj(nr) bgpjk(nr)
+226.5,1796482760152,2,0,2,2,47,4rrjj(nr) bgpjk(nr)
+230.4,1796482763986,2,1,2,2,47,4rrjj bgpjk(nr)
+236.5,1796482770071,2,0,2,2,47,4rrjj(nr) bgpjk(nr)
+241.1,1796482774686,2,1,2,2,89,4rrjj bgpjk
+244.4,1796482778034,2,2,2,2,89,4rrjj(nr) bgpjk(nr)
+246.8,1796482780452,2,0,2,2,89,4rrjj(nr) bgpjk(nr)
+252.8,1796482786415,2,2,2,2,89,4rrjj bgpjk
+255.0,1796482788570,2,0,2,2,89,4rrjj(nr) bgpjk(nr)
+259.7,1796482793303,2,1,2,2,89,4rrjj bgpjk(nr)
+264.6,1796482798162,2,0,2,2,89,4rrjj(nr) bgpjk(nr)
+269.7,1796482803351,2,2,2,2,89,4rrjj bgpjk
+272.0,1796482805560,2,1,2,2,94,4rrjj(nr) bgpjk
+281.3,1796482814892,2,0,2,2,94,4rrjj(nr) bgpjk(nr)
+285.8,1796482819379,2,2,2,2,88,4rrjj bgpjk
+288.3,1796482821872,2,1,2,2,88,4rrjj(nr) bgpjk(nr)
+290.6,1796482824248,2,0,2,2,88,4rrjj(nr) bgpjk(nr)
+292.8,1796482826441,2,1,2,2,88,4rrjj(nr) bgpjk
+297.2,1796482830848,2,0,2,2,88,4rrjj(nr) bgpjk(nr)
+299.5,1796482833096,2,2,2,2,88,4rrjj bgpjk
+302.0,1796482835581,2,1,2,2,95,4rrjj bgpjk(nr)
+306.6,1796482840160,2,2,2,2,95,4rrjj bgpjk
+308.8,1796482842395,2,0,2,2,95,4rrjj(nr) bgpjk(nr)
+311.0,1796482844632,2,1,2,2,95,4rrjj(nr) bgpjk
+313.2,1796482846849,2,2,2,2,95,4rrjj bgpjk
+315.4,1796482849011,2,1,2,2,95,4rrjj bgpjk(nr)
+317.7,1796482851301,2,0,2,2,95,4rrjj(nr) bgpjk(nr)
+320.1,1796482853678,2,1,2,2,95,4rrjj(nr) bgpjk
+324.7,1796482858272,2,0,2,2,95,4rrjj(nr) bgpjk(nr)
+326.9,1796482860493,2,1,2,2,95,4rrjj(nr) bgpjk
+334.1,1796482867747,2,2,2,2,98,4rrjj(nr) bgpjk
+336.4,1796482870007,2,1,2,2,98,4rrjj(nr) bgpjk
+339.0,1796482872565,2,0,2,2,98,4rrjj(nr) bgpjk(nr)
+341.3,1796482874863,2,2,2,2,98,4rrjj bgpjk
+343.4,1796482877028,2,1,2,2,98,4rrjj(nr) bgpjk
+345.7,1796482879332,2,0,2,2,98,4rrjj(nr) bgpjk(nr)
+348.1,1796482881754,2,2,2,2,99,4rrjj bgpjk
+352.6,1796482886200,2,0,2,2,99,4rrjj(nr) bgpjk(nr)
+359.7,1796482893286,2,2,2,2,99,4rrjj bgpjk
+362.4,1796482895963,2,0,2,2,100,4rrjj(nr) bgpjk(nr)
+364.9,1796482898533,2,1,2,2,100,4rrjj(nr) bgpjk
+367.2,1796482900815,2,2,2,2,100,4rrjj bgpjk
+369.6,1796482903168,2,1,2,2,100,4rrjj(nr) bgpjk(nr)
+372.0,1796482905646,2,0,2,2,100,4rrjj(nr) bgpjk
+374.6,1796482908184,2,1,2,2,100,4rrjj(nr) bgpjk
+379.1,1796482912662,2,0,2,2,96,4rrjj(nr) bgpjk(nr)
+381.3,1796482914869,2,1,2,2,96,4rrjj(nr) bgpjk
+383.5,1796482917119,2,2,2,2,96,4rrjj bgpjk
+385.7,1796482919356,2,0,2,2,96,4rrjj(nr) bgpjk(nr)
+390.7,1796482924326,2,1,2,2,96,4rrjj bgpjk(nr)
+392.9,1796482926515,2,2,2,2,95,4rrjj bgpjk
+395.4,1796482929005,2,0,2,2,95,4rrjj(nr) bgpjk(nr)
+400.2,1796482933823,2,1,2,2,95,4rrjj bgpjk(nr)
+405.0,1796482938645,2,0,2,2,95,4rrjj(nr) bgpjk(nr)
+407.4,1796482940987,2,1,2,2,97,4rrjj bgpjk
+410.1,1796482943732,2,2,2,2,97,4rrjj bgpjk
+412.3,1796482945952,2,1,2,2,97,4rrjj(nr) bgpjk(nr)
+422.5,1796482956094,2,0,2,2,97,4rrjj(nr) bgpjk(nr)
+424.8,1796482958420,2,1,2,2,97,4rrjj bgpjk(nr)
+427.0,1796482960601,2,0,2,2,97,4rrjj(nr) bgpjk(nr)
+429.1,1796482962744,2,1,2,2,97,4rrjj bgpjk(nr)
+431.3,1796482964931,2,0,2,2,97,4rrjj(nr) bgpjk(nr)
+433.7,1796482967314,2,1,2,2,97,4rrjj(nr) bgpjk
+436.3,1796482969869,2,0,2,2,97,4rrjj(nr) bgpjk(nr)
+440.6,1796482974213,2,2,2,2,97,4rrjj bgpjk
+442.8,1796482976358,2,1,2,2,97,4rrjj bgpjk(nr)
+444.9,1796482978543,2,0,2,2,97,4rrjj(nr) bgpjk(nr)
+454.0,1796482987625,2,2,2,2,94,4rrjj bgpjk
+456.2,1796482989822,2,0,2,2,94,4rrjj(nr) bgpjk(nr)
+460.6,1796482994199,2,2,2,2,94,4rrjj bgpjk
+462.8,1796482996369,2,0,2,2,94,4rrjj(nr) bgpjk(nr)
+467.7,1796483001311,2,1,2,2,94,4rrjj bgpjk
+472.5,1796483006074,2,0,2,2,93,4rrjj(nr) bgpjk(nr)
+476.9,1796483010540,2,2,2,2,93,4rrjj bgpjk
+479.3,1796483012888,2,0,2,2,93,4rrjj(nr) bgpjk(nr)
+481.7,1796483015268,2,2,2,2,93,4rrjj bgpjk
+484.1,1796483017680,2,0,2,2,93,4rrjj(nr) bgpjk(nr)
+486.4,1796483020021,4,0,4,2,94,4rrjj(nr) bgpjk hvbjd(nr) l7mmw(nr)
+489.1,1796483022709,4,3,4,2,94,4rrjj bgpjk hvbjd l7mmw(nr)
+491.4,1796483025025,4,2,4,2,94,4rrjj(nr) bgpjk(nr) hvbjd l7mmw
+493.6,1796483027240,4,1,4,2,94,4rrjj(nr) bgpjk(nr) hvbjd(nr) l7mmw(nr)
+500.7,1796483034288,4,4,4,4,95,4rrjj bgpjk hvbjd(nr) l7mmw
+503.2,1796483036853,4,2,4,4,95,4rrjj(nr) bgpjk(nr) hvbjd(nr) l7mmw(nr)
+506.4,1796483039982,4,3,4,4,95,4rrjj(nr) bgpjk hvbjd l7mmw
+508.8,1796483042391,4,2,4,4,95,4rrjj bgpjk hvbjd(nr) l7mmw(nr)
+512.3,1796483045912,4,3,4,4,95,4rrjj bgpjk hvbjd l7mmw
+515.3,1796483048890,4,1,4,4,95,4rrjj(nr) bgpjk(nr) hvbjd l7mmw(nr)
+521.3,1796483054917,4,4,4,4,94,4rrjj bgpjk hvbjd l7mmw
+527.7,1796483061294,4,0,4,4,94,4rrjj bgpjk(nr) hvbjd l7mmw
+532.8,1796483066370,4,3,4,4,73,4rrjj bgpjk hvbjd l7mmw(nr)
+538.5,1796483072078,4,1,4,4,73,4rrjj bgpjk(nr) hvbjd(nr) l7mmw(nr)
+541.0,1796483074639,4,2,4,4,73,4rrjj(nr) bgpjk hvbjd(nr) l7mmw(nr)
+543.4,1796483077051,4,3,4,4,73,4rrjj bgpjk hvbjd l7mmw(nr)
+546.0,1796483079611,4,2,4,4,73,4rrjj bgpjk(nr) hvbjd l7mmw
+548.5,1796483082102,4,3,4,4,73,4rrjj(nr) bgpjk hvbjd l7mmw
+552.2,1796483085784,4,1,4,4,73,4rrjj(nr) bgpjk hvbjd(nr) l7mmw(nr)
+554.7,1796483088300,4,4,4,4,73,4rrjj bgpjk hvbjd l7mmw
+557.0,1796483090585,4,1,4,4,73,4rrjj(nr) bgpjk(nr) hvbjd(nr) l7mmw(nr)
+563.5,1796483097137,4,4,4,4,79,4rrjj bgpjk hvbjd(nr) l7mmw
+566.1,1796483099735,4,0,4,4,79,4rrjj(nr) bgpjk(nr) hvbjd(nr) l7mmw(nr)
+568.4,1796483102009,4,2,4,4,79,4rrjj(nr) bgpjk(nr) hvbjd l7mmw
+575.2,1796483108777,4,4,4,4,79,4rrjj bgpjk hvbjd l7mmw
+577.4,1796483111016,4,1,4,4,79,4rrjj(nr) bgpjk hvbjd(nr) l7mmw(nr)
+579.7,1796483113324,4,0,4,4,74,4rrjj(nr) bgpjk(nr) hvbjd(nr) l7mmw(nr)
+588.1,1796483121753,4,4,4,4,74,4rrjj bgpjk hvbjd l7mmw
+596.0,1796483129576,4,3,4,4,70,4rrjj bgpjk(nr) hvbjd l7mmw
+598.4,1796483132022,4,1,4,4,70,4rrjj(nr) bgpjk hvbjd(nr) l7mmw(nr)
+603.1,1796483136668,4,2,4,4,70,4rrjj bgpjk(nr) hvbjd l7mmw
+606.1,1796483139722,4,1,4,4,70,4rrjj(nr) bgpjk(nr) hvbjd(nr) l7mmw
+608.8,1796483142423,4,3,4,4,70,4rrjj bgpjk hvbjd l7mmw(nr)
+616.9,1796483150552,4,1,4,4,79,4rrjj(nr) bgpjk(nr) hvbjd l7mmw(nr)
+619.3,1796483152944,4,2,4,4,79,4rrjj(nr) bgpjk hvbjd(nr) l7mmw
+633.7,1796483167317,4,3,4,4,85,4rrjj bgpjk hvbjd(nr) l7mmw
+638.9,1796483172510,4,1,4,4,85,4rrjj(nr) bgpjk(nr) hvbjd(nr) l7mmw(nr)
+645.4,1796483178983,4,4,4,4,88,4rrjj bgpjk hvbjd l7mmw
+648.1,1796483181752,4,3,4,4,88,4rrjj(nr) bgpjk hvbjd l7mmw
+651.2,1796483184785,4,4,4,4,88,4rrjj bgpjk hvbjd l7mmw
+655.1,1796483188703,4,1,4,4,88,4rrjj(nr) bgpjk(nr) hvbjd(nr) l7mmw(nr)
+658.1,1796483191680,4,3,4,4,83,4rrjj(nr) bgpjk hvbjd l7mmw
+664.3,1796483197886,4,1,4,4,83,4rrjj bgpjk hvbjd(nr) l7mmw(nr)
+667.2,1796483200794,4,2,4,4,83,4rrjj bgpjk(nr) hvbjd l7mmw
+672.2,1796483205851,4,3,4,4,83,4rrjj bgpjk hvbjd(nr) l7mmw(nr)
+674.9,1796483208500,4,2,4,4,66,4rrjj bgpjk hvbjd(nr) l7mmw(nr)
+677.3,1796483210944,4,3,4,4,66,4rrjj bgpjk(nr) hvbjd l7mmw
+679.5,1796483213145,4,1,4,4,66,4rrjj(nr) bgpjk(nr) hvbjd l7mmw(nr)
+682.0,1796483215608,4,2,4,4,66,4rrjj bgpjk hvbjd(nr) l7mmw(nr)
+685.4,1796483218959,4,1,4,4,66,4rrjj bgpjk(nr) hvbjd(nr) l7mmw(nr)
+687.8,1796483221446,4,3,4,4,66,4rrjj(nr) bgpjk(nr) hvbjd l7mmw
+692.8,1796483226403,4,2,4,4,89,4rrjj bgpjk hvbjd(nr) l7mmw(nr)
+695.2,1796483228777,4,1,4,4,89,4rrjj(nr) bgpjk(nr) hvbjd(nr) l7mmw
+700.3,1796483233863,4,4,4,4,89,4rrjj bgpjk hvbjd l7mmw
+702.5,1796483236089,4,3,4,4,89,4rrjj bgpjk hvbjd(nr) l7mmw(nr)
+705.1,1796483238744,4,2,4,4,89,4rrjj bgpjk(nr) hvbjd(nr) l7mmw(nr)
+708.3,1796483241895,4,0,4,4,94,4rrjj(nr) bgpjk hvbjd l7mmw(nr)
+710.8,1796483244450,4,3,4,4,94,4rrjj(nr) bgpjk hvbjd l7mmw
+713.6,1796483247233,4,4,4,4,94,4rrjj bgpjk hvbjd l7mmw
+717.0,1796483250576,4,0,4,4,94,4rrjj(nr) bgpjk(nr) hvbjd(nr) l7mmw(nr)
+722.6,1796483256203,4,4,4,4,91,4rrjj bgpjk hvbjd l7mmw
+725.9,1796483259528,4,2,4,4,91,4rrjj(nr) bgpjk hvbjd l7mmw(nr)
+728.9,1796483262529,4,1,4,4,91,4rrjj bgpjk(nr) hvbjd(nr) l7mmw(nr)
+731.5,1796483265117,4,3,4,4,91,4rrjj bgpjk hvbjd l7mmw
+740.1,1796483273710,4,4,4,4,89,4rrjj bgpjk hvbjd l7mmw
+742.4,1796483275963,4,1,4,4,89,4rrjj bgpjk(nr) hvbjd(nr) l7mmw(nr)
+745.3,1796483278891,4,0,4,4,89,4rrjj(nr) bgpjk(nr) hvbjd(nr) l7mmw
+748.8,1796483282440,4,2,4,4,89,4rrjj(nr) bgpjk hvbjd l7mmw
+756.8,1796483290430,4,4,4,4,86,4rrjj bgpjk hvbjd l7mmw
+761.6,1796483295204,4,1,4,4,86,4rrjj(nr) bgpjk(nr) hvbjd(nr) l7mmw(nr)
+764.5,1796483298150,4,0,4,4,86,4rrjj bgpjk(nr) hvbjd(nr) l7mmw(nr)
+767.5,1796483301134,4,2,4,4,87,4rrjj(nr) bgpjk hvbjd l7mmw
+770.7,1796483304332,4,4,4,4,87,4rrjj bgpjk hvbjd l7mmw
+775.6,1796483309223,4,0,4,4,87,4rrjj(nr) bgpjk(nr) hvbjd(nr) l7mmw(nr)
+780.6,1796483314195,4,1,4,4,87,4rrjj(nr) bgpjk(nr) hvbjd l7mmw
+784.9,1796483318555,4,3,4,4,85,4rrjj bgpjk hvbjd l7mmw
+787.3,1796483320920,4,4,4,4,85,4rrjj bgpjk hvbjd(nr) l7mmw
+790.3,1796483323882,4,2,4,4,85,4rrjj(nr) bgpjk(nr) hvbjd(nr) l7mmw(nr)
+792.9,1796483326476,4,3,4,4,85,4rrjj bgpjk(nr) hvbjd l7mmw
+795.3,1796483328928,4,4,4,4,85,4rrjj bgpjk hvbjd l7mmw
+797.5,1796483331155,4,1,4,4,85,4rrjj(nr) bgpjk hvbjd(nr) l7mmw
+800.5,1796483334092,4,2,4,4,83,4rrjj bgpjk(nr) hvbjd l7mmw
+805.5,1796483339137,4,1,4,4,83,4rrjj(nr) bgpjk hvbjd(nr) l7mmw(nr)
+807.8,1796483341445,4,3,4,4,83,4rrjj bgpjk hvbjd l7mmw
+812.8,1796483346452,4,2,4,4,83,4rrjj(nr) bgpjk hvbjd(nr) l7mmw(nr)
+815.1,1796483348694,4,4,4,4,83,4rrjj bgpjk hvbjd l7mmw
+817.2,1796483350855,5,4,5,4,81,4rrjj bgpjk gkkk4(nr) hvbjd l7mmw
+821.8,1796483355424,5,5,5,4,81,4rrjj bgpjk gkkk4 hvbjd l7mmw
+832.9,1796483366547,5,5,5,5,92,4rrjj bgpjk gkkk4 hvbjd l7mmw
+893.2,1796483426770,4,4,4,5,1,4rrjj bgpjk gkkk4 hvbjd l7mmw(nr)
+908.1,1796483441701,4,4,4,4,1,4rrjj bgpjk gkkk4 hvbjd
+923.0,1796483456613,3,3,3,4,0,4rrjj bgpjk gkkk4 hvbjd(nr)
+937.9,1796483471532,3,3,3,3,1,4rrjj bgpjk gkkk4
+952.9,1796483486474,2,2,2,3,2,4rrjj bgpjk gkkk4(nr)

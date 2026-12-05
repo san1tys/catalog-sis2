@@ -1,0 +1,8 @@
+t_s,ts_ms,deploy_spec,pods_ready,hpa_desired,hpa_current,hpa_cpu_util,api_pods
+-15.2,1796479577783,1,1,,,,jzhxl
+97.4,1796479690351,1,0,,,,jzhxl(nr)
+108.1,1796479701030,1,1,,,,jzhxl
+112.3,1796479705278,1,0,,,,jzhxl(nr)
+114.4,1796479707397,1,1,,,,jzhxl
+118.7,1796479711674,1,0,,,,jzhxl(nr)
+122.9,1796479715873,1,1,,,,jzhxl

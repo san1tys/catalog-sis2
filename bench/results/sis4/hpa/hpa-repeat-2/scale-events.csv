@@ -1,0 +1,124 @@
+t_s,ts_ms,deploy_spec,pods_ready,hpa_desired,hpa_current,hpa_cpu_util,api_pods
+-89.4,1796483662277,1,1,0,,,96w45
+-76.6,1796483675072,1,1,0,1,,96w45
+-44.7,1796483706917,1,1,1,1,0,96w45
+118.8,1796483870494,2,1,2,1,66,96w45 jnqm8(nr)
+123.1,1796483874783,2,2,2,1,66,96w45 jnqm8
+133.8,1796483885470,2,2,2,2,72,96w45 jnqm8
+315.7,1796484067332,3,2,3,2,66,96w45 jnqm8 znhlw(nr)
+317.9,1796484069531,3,3,3,2,66,96w45 jnqm8 znhlw
+330.8,1796484082477,3,3,3,3,56,96w45 jnqm8 znhlw
+405.1,1796484156791,4,3,4,3,72,88zdq(nr) 96w45 jnqm8 znhlw
+410.0,1796484161604,4,0,4,3,72,88zdq(nr) 96w45(nr) jnqm8(nr) znhlw(nr)
+412.4,1796484164008,4,1,4,3,72,88zdq 96w45(nr) jnqm8(nr) znhlw(nr)
+420.7,1796484172373,4,2,4,3,72,88zdq(nr) 96w45 jnqm8 znhlw(nr)
+427.6,1796484179224,4,3,4,4,86,88zdq(nr) 96w45 jnqm8 znhlw
+433.0,1796484184655,4,1,4,4,86,88zdq 96w45(nr) jnqm8(nr) znhlw(nr)
+435.4,1796484187021,4,4,4,4,86,88zdq(nr) 96w45 jnqm8 znhlw
+442.8,1796484194413,4,3,4,4,86,88zdq(nr) 96w45 jnqm8 znhlw
+455.0,1796484206623,4,4,4,4,62,88zdq 96w45 jnqm8 znhlw
+458.2,1796484209847,4,3,4,4,62,88zdq 96w45(nr) jnqm8 znhlw(nr)
+460.8,1796484212452,4,0,4,4,44,88zdq(nr) 96w45(nr) jnqm8(nr) znhlw
+464.2,1796484215840,4,2,4,4,44,88zdq 96w45 jnqm8 znhlw
+467.3,1796484218923,4,4,4,4,44,88zdq 96w45(nr) jnqm8 znhlw(nr)
+470.1,1796484221753,4,3,4,4,44,88zdq 96w45(nr) jnqm8 znhlw
+472.4,1796484224077,4,4,4,4,44,88zdq 96w45 jnqm8 znhlw(nr)
+475.8,1796484227416,4,1,4,4,36,88zdq(nr) 96w45 jnqm8 znhlw
+478.3,1796484229968,4,4,4,4,36,88zdq 96w45 jnqm8(nr) znhlw
+481.2,1796484232849,4,3,4,4,36,88zdq 96w45(nr) jnqm8 znhlw
+486.7,1796484238361,4,0,4,4,36,88zdq(nr) 96w45(nr) jnqm8(nr) znhlw(nr)
+489.3,1796484240917,4,1,4,4,36,88zdq 96w45(nr) jnqm8 znhlw(nr)
+492.0,1796484243638,4,4,4,4,77,88zdq(nr) 96w45 jnqm8 znhlw
+494.3,1796484245994,4,1,4,4,77,88zdq 96w45 jnqm8(nr) znhlw(nr)
+499.8,1796484251481,4,2,4,4,77,88zdq 96w45(nr) jnqm8 znhlw(nr)
+505.4,1796484257028,4,1,4,4,77,88zdq 96w45(nr) jnqm8(nr) znhlw
+508.4,1796484260102,4,2,4,4,90,88zdq 96w45(nr) jnqm8(nr) znhlw(nr)
+511.1,1796484262768,4,1,4,4,90,88zdq 96w45(nr) jnqm8 znhlw(nr)
+513.9,1796484265587,4,4,4,4,90,88zdq 96w45 jnqm8 znhlw
+516.4,1796484268062,4,3,4,4,90,88zdq(nr) 96w45 jnqm8 znhlw(nr)
+519.3,1796484270960,4,0,4,4,90,88zdq(nr) 96w45(nr) jnqm8(nr) znhlw(nr)
+527.1,1796484278711,4,4,4,4,88,88zdq 96w45 jnqm8 znhlw
+529.4,1796484281018,4,2,4,4,88,88zdq(nr) 96w45(nr) jnqm8 znhlw
+531.7,1796484283369,4,1,4,4,88,88zdq(nr) 96w45(nr) jnqm8(nr) znhlw(nr)
+534.9,1796484286534,4,2,4,4,88,88zdq 96w45 jnqm8(nr) znhlw(nr)
+540.7,1796484292306,4,4,4,4,84,88zdq 96w45 jnqm8 znhlw
+542.9,1796484294594,4,2,4,4,84,88zdq 96w45 jnqm8(nr) znhlw(nr)
+545.3,1796484296915,4,1,4,4,84,88zdq 96w45(nr) jnqm8(nr) znhlw
+552.6,1796484304207,4,2,4,4,84,88zdq(nr) 96w45 jnqm8 znhlw(nr)
+555.1,1796484306788,4,0,4,4,89,88zdq(nr) 96w45(nr) jnqm8(nr) znhlw(nr)
+560.8,1796484312405,4,3,4,4,89,88zdq 96w45(nr) jnqm8 znhlw
+562.9,1796484314592,4,2,4,4,89,88zdq 96w45(nr) jnqm8 znhlw(nr)
+567.8,1796484319471,4,1,4,4,89,88zdq(nr) 96w45(nr) jnqm8(nr) znhlw(nr)
+570.5,1796484322115,4,2,4,4,89,88zdq(nr) 96w45 jnqm8(nr) znhlw
+572.9,1796484324568,4,0,4,4,89,88zdq(nr) 96w45(nr) jnqm8(nr) znhlw(nr)
+575.5,1796484327139,4,1,4,4,89,88zdq 96w45(nr) jnqm8 znhlw(nr)
+578.4,1796484330028,4,2,4,4,89,88zdq(nr) 96w45 jnqm8(nr) znhlw
+580.6,1796484332218,4,3,4,4,89,88zdq(nr) 96w45 jnqm8 znhlw
+582.8,1796484334412,4,1,4,4,89,88zdq(nr) 96w45(nr) jnqm8 znhlw(nr)
+585.3,1796484336922,4,2,4,4,89,88zdq 96w45(nr) jnqm8 znhlw(nr)
+587.5,1796484339122,4,1,4,4,85,88zdq 96w45(nr) jnqm8(nr) znhlw(nr)
+592.0,1796484343660,4,2,4,4,85,88zdq(nr) 96w45 jnqm8 znhlw
+595.2,1796484346845,4,0,4,4,85,88zdq(nr) 96w45(nr) jnqm8(nr) znhlw(nr)
+599.7,1796484351392,4,1,4,4,85,88zdq(nr) 96w45(nr) jnqm8(nr) znhlw
+609.2,1796484360902,4,2,4,4,96,88zdq 96w45(nr) jnqm8(nr) znhlw(nr)
+611.5,1796484363125,4,1,4,4,96,88zdq(nr) 96w45(nr) jnqm8(nr) znhlw
+616.5,1796484368183,5,0,5,4,95,88zdq(nr) 96w45(nr) jnqm8(nr) znhlw(nr)
+618.9,1796484370574,5,2,5,4,95,88zdq 96w45(nr) jnqm8 rc8zz(nr) znhlw(nr)
+621.7,1796484373313,5,3,5,4,95,88zdq 96w45 jnqm8(nr) rc8zz(nr) znhlw
+624.3,1796484375994,5,1,5,4,95,88zdq(nr) 96w45(nr) jnqm8(nr) rc8zz znhlw(nr)
+631.8,1796484383416,5,3,5,4,95,88zdq(nr) 96w45 jnqm8 rc8zz(nr) znhlw
+634.7,1796484386382,5,5,5,5,97,88zdq 96w45 jnqm8 rc8zz znhlw
+639.5,1796484391117,5,2,5,5,97,88zdq(nr) 96w45(nr) jnqm8 rc8zz znhlw(nr)
+644.4,1796484396011,5,1,5,5,97,88zdq(nr) 96w45 jnqm8(nr) rc8zz znhlw(nr)
+646.8,1796484398450,5,4,5,5,97,88zdq 96w45(nr) jnqm8 rc8zz znhlw
+649.1,1796484400720,5,2,5,5,96,88zdq(nr) 96w45(nr) jnqm8(nr) rc8zz(nr) znhlw
+654.2,1796484405865,5,1,5,5,96,88zdq(nr) 96w45 jnqm8(nr) rc8zz(nr) znhlw(nr)
+656.6,1796484408218,5,0,5,5,96,88zdq(nr) 96w45(nr) jnqm8(nr) rc8zz(nr) znhlw(nr)
+658.8,1796484410462,5,1,5,5,96,88zdq 96w45(nr) jnqm8(nr) rc8zz(nr) znhlw(nr)
+663.5,1796484415111,5,0,5,5,83,88zdq(nr) 96w45(nr) jnqm8(nr) rc8zz(nr) znhlw(nr)
+668.3,1796484419917,5,1,5,5,83,88zdq 96w45(nr) jnqm8(nr) rc8zz(nr) znhlw(nr)
+670.7,1796484422364,5,4,5,5,83,88zdq 96w45 jnqm8 rc8zz znhlw(nr)
+675.6,1796484427234,5,3,5,5,83,88zdq(nr) 96w45 jnqm8 rc8zz znhlw(nr)
+677.8,1796484429451,5,1,5,5,83,88zdq 96w45(nr) jnqm8(nr) rc8zz(nr) znhlw(nr)
+685.5,1796484437145,5,0,5,5,96,88zdq(nr) 96w45(nr) jnqm8(nr) rc8zz(nr) znhlw(nr)
+688.4,1796484440053,5,1,5,5,96,88zdq(nr) 96w45 jnqm8 rc8zz znhlw(nr)
+691.2,1796484442883,5,4,5,5,96,88zdq(nr) 96w45 jnqm8 rc8zz znhlw
+693.6,1796484445238,5,5,5,5,96,88zdq 96w45(nr) jnqm8 rc8zz(nr) znhlw
+696.0,1796484447669,5,1,5,5,95,88zdq(nr) 96w45(nr) jnqm8(nr) rc8zz(nr) znhlw
+698.3,1796484449964,5,4,5,5,95,88zdq(nr) 96w45 jnqm8 rc8zz znhlw
+700.5,1796484452185,5,2,5,5,95,88zdq(nr) 96w45(nr) jnqm8 rc8zz znhlw(nr)
+708.0,1796484459675,5,3,5,5,95,88zdq 96w45(nr) jnqm8 rc8zz(nr) znhlw
+710.4,1796484462024,5,2,5,5,86,88zdq 96w45 jnqm8(nr) rc8zz(nr) znhlw(nr)
+715.0,1796484466643,5,1,5,5,86,88zdq(nr) 96w45(nr) jnqm8(nr) rc8zz znhlw(nr)
+719.8,1796484471476,5,2,5,5,86,88zdq(nr) 96w45(nr) jnqm8 rc8zz(nr) znhlw
+727.6,1796484479228,5,1,5,5,94,88zdq(nr) 96w45(nr) jnqm8 rc8zz(nr) znhlw(nr)
+730.3,1796484481937,5,3,5,5,94,88zdq 96w45(nr) jnqm8 rc8zz znhlw
+732.9,1796484484502,5,4,5,5,94,88zdq(nr) 96w45 jnqm8(nr) rc8zz(nr) znhlw
+738.1,1796484489748,5,2,5,5,94,88zdq(nr) 96w45(nr) jnqm8 rc8zz znhlw(nr)
+740.5,1796484492195,5,1,5,5,94,88zdq 96w45 jnqm8 rc8zz znhlw(nr)
+742.9,1796484494595,5,4,5,5,96,88zdq 96w45 jnqm8(nr) rc8zz(nr) znhlw
+745.8,1796484497402,5,5,5,5,96,88zdq 96w45 jnqm8 rc8zz znhlw
+748.3,1796484499990,5,2,5,5,96,88zdq(nr) 96w45(nr) jnqm8(nr) rc8zz(nr) znhlw(nr)
+751.1,1796484502705,5,0,5,5,96,88zdq(nr) 96w45 jnqm8 rc8zz(nr) znhlw
+754.4,1796484506035,5,4,5,5,96,88zdq 96w45 jnqm8 rc8zz znhlw(nr)
+759.3,1796484510955,5,1,5,5,89,88zdq(nr) 96w45(nr) jnqm8 rc8zz(nr) znhlw
+766.9,1796484518512,5,0,5,5,89,88zdq(nr) 96w45(nr) jnqm8(nr) rc8zz(nr) znhlw(nr)
+769.1,1796484520760,5,1,5,5,89,88zdq(nr) 96w45 jnqm8(nr) rc8zz znhlw(nr)
+771.6,1796484523267,5,3,5,5,84,88zdq(nr) 96w45(nr) jnqm8 rc8zz znhlw(nr)
+774.3,1796484525923,5,2,5,5,84,88zdq 96w45(nr) jnqm8 rc8zz(nr) znhlw(nr)
+776.5,1796484528192,5,3,5,5,84,88zdq 96w45 jnqm8(nr) rc8zz(nr) znhlw
+778.9,1796484530507,5,2,5,5,84,88zdq(nr) 96w45 jnqm8(nr) rc8zz(nr) znhlw
+781.4,1796484533048,5,0,5,5,84,88zdq(nr) 96w45(nr) jnqm8(nr) rc8zz(nr) znhlw(nr)
+786.4,1796484538030,5,4,5,5,84,88zdq 96w45(nr) jnqm8 rc8zz znhlw
+788.7,1796484540361,5,2,5,5,89,88zdq(nr) 96w45(nr) jnqm8 rc8zz znhlw(nr)
+791.2,1796484542891,5,1,5,5,89,88zdq(nr) 96w45 jnqm8(nr) rc8zz(nr) znhlw(nr)
+793.5,1796484545202,5,0,5,5,89,88zdq(nr) 96w45(nr) jnqm8(nr) rc8zz(nr) znhlw
+796.0,1796484547619,5,3,5,5,89,88zdq 96w45 jnqm8 rc8zz(nr) znhlw
+798.4,1796484550035,5,2,5,5,89,88zdq 96w45(nr) jnqm8 rc8zz(nr) znhlw(nr)
+803.0,1796484554645,5,0,5,5,94,88zdq(nr) 96w45(nr) jnqm8(nr) rc8zz(nr) znhlw(nr)
+810.5,1796484562164,5,5,5,5,94,88zdq 96w45 jnqm8 rc8zz znhlw
+878.7,1796484630310,4,4,4,5,1,88zdq 96w45 jnqm8 rc8zz znhlw
+893.5,1796484645102,4,4,4,4,0,88zdq 96w45 jnqm8 znhlw
+908.3,1796484659974,3,3,3,4,0,88zdq 96w45 jnqm8 znhlw
+925.3,1796484676948,3,3,3,3,1,88zdq 96w45 znhlw
+940.2,1796484691877,2,2,2,3,0,88zdq 96w45 znhlw(nr)

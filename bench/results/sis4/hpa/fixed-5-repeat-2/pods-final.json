@@ -1,0 +1,97 @@
+[
+  {
+    "name": "catalog-api-86f4cdd9f8-5zdxs",
+    "created": "2026-12-05T15:41:08Z",
+    "start": "2026-12-05T15:41:08Z",
+    "ready_since": "2026-12-05T15:55:28Z",
+    "image": "docker.io/library/catalog-api:sis4",
+    "image_id": "sha256:444ea9ee5567c149a3f707b34834b2eaee4f2e9bf76b095f2b60fd2d83b02b44",
+    "restarts": 0,
+    "resources": {
+      "limits": {
+        "cpu": "250m",
+        "memory": "256Mi"
+      },
+      "requests": {
+        "cpu": "250m",
+        "memory": "64Mi"
+      }
+    }
+  },
+  {
+    "name": "catalog-api-86f4cdd9f8-8gtzr",
+    "created": "2026-12-05T15:41:08Z",
+    "start": "2026-12-05T15:41:08Z",
+    "ready_since": "2026-12-05T15:55:27Z",
+    "image": "docker.io/library/catalog-api:sis4",
+    "image_id": "sha256:444ea9ee5567c149a3f707b34834b2eaee4f2e9bf76b095f2b60fd2d83b02b44",
+    "restarts": 0,
+    "resources": {
+      "limits": {
+        "cpu": "250m",
+        "memory": "256Mi"
+      },
+      "requests": {
+        "cpu": "250m",
+        "memory": "64Mi"
+      }
+    }
+  },
+  {
+    "name": "catalog-api-86f4cdd9f8-8kd66",
+    "created": "2026-12-05T15:41:08Z",
+    "start": "2026-12-05T15:41:08Z",
+    "ready_since": "2026-12-05T15:55:31Z",
+    "image": "docker.io/library/catalog-api:sis4",
+    "image_id": "sha256:444ea9ee5567c149a3f707b34834b2eaee4f2e9bf76b095f2b60fd2d83b02b44",
+    "restarts": 0,
+    "resources": {
+      "limits": {
+        "cpu": "250m",
+        "memory": "256Mi"
+      },
+      "requests": {
+        "cpu": "250m",
+        "memory": "64Mi"
+      }
+    }
+  },
+  {
+    "name": "catalog-api-86f4cdd9f8-fdrgb",
+    "created": "2026-12-05T15:41:08Z",
+    "start": "2026-12-05T15:41:08Z",
+    "ready_since": "2026-12-05T15:55:31Z",
+    "image": "docker.io/library/catalog-api:sis4",
+    "image_id": "sha256:444ea9ee5567c149a3f707b34834b2eaee4f2e9bf76b095f2b60fd2d83b02b44",
+    "restarts": 0,
+    "resources": {
+      "limits": {
+        "cpu": "250m",
+        "memory": "256Mi"
+      },
+      "requests": {
+        "cpu": "250m",
+        "memory": "64Mi"
+      }
+    }
+  },
+  {
+    "name": "catalog-api-86f4cdd9f8-jwv58",
+    "created": "2026-12-05T15:41:08Z",
+    "start": "2026-12-05T15:41:08Z",
+    "ready_since": "2026-12-05T15:55:31Z",
+    "image": "docker.io/library/catalog-api:sis4",
+    "image_id": "sha256:444ea9ee5567c149a3f707b34834b2eaee4f2e9bf76b095f2b60fd2d83b02b44",
+    "restarts": 0,
+    "resources": {
+      "limits": {
+        "cpu": "250m",
+        "memory": "256Mi"
+      },
+      "requests": {
+        "cpu": "250m",
+        "memory": "64Mi"
+      }
+    }
+  }
+]

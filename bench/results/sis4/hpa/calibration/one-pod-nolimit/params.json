@@ -1,0 +1,69 @@
+{
+  "repeat": 1,
+  "http_addr": "catalog-api:8080",
+  "reader_concurrency": 0,
+  "warmup": "10s",
+  "measured_duration": "2m30s",
+  "client_timeout": "2.5s",
+  "write_rate_per_sec": 0,
+  "write_mix": "70% create (Idempotency-Key уникален), 25% update (PATCH price_minor, If-Match 1), 5% hide (DELETE, If-Match 1); open-loop по ступеням (stages), latency от запланированного времени, тот же лимит -max-inflight",
+  "read_mix": "70% GET /v1/products/{id} (90% — из горячего набора 1000 активных id [257731, 773195], seed 42, равномерно внутри набора; остальные — равномерно по всем активным id), 25% GET /v1/search, 5% GET /v1/categories; open-loop по ступеням (stages), latency от запланированного времени отправки, сверх -max-inflight запрос пишется как dropped_client_limit",
+  "search_mix": "50% category+sort=newest, 30% category+sort=price_asc, 10% brand+диапазон цены+price_asc, 10% q (ILIKE); limit=24",
+  "rng_seed": 1,
+  "read_rate_per_sec": 0,
+  "max_inflight": 2000,
+  "max_product_id": 1030927,
+  "hidden_percent_in_seed": 3,
+  "mode": "stepped open-loop: 5 ступеней подряд (stages), чтения и записи по расписанию, max-inflight 2000; keep-alive клиент→сервер",
+  "client_go": "go1.25.1",
+  "os": "linux",
+  "arch": "arm64",
+  "gomaxprocs": 8,
+  "started_utc": "2026-12-05T14:01:27Z",
+  "finished_utc": "2026-12-05T14:04:07Z",
+  "measured_seconds_actual": 150.116329531,
+  "measure_start_unix_ms": 1796479297370,
+  "hot_ids": 1000,
+  "hot_percent": 90,
+  "hot_seed": 42,
+  "hot_id_range": "[257731, 773195]",
+  "hot_set_sha256": "5849e277ed1ad5e55513fc86912530c2408d465cb8d1a9320e2c1049c55bab3a",
+  "stages": [
+    {
+      "stage": 1,
+      "read_rate_per_sec": 400,
+      "write_rate_per_sec": 50,
+      "start_offset_s": 0,
+      "duration_s": 30
+    },
+    {
+      "stage": 2,
+      "read_rate_per_sec": 800,
+      "write_rate_per_sec": 100,
+      "start_offset_s": 30,
+      "duration_s": 30
+    },
+    {
+      "stage": 3,
+      "read_rate_per_sec": 1600,
+      "write_rate_per_sec": 200,
+      "start_offset_s": 60,
+      "duration_s": 30
+    },
+    {
+      "stage": 4,
+      "read_rate_per_sec": 2400,
+      "write_rate_per_sec": 300,
+      "start_offset_s": 90,
+      "duration_s": 30
+    },
+    {
+      "stage": 5,
+      "read_rate_per_sec": 3200,
+      "write_rate_per_sec": 400,
+      "start_offset_s": 120,
+      "duration_s": 30
+    }
+  ],
+  "close_idle_every": "10s"
+}

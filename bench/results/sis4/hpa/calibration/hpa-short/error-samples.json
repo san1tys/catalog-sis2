@@ -1,0 +1,16 @@
+{
+  "404": [
+    "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"product not found\",\"request_id\":\"37e979e14ef72a8f\"}}",
+    "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"product not found\",\"request_id\":\"5bd1a23b2f344818\"}}",
+    "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"product not found\",\"request_id\":\"75198785e60ba0cb\"}}",
+    "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"product not found\",\"request_id\":\"6a2b798630494de4\"}}",
+    "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"product not found\",\"request_id\":\"ecc87faaf20e3a20\"}}"
+  ],
+  "504": [
+    "{\"error\":{\"code\":\"DEADLINE_EXCEEDED\",\"message\":\"timeout: context deadline exceeded\",\"request_id\":\"e0b90358014de1ff\"}}",
+    "{\"error\":{\"code\":\"DEADLINE_EXCEEDED\",\"message\":\"timeout: context deadline exceeded\",\"request_id\":\"fcc839d3caad319a\"}}",
+    "{\"error\":{\"code\":\"DEADLINE_EXCEEDED\",\"message\":\"context deadline exceeded\",\"request_id\":\"b40495100b8ec122\"}}",
+    "{\"error\":{\"code\":\"DEADLINE_EXCEEDED\",\"message\":\"timeout: context deadline exceeded\",\"request_id\":\"0151cd40d7a7e999\"}}",
+    "{\"error\":{\"code\":\"DEADLINE_EXCEEDED\",\"message\":\"timeout: context deadline exceeded\",\"request_id\":\"071efd250a7c72c9\"}}"
+  ]
+}

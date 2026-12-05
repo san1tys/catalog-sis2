@@ -1,0 +1,5 @@
+mode=hpa replicas_start=1 hpa=deploy/k8s/hpa/hpa.yaml (min 1, max 5) resources_patch=deploy/k8s/hpa/api-resources-patch.yaml
+stages=200/25@45s,800/100@90s,1600/200@90s warmup=10s timeout=2.5s seed=1 max_inflight=2000 close_idle_every=10s
+hot_ids=1000 hot_percent=90 hot_seed=42 max_id=1030927 hidden_percent=3 cache_ttl=60s
+cooldown=5s idle_before=5s tail_after=90s sample_every=2s
+target=Service catalog-api:8080 (loadgen в pod catalog-toolbox), Redis cache-aside on (инвалидация в запросе записи + consumer), outbox → relay (1) → Kafka KRaft (1 узел) → cache-invalidator (1)

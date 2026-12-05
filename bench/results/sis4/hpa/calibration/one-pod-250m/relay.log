@@ -1,0 +1,16 @@
+2026/12/05 14:06:14 relay: outbox → Kafka kafka:9092 топик catalog.product-events; батч 200, poll 100ms, publish-timeout 5s, retention 24h0m0s
+relay-stats: {"outbox_oldest_ms":78,"outbox_pending":2,"relay":{"published":46,"batches":18,"publish_errors":0,"db_errors":0,"cleaned":0,"last_delay_ms":36,"max_delay_ms":43}}
+relay-stats: {"outbox_oldest_ms":0,"outbox_pending":0,"relay":{"published":298,"batches":112,"publish_errors":0,"db_errors":0,"cleaned":0,"last_delay_ms":14,"max_delay_ms":119}}
+relay-stats: {"outbox_oldest_ms":0,"outbox_pending":0,"relay":{"published":548,"batches":207,"publish_errors":0,"db_errors":0,"cleaned":0,"last_delay_ms":16,"max_delay_ms":119}}
+relay-stats: {"outbox_oldest_ms":0,"outbox_pending":0,"relay":{"published":798,"batches":301,"publish_errors":0,"db_errors":0,"cleaned":0,"last_delay_ms":22,"max_delay_ms":125}}
+relay-stats: {"outbox_oldest_ms":38,"outbox_pending":2,"relay":{"published":1094,"batches":396,"publish_errors":0,"db_errors":0,"cleaned":0,"last_delay_ms":12,"max_delay_ms":125}}
+relay-stats: {"outbox_oldest_ms":10,"outbox_pending":1,"relay":{"published":1591,"batches":490,"publish_errors":0,"db_errors":0,"cleaned":0,"last_delay_ms":13,"max_delay_ms":125}}
+relay-stats: {"outbox_oldest_ms":59,"outbox_pending":3,"relay":{"published":2093,"batches":585,"publish_errors":0,"db_errors":0,"cleaned":0,"last_delay_ms":17,"max_delay_ms":125}}
+relay-stats: {"outbox_oldest_ms":88,"outbox_pending":9,"relay":{"published":2683,"batches":678,"publish_errors":0,"db_errors":0,"cleaned":0,"last_delay_ms":5,"max_delay_ms":177}}
+relay-stats: {"outbox_oldest_ms":68,"outbox_pending":7,"relay":{"published":3685,"batches":772,"publish_errors":0,"db_errors":0,"cleaned":0,"last_delay_ms":8,"max_delay_ms":177}}
+relay-stats: {"outbox_oldest_ms":65,"outbox_pending":7,"relay":{"published":4685,"batches":862,"publish_errors":0,"db_errors":0,"cleaned":0,"last_delay_ms":7,"max_delay_ms":362}}
+relay-stats: {"outbox_oldest_ms":0,"outbox_pending":0,"relay":{"published":5785,"batches":956,"publish_errors":0,"db_errors":0,"cleaned":0,"last_delay_ms":20,"max_delay_ms":362}}
+relay-stats: {"outbox_oldest_ms":0,"outbox_pending":0,"relay":{"published":6185,"batches":996,"publish_errors":0,"db_errors":0,"cleaned":0,"last_delay_ms":191,"max_delay_ms":362}}
+relay-stats: {"outbox_oldest_ms":0,"outbox_pending":0,"relay":{"published":6217,"batches":1006,"publish_errors":0,"db_errors":0,"cleaned":0,"last_delay_ms":722,"max_delay_ms":810}}
+relay-stats: {"outbox_oldest_ms":0,"outbox_pending":0,"relay":{"published":6248,"batches":1018,"publish_errors":0,"db_errors":0,"cleaned":0,"last_delay_ms":49,"max_delay_ms":1101}}
+relay-stats: {"outbox_oldest_ms":0,"outbox_pending":0,"relay":{"published":6251,"batches":1019,"publish_errors":0,"db_errors":0,"cleaned":0,"last_delay_ms":129,"max_delay_ms":1101}}

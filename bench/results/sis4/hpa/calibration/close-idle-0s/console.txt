@@ -1,0 +1,49 @@
+== 2026-12-05T15:32:16Z HPA-серия, режим fixed-5: replicas=5, stages=1200/150@60s,1600/200@60s, warmup=15s
+== 1. подготовка: HPA удалён, API и relay scale 0, ресурсы (deploy/k8s/hpa/api-resources-patch.yaml) и кэш, свежая catalog
+== 2. рестарт PostgreSQL и остывание 10s
+== 3. API: 5 pod, relay 1
+   [15:33:07] api_ready
+== 4. сэмплеры
+== 5. нагрузка: 1200/150@60s,1600/200@60s
+loadgen -http-addr catalog-api:8080 -stages 1200/150@60s,1600/200@60s -max-inflight 2000 -warmup 15s -timeout 2.5s -seed 1 -max-id 1030927 -hidden-percent 3 -repeat 1 -out /tmp/out -hot-ids 1000 -hot-percent 90 -hot-seed 42 -close-idle-every 0s
+   [15:33:20] load_start
+   [15:35:37] load_end
+stage 1 [    0..   60 s] target read 1200/s write 150/s → ok read 1200.0/s write 150.0/s dropped=0 | READS err=3 p95=8.25 p99=47.91 ms | WRITES err=0 p95=19.11 p99=90.73 ms
+stage 2 [   60..  120 s] target read 1600/s write 200/s → ok read 1591.1/s write 199.7/s dropped=542 | READS err=533 p95=320.23 p99=1486.42 ms | WRITES err=17 p95=477.87 p99=1431.77 ms
+== 6. наблюдение после нагрузки 15s
+   [15:35:52] tail_end
+== 7. итоговые снимки
+ total | pending | max_attempts | avg_publish_delay_s | max_publish_delay_s 
+-------+---------+--------------+---------------------+---------------------
+ 23233 |       0 |            1 |               0.063 |               1.555
+(1 row)
+
+# close-idle-0s: ступени (сгенерировано bench/sis4/hpa-stats.py)
+
+| Ступень | Задано чт/зап, /с | Успешно чт/зап, /с | Доля успешных чтений | Чтения p50/p95/p99, мс | Записи p95/p99, мс | Ошибки: 5xx / таймаут / transport / dropped / 404 | Pod ready (min–max) | Смен Ready / доля замеров без Ready | HPA CPU %, ср/max |
+|---|---|---|---:|---|---|---|---|---|---|
+| 1 | 1200 / 150 | 1200.0 / 150.0 | 100.00 % | 1.16 / 8.25 / 47.91 | 19.11 / 90.73 | 0 / 0 / 0 / 0 / 3 | 5–5 | 0 / 0 % |  /  |
+| 2 | 1600 / 200 | 1591.1 / 199.7 | 99.44 % | 1.86 / 323.34 / 1488.41 | 480.56 / 1432.07 | 0 / 0 / 0 / 542 / 8 | 5–5 | 0 / 0 % |  /  |
+
+CPU, ядра (среднее по ступени; max — пиковый интервал 2 с):
+
+| Ступень | API всего (max) | API на pod | Троттлинг API, мс/с | Узел (max) | PG (max) | Redis | Kafka | relay | consumer | loadgen | прочее | load1 хоста ср/max |
+|---|---|---:|---:|---|---|---:|---:|---:|---:|---:|---:|---|
+| 1 | 0.38 (0.58) | 0.08 | 54 | 1.42 (2.89) | 0.42 (1.07) | 0.06 | 0.06 | 0.01 | 0.01 | 0.23 | 0.12 | 5.1 / 5.6 |
+| 2 | 0.61 (1.17) | 0.12 | 559 | 2.69 (5.91) | 0.94 (2.19) | 0.07 | 0.09 | 0.02 | 0.02 | 0.40 | 0.25 | 6.2 / 7.9 |
+
+PostgreSQL, outbox, Kafka:
+
+| Ступень | xact/с | blks hit ratio | blks read/с | Соединений ср (max) | Active ср (max) | Active без ожидания ср | Ожидания (среднее число active по типу) | Outbox max / конец | Lag max / конец |
+|---|---:|---:|---:|---|---|---:|---|---|---|
+| 1 | 688 | 0.9868 | 956.0 | 82.5 (83) | 0.2 (1) | 0.1 | Client:ClientRead=0.20 | 16 / 4 | 16 / 0 |
+| 2 | 1085 | 0.9883 | 1230.7 | 83.0 (84) | 2.4 (18) | 0.6 | Client:ClientRead=1.07;LWLock:WALWrite=0.40;IO:DataFileRead=0.17;IO:WALSync=0.13 | 48 / 9 | 31 / 0 |
+
+Изменения числа pod — spec Deployment и desired/current HPA (t — секунды от начала окна измерения; отрицательные — прогрев и подготовка; все изменения, включая флапы Ready, — scale-events.csv):
+
+| t, с | Deployment spec | Ready | HPA desired | HPA current | HPA CPU % |
+|---:|---:|---:|---:|---:|---:|
+| -25.2 | 5 | 5 |  |  |  |
+
+ALL_DONE
+== восстановление: HPA удалён, ресурсы API как в deploy/k8s/deployment.yaml, без env кэша, replicas=2, relay 1

@@ -1,0 +1,21 @@
+[
+  {
+    "name": "catalog-api-86f4cdd9f8-8x6fs",
+    "created": "2026-12-05T14:17:59Z",
+    "start": "2026-12-05T14:17:59Z",
+    "ready_since": "2026-12-05T14:32:23Z",
+    "image": "docker.io/library/catalog-api:sis4",
+    "image_id": "sha256:444ea9ee5567c149a3f707b34834b2eaee4f2e9bf76b095f2b60fd2d83b02b44",
+    "restarts": 0,
+    "resources": {
+      "limits": {
+        "cpu": "250m",
+        "memory": "256Mi"
+      },
+      "requests": {
+        "cpu": "250m",
+        "memory": "64Mi"
+      }
+    }
+  }
+]

@@ -1,0 +1,2 @@
+t_s,ts_ms,deploy_spec,pods_ready,hpa_desired,hpa_current,hpa_cpu_util,api_pods
+-15.2,1796479282172,1,1,,,,mwf7b
