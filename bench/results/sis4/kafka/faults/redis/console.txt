@@ -1,0 +1,115 @@
+== 2026-12-05T12:24:24Z отказ redis под нагрузкой: read_rate=400 write_rate=50 warmup=15s duration=240s, отказ на 60..150 с окна измерения
+== 1. свежая копия catalog, migrate, API 2 pod с кэшем
+индексы S1 применены за 2.657s
+таблица product_outbox (outbox SIS #4) готова за 8ms
+pod catalog-api-64f788bb89-j27rw: 2026/12/05 12:24:43 cache: включён, Redis redis:6379, TTL 1m0s, таймаут 50ms, bypass 1s, ключи catalog:v2:product:{id} (версионированные, tombstone), инвалидация: в запросе записи и consumer событий; 
+pod catalog-api-64f788bb89-mmxld: 2026/12/05 12:24:43 cache: включён, Redis redis:6379, TTL 1m0s, таймаут 50ms, bypass 1s, ключи catalog:v2:product:{id} (версионированные, tombstone), инвалидация: в запросе записи и consumer событий; 
+== 2. сэмплеры
+== 3. нагрузка и отказ redis
+loadgen -http-addr catalog-api:8080 -read-rate 400 -max-inflight 2000 -write-rate 50 -warmup 15s -duration 240s -timeout 2.5s -seed 1 -max-id 1030927 -hidden-percent 3 -repeat 1 -out /tmp/out -hot-ids 1000 -hot-percent 90 -hot-seed 42
+   [12:24:53] load_start
+   [12:26:08] fault_start
+   [12:26:10] fault_down
+   [12:27:40] recover_start
+   [12:27:41] recovered_ready
+   [12:29:09] load_end
+== 4. ожидание разбора очереди outbox и lag (не дольше 300s)
+   [12:29:10] drained_idle
+== 5. логи и сводки
+catalog-api-64f788bb89-j27rw: cache-stats: {"hits":10188,"misses":2044,"tombstone_misses":1,"bypass":2215,"errors":113,"decode_errors":0,"bypass_entered":3,"sets":2040,"set_errors":0,"set_skipped_stale":0,"invalidations":638,"invalidations_noop":0,"invalidation_errors":97,"hit_rate":0.7051983110680418,"pg_reads":4259}
+catalog-api-64f788bb89-mmxld: cache-stats: {"hits":24550,"misses":6136,"tombstone_misses":1,"bypass":24843,"errors":1425,"decode_errors":0,"bypass_entered":4,"sets":6131,"set_errors":0,"set_skipped_stale":0,"invalidations":1633,"invalidations_noop":0,"invalidation_errors":1317,"hit_rate":0.44211132921536495,"pg_reads":30979}
+
+GROUP                     TOPIC                  PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                         HOST            CLIENT-ID
+catalog-cache-invalidator catalog.product-events 0          11786           11786           0               catalog-events-8542c433-cb49-44e6-b83d-372d4d65df88 /10.244.0.2     catalog-events
+catalog-cache-invalidator catalog.product-events 1          11137           11137           0               catalog-events-8542c433-cb49-44e6-b83d-372d4d65df88 /10.244.0.2     catalog-events
+catalog-cache-invalidator catalog.product-events 2          11289           11289           0               catalog-events-8542c433-cb49-44e6-b83d-372d4d65df88 /10.244.0.2     catalog-events
+ total | pending | max_attempts | retried_rows | avg_publish_delay_s | max_publish_delay_s 
+-------+---------+--------------+--------------+---------------------+---------------------
+ 12751 |       0 |            1 |            0 |               0.055 |               0.347
+(1 row)
+
+   event_type    | count 
+-----------------+-------
+ product.created |  8999
+ product.hidden  |   644
+ product.updated |  3108
+(3 rows)
+
+ last_error_sample | count 
+-------------------+-------
+(0 rows)
+
+repeat 1 get        n=67271  err=4    rps=  280.3 p50=    1.45 p95=    3.17 p99=   15.09 ms cache hit=33437 miss=6971 bypass=26863 hit_rate=0.4970
+repeat 1 search     n=23928  err=0    rps=   99.7 p50=    1.97 p95=    4.79 p99=   20.42 ms
+repeat 1 categories n=4801   err=0    rps=   20.0 p50=    1.48 p95=    3.20 p99=   14.50 ms
+repeat 1 create     n=8450   err=0    rps=   35.2 p50=    2.13 p95=    6.68 p99=   20.80 ms
+repeat 1 update     n=2943   err=0    rps=   12.3 p50=    1.95 p95=   12.92 p99=   53.05 ms
+repeat 1 hide       n=608    err=0    rps=    2.5 p50=    1.66 p95=   16.42 p99=   53.12 ms
+repeat 1 READS      n=96000  err=4    rps=  400.0 p50=    1.58 p95=    3.70 p99=   16.07 ms
+repeat 1 WRITES     n=12001  err=0    rps=   50.0 p50=    2.06 p95=    7.72 p99=   51.83 ms
+repeat 1 ALL        n=108001 err=4    rps=  450.0 p50=    1.64 p95=    4.13 p99=   19.15 ms
+Отказ: redis; окно измерения 240 с; события (с от начала окна): load_start=-15.2, fault_start=59.9, fault_down=61.1, recover_start=151.1, recovered_ready=152.5, load_end=240.2, drained_idle=241.9
+
+| Фаза | Операция | Запросов | Ошибок | Доля ошибок | Типы ошибок | RPS | p50 мс | p95 мс | p99 мс | max мс |
+|---|---|---:|---:|---:|---|---:|---:|---:|---:|---:|
+| до отказа (0–60 с) | get | 16838 | 0 | 0.00% | — | 281.2 | 1.44 | 3.21 | 13.61 | 96.8 |
+| до отказа (0–60 с) | search | 5911 | 0 | 0.00% | — | 98.7 | 1.94 | 4.46 | 15.41 | 122.5 |
+| до отказа (0–60 с) | categories | 1206 | 0 | 0.00% | — | 20.1 | 1.46 | 3.19 | 15.76 | 66.7 |
+| до отказа (0–60 с) | READS | 23955 | 0 | 0.00% | — | 400.0 | 1.56 | 3.62 | 14.70 | 122.5 |
+| до отказа (0–60 с) | create | 2123 | 0 | 0.00% | — | 35.5 | 2.17 | 6.73 | 24.21 | 101.8 |
+| до отказа (0–60 с) | update | 708 | 0 | 0.00% | — | 11.8 | 2.01 | 5.76 | 12.09 | 74.8 |
+| до отказа (0–60 с) | hide | 164 | 0 | 0.00% | — | 2.7 | 1.74 | 7.01 | 22.72 | 60.5 |
+| до отказа (0–60 с) | WRITES | 2995 | 0 | 0.00% | — | 50.0 | 2.10 | 6.48 | 20.50 | 101.8 |
+| во время отказа (60–152 с) | get | 25956 | 2 | 0.01% | http_404: 2 | 280.4 | 1.42 | 2.76 | 9.72 | 225.1 |
+| во время отказа (60–152 с) | search | 9225 | 0 | 0.00% | — | 99.6 | 1.97 | 4.07 | 12.42 | 235.7 |
+| во время отказа (60–152 с) | categories | 1852 | 0 | 0.00% | — | 20.0 | 1.50 | 2.76 | 9.39 | 133.7 |
+| во время отказа (60–152 с) | READS | 37033 | 2 | 0.01% | http_404: 2 | 400.0 | 1.58 | 3.30 | 10.29 | 235.7 |
+| во время отказа (60–152 с) | create | 3216 | 0 | 0.00% | — | 34.7 | 2.15 | 5.71 | 16.62 | 109.3 |
+| во время отказа (60–152 с) | update | 1191 | 0 | 0.00% | — | 12.9 | 1.98 | 52.14 | 53.98 | 88.5 |
+| во время отказа (60–152 с) | hide | 222 | 0 | 0.00% | — | 2.4 | 1.65 | 52.70 | 53.83 | 54.1 |
+| во время отказа (60–152 с) | WRITES | 4629 | 0 | 0.00% | — | 50.0 | 2.09 | 9.15 | 52.90 | 109.3 |
+| после восстановления (152–240 с) | get | 24477 | 2 | 0.01% | http_404: 2 | 279.6 | 1.49 | 3.87 | 22.94 | 265.6 |
+| после восстановления (152–240 с) | search | 8792 | 0 | 0.00% | — | 100.4 | 1.98 | 6.34 | 33.14 | 243.9 |
+| после восстановления (152–240 с) | categories | 1743 | 0 | 0.00% | — | 19.9 | 1.47 | 4.22 | 19.84 | 147.6 |
+| после восстановления (152–240 с) | READS | 35012 | 2 | 0.01% | http_404: 2 | 400.0 | 1.60 | 4.53 | 25.04 | 265.6 |
+| после восстановления (152–240 с) | create | 3111 | 0 | 0.00% | — | 35.5 | 2.07 | 8.29 | 24.22 | 291.0 |
+| после восстановления (152–240 с) | update | 1044 | 0 | 0.00% | — | 11.9 | 1.89 | 7.00 | 22.06 | 158.2 |
+| после восстановления (152–240 с) | hide | 222 | 0 | 0.00% | — | 2.5 | 1.61 | 5.31 | 16.42 | 27.2 |
+| после восстановления (152–240 с) | WRITES | 4377 | 0 | 0.00% | — | 50.0 | 2.00 | 7.69 | 23.91 | 291.0 |
+
+X-Cache ответов GET карточки по фазам: до отказа: hit=14272, miss=2566; во время отказа: bypass=25861, hit=73, miss=22; после восстановления: bypass=1002, hit=19092, miss=4383
+
+| Очередь outbox | Значение |
+|---|---:|
+| неопубликованных строк до отказа, max | 6 |
+| пик неопубликованных строк | 9 |
+| момент пика, с от начала окна | 64.0 |
+| возраст старейшей неопубликованной строки, max, с | 0.2 |
+| неопубликованных в момент recovered_ready | 3 |
+| пик после recovered_ready | 6 |
+| через, с после recovered_ready | 66.5 |
+| разбор до уровня «до отказа» (после пика), с от recovered_ready | 66.5 |
+| до нуля неопубликованных (после пика), с от recovered_ready | 74.5 |
+| скорость разбора от пика, строк/с | — |
+| max attempts строки | 1 |
+| строк outbox в конце | 12751 |
+| неопубликованных в конце | 0 |
+
+| Lag consumer group | Значение |
+|---|---:|
+| lag до отказа, max | 6.0 |
+| пик lag (успешные замеры) | 4686.0 |
+| момент пика, с от начала окна | 153.9 |
+| замеров с ошибкой (Kafka недоступна) | 0 |
+| первый успешный замер после recovered_ready, с | 0.5 |
+| lag в этом замере | 4639.0 |
+| пик lag после recovered_ready | 4686.0 |
+| через, с после recovered_ready | 1.5 |
+| lag до уровня «до отказа» (после пика), с от recovered_ready | 2.5 |
+| lag до нуля (после пика), с от recovered_ready | 2.5 |
+
+relay: published=12751, publish_errors=0, db_errors=0, max_delay_ms=156, unavailable_samples=0
+consumer: events=12751, invalidations=3752, redis_errors=30, poll_errors=0, commit_errors=0, max_delay_ms=102746, unavailable_samples=0
+
+ALL_DONE
+== восстановление: Kafka и Redis — 1 реплика, relay — 1, API без переменных кэша, replicas=2

@@ -1,0 +1,5 @@
+date_utc=2026-12-05T12:36:16Z fill_delay=0s readers_per_pod=8 count=8 rounds=25 ids=300001-300200 cache_ttl=60s
+api_pods=catalog-api-66dc954758-n5dhs catalog-api-66dc954758-rlzqc targets=10.244.0.51:8080,10.244.0.52:8080
+outbox-relay=["relay","-brokers=kafka:9092","-topic=catalog.product-events","-batch=200","-poll=100ms","-publish-timeout=5s","-backoff-max=5s","-retention=24h","-pg-max-conns=4","-http-addr=:8081","-stats-every=10s"]
+cache-invalidator=["consume","-brokers=kafka:9092","-topic=catalog.product-events","-group=catalog-cache-invalidator","-redis-addr=redis:6379","-redis-timeout=200ms","-max-poll=500","-http-addr=:8081","-stats-every=10s"]
+kafka=docker.io/apache/kafka:4.3.1 api_image=sha256:444ea9ee5567c149a3f707b34834b2eaee4f2e9bf76b095f2b60fd2d83b02b44

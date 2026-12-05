@@ -1,0 +1,257 @@
+{
+  "audit_every": "2ms",
+  "duration_s": 5.67482042,
+  "final": [
+    {
+      "id": 300001,
+      "ok": true,
+      "status": 200,
+      "target": "10.244.0.57:8080",
+      "version": 51,
+      "want": 51,
+      "x_cache": "hit"
+    },
+    {
+      "id": 300001,
+      "ok": true,
+      "status": 200,
+      "target": "10.244.0.56:8080",
+      "version": 51,
+      "want": 51,
+      "x_cache": "hit"
+    },
+    {
+      "id": 300001,
+      "ok": true,
+      "redis_kind": "c",
+      "redis_version": 51,
+      "want": 51
+    },
+    {
+      "id": 300002,
+      "ok": true,
+      "status": 200,
+      "target": "10.244.0.57:8080",
+      "version": 51,
+      "want": 51,
+      "x_cache": "hit"
+    },
+    {
+      "id": 300002,
+      "ok": true,
+      "status": 200,
+      "target": "10.244.0.56:8080",
+      "version": 51,
+      "want": 51,
+      "x_cache": "hit"
+    },
+    {
+      "id": 300002,
+      "ok": true,
+      "redis_kind": "c",
+      "redis_version": 51,
+      "want": 51
+    },
+    {
+      "id": 300003,
+      "ok": true,
+      "status": 200,
+      "target": "10.244.0.57:8080",
+      "version": 51,
+      "want": 51,
+      "x_cache": "hit"
+    },
+    {
+      "id": 300003,
+      "ok": true,
+      "status": 200,
+      "target": "10.244.0.56:8080",
+      "version": 51,
+      "want": 51,
+      "x_cache": "hit"
+    },
+    {
+      "id": 300003,
+      "ok": true,
+      "redis_kind": "c",
+      "redis_version": 51,
+      "want": 51
+    },
+    {
+      "id": 300004,
+      "ok": true,
+      "status": 200,
+      "target": "10.244.0.57:8080",
+      "version": 51,
+      "want": 51,
+      "x_cache": "hit"
+    },
+    {
+      "id": 300004,
+      "ok": true,
+      "status": 200,
+      "target": "10.244.0.56:8080",
+      "version": 51,
+      "want": 51,
+      "x_cache": "hit"
+    },
+    {
+      "id": 300004,
+      "ok": true,
+      "redis_kind": "c",
+      "redis_version": 51,
+      "want": 51
+    },
+    {
+      "id": 300005,
+      "ok": true,
+      "status": 200,
+      "target": "10.244.0.57:8080",
+      "version": 51,
+      "want": 51,
+      "x_cache": "hit"
+    },
+    {
+      "id": 300005,
+      "ok": true,
+      "status": 200,
+      "target": "10.244.0.56:8080",
+      "version": 51,
+      "want": 51,
+      "x_cache": "hit"
+    },
+    {
+      "id": 300005,
+      "ok": true,
+      "redis_kind": "c",
+      "redis_version": 51,
+      "want": 51
+    },
+    {
+      "id": 300006,
+      "ok": true,
+      "status": 200,
+      "target": "10.244.0.57:8080",
+      "version": 51,
+      "want": 51,
+      "x_cache": "hit"
+    },
+    {
+      "id": 300006,
+      "ok": true,
+      "status": 200,
+      "target": "10.244.0.56:8080",
+      "version": 51,
+      "want": 51,
+      "x_cache": "hit"
+    },
+    {
+      "id": 300006,
+      "ok": true,
+      "redis_kind": "c",
+      "redis_version": 51,
+      "want": 51
+    },
+    {
+      "id": 300007,
+      "ok": true,
+      "status": 200,
+      "target": "10.244.0.57:8080",
+      "version": 51,
+      "want": 51,
+      "x_cache": "hit"
+    },
+    {
+      "id": 300007,
+      "ok": true,
+      "status": 200,
+      "target": "10.244.0.56:8080",
+      "version": 51,
+      "want": 51,
+      "x_cache": "hit"
+    },
+    {
+      "id": 300007,
+      "ok": true,
+      "redis_kind": "c",
+      "redis_version": 51,
+      "want": 51
+    },
+    {
+      "id": 300008,
+      "ok": true,
+      "status": 200,
+      "target": "10.244.0.57:8080",
+      "version": 51,
+      "want": 51,
+      "x_cache": "hit"
+    },
+    {
+      "id": 300008,
+      "ok": true,
+      "status": 200,
+      "target": "10.244.0.56:8080",
+      "version": 51,
+      "want": 51,
+      "x_cache": "hit"
+    },
+    {
+      "id": 300008,
+      "ok": true,
+      "redis_kind": "c",
+      "redis_version": 51,
+      "want": 51
+    }
+  ],
+  "ids": [
+    300001,
+    300002,
+    300003,
+    300004,
+    300005,
+    300006,
+    300007,
+    300008
+  ],
+  "invalidation_delay_ms": {
+    "max": 77.945,
+    "p50": 69.537,
+    "p95": 74.882,
+    "p99": 76.993
+  },
+  "per_target": {
+    "10.244.0.56:8080": {
+      "bypass": 0,
+      "errors": 0,
+      "hit": 26776,
+      "miss": 120,
+      "reads": 26896,
+      "stale_before_invalidation": 154
+    },
+    "10.244.0.57:8080": {
+      "bypass": 0,
+      "errors": 0,
+      "hit": 27125,
+      "miss": 122,
+      "reads": 27247,
+      "stale_before_invalidation": 188
+    }
+  },
+  "read_errors": 0,
+  "readers_per_target": 8,
+  "reads_total": 54143,
+  "redis_audits": 2589,
+  "result": "PASS",
+  "rounds_per_id": 25,
+  "stale_before_invalidation_total": 342,
+  "targets": [
+    "10.244.0.57:8080",
+    "10.244.0.56:8080"
+  ],
+  "updates": 200,
+  "violations": {
+    "final_mismatch": 0,
+    "stale_in_cache": 0,
+    "stale_read_after_invalidation": 0
+  }
+}

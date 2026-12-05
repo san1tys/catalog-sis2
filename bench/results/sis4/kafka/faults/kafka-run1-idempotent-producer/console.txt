@@ -1,0 +1,114 @@
+== 2026-12-05T12:19:26Z отказ kafka под нагрузкой: read_rate=400 write_rate=50 warmup=15s duration=240s, отказ на 60..150 с окна измерения
+== 1. свежая копия catalog, migrate, API 2 pod с кэшем
+индексы S1 применены за 2.506s
+таблица product_outbox (outbox SIS #4) готова за 28ms
+pod catalog-api-64f788bb89-pb9sw: 2026/12/05 12:19:47 cache: включён, Redis redis:6379, TTL 1m0s, таймаут 50ms, bypass 1s, ключи catalog:v2:product:{id} (версионированные, tombstone), инвалидация: в запросе записи и consumer событий; 
+pod catalog-api-64f788bb89-rpf55: 2026/12/05 12:19:47 cache: включён, Redis redis:6379, TTL 1m0s, таймаут 50ms, bypass 1s, ключи catalog:v2:product:{id} (версионированные, tombstone), инвалидация: в запросе записи и consumer событий; 
+== 2. сэмплеры
+== 3. нагрузка и отказ kafka
+loadgen -http-addr catalog-api:8080 -read-rate 400 -max-inflight 2000 -write-rate 50 -warmup 15s -duration 240s -timeout 2.5s -seed 1 -max-id 1030927 -hidden-percent 3 -repeat 1 -out /tmp/out -hot-ids 1000 -hot-percent 90 -hot-seed 42
+   [12:19:56] load_start
+   [12:21:11] fault_start
+   [12:21:13] fault_down
+   [12:22:43] recover_start
+   [12:22:48] recovered_ready
+   [12:24:11] load_end
+E1205 17:24:12.395928   40674 websocket.go:296] Unknown stream id 1, discarding message
+== 4. ожидание разбора очереди outbox и lag (не дольше 300s)
+   [12:24:13] drained_idle
+== 5. логи и сводки
+catalog-api-64f788bb89-pb9sw: cache-stats: {"hits":22586,"misses":4533,"tombstone_misses":2,"bypass":381,"errors":8,"decode_errors":0,"bypass_entered":2,"sets":4529,"set_errors":0,"set_skipped_stale":0,"invalidations":1443,"invalidations_noop":0,"invalidation_errors":0,"hit_rate":0.8213090909090909,"pg_reads":4914}
+catalog-api-64f788bb89-rpf55: cache-stats: {"hits":35848,"misses":6569,"tombstone_misses":2,"bypass":247,"errors":6,"decode_errors":0,"bypass_entered":1,"sets":6566,"set_errors":0,"set_skipped_stale":0,"invalidations":2252,"invalidations_noop":1,"invalidation_errors":0,"hit_rate":0.8402400150009376,"pg_reads":6816}
+
+GROUP                     TOPIC                  PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                         HOST            CLIENT-ID
+catalog-cache-invalidator catalog.product-events 0          7489            7489            0               catalog-events-8542c433-cb49-44e6-b83d-372d4d65df88 /10.244.0.2     catalog-events
+catalog-cache-invalidator catalog.product-events 1          6937            6937            0               catalog-events-8542c433-cb49-44e6-b83d-372d4d65df88 /10.244.0.2     catalog-events
+catalog-cache-invalidator catalog.product-events 2          7035            7035            0               catalog-events-8542c433-cb49-44e6-b83d-372d4d65df88 /10.244.0.2     catalog-events
+ total | pending | max_attempts | retried_rows | avg_publish_delay_s | max_publish_delay_s 
+-------+---------+--------------+--------------+---------------------+---------------------
+ 12751 |       0 |            1 |            0 |              20.148 |             101.204
+(1 row)
+
+   event_type    | count 
+-----------------+-------
+ product.created |  8999
+ product.hidden  |   644
+ product.updated |  3108
+(3 rows)
+
+ last_error_sample | count 
+-------------------+-------
+(0 rows)
+
+repeat 1 get        n=67271  err=4    rps=  280.3 p50=    1.49 p95=    3.44 p99=   20.95 ms cache hit=56615 miss=10028 bypass=628 hit_rate=0.8416
+repeat 1 search     n=23928  err=0    rps=   99.7 p50=    2.01 p95=    4.87 p99=   25.25 ms
+repeat 1 categories n=4801   err=0    rps=   20.0 p50=    1.51 p95=    3.50 p99=   21.18 ms
+repeat 1 create     n=8450   err=0    rps=   35.2 p50=    2.20 p95=    6.90 p99=   20.11 ms
+repeat 1 update     n=2943   err=0    rps=   12.3 p50=    2.01 p95=    6.74 p99=   23.00 ms
+repeat 1 hide       n=608    err=0    rps=    2.5 p50=    1.75 p95=    5.81 p99=   26.98 ms
+repeat 1 READS      n=96000  err=4    rps=  400.0 p50=    1.62 p95=    3.96 p99=   21.81 ms
+repeat 1 WRITES     n=12001  err=0    rps=   50.0 p50=    2.13 p95=    6.78 p99=   20.98 ms
+repeat 1 ALL        n=108001 err=4    rps=  450.0 p50=    1.68 p95=    4.36 p99=   21.78 ms
+Отказ: kafka; окно измерения 240 с; события (с от начала окна): load_start=-15.1, fault_start=59.9, fault_down=62.0, recover_start=152.0, recovered_ready=156.9, load_end=240.2, drained_idle=241.9
+
+| Фаза | Операция | Запросов | Ошибок | Доля ошибок | Типы ошибок | RPS | p50 мс | p95 мс | p99 мс | max мс |
+|---|---|---:|---:|---:|---|---:|---:|---:|---:|---:|
+| до отказа (0–60 с) | get | 16860 | 0 | 0.00% | — | 281.2 | 1.44 | 3.06 | 16.44 | 205.5 |
+| до отказа (0–60 с) | search | 5913 | 0 | 0.00% | — | 98.6 | 1.92 | 4.02 | 23.30 | 173.4 |
+| до отказа (0–60 с) | categories | 1207 | 0 | 0.00% | — | 20.1 | 1.50 | 2.86 | 22.21 | 128.3 |
+| до отказа (0–60 с) | READS | 23980 | 0 | 0.00% | — | 400.0 | 1.57 | 3.39 | 18.07 | 205.5 |
+| до отказа (0–60 с) | create | 2124 | 0 | 0.00% | — | 35.4 | 2.23 | 5.92 | 17.90 | 108.4 |
+| до отказа (0–60 с) | update | 710 | 0 | 0.00% | — | 11.8 | 1.95 | 5.50 | 23.74 | 144.0 |
+| до отказа (0–60 с) | hide | 164 | 0 | 0.00% | — | 2.7 | 1.68 | 4.35 | 23.24 | 55.7 |
+| до отказа (0–60 с) | WRITES | 2998 | 0 | 0.00% | — | 50.0 | 2.13 | 5.79 | 19.80 | 144.0 |
+| во время отказа (60–157 с) | get | 27154 | 2 | 0.01% | http_404: 2 | 280.2 | 1.51 | 3.50 | 24.62 | 275.7 |
+| во время отказа (60–157 с) | search | 9684 | 0 | 0.00% | — | 99.9 | 2.04 | 5.32 | 27.79 | 302.7 |
+| во время отказа (60–157 с) | categories | 1930 | 0 | 0.00% | — | 19.9 | 1.56 | 4.23 | 27.70 | 238.9 |
+| во время отказа (60–157 с) | READS | 38768 | 2 | 0.01% | http_404: 2 | 400.0 | 1.64 | 4.14 | 26.07 | 302.7 |
+| во время отказа (60–157 с) | create | 3363 | 0 | 0.00% | — | 34.7 | 2.29 | 7.61 | 20.05 | 111.2 |
+| во время отказа (60–157 с) | update | 1248 | 0 | 0.00% | — | 12.9 | 2.13 | 6.30 | 17.96 | 249.1 |
+| во время отказа (60–157 с) | hide | 235 | 0 | 0.00% | — | 2.4 | 1.96 | 6.95 | 28.78 | 58.8 |
+| во время отказа (60–157 с) | WRITES | 4846 | 0 | 0.00% | — | 50.0 | 2.24 | 7.11 | 20.31 | 249.1 |
+| после восстановления (157–240 с) | get | 23257 | 2 | 0.01% | http_404: 2 | 279.7 | 1.50 | 3.78 | 20.84 | 131.7 |
+| после восстановления (157–240 с) | search | 8331 | 0 | 0.00% | — | 100.2 | 2.05 | 5.03 | 22.18 | 111.9 |
+| после восстановления (157–240 с) | categories | 1664 | 0 | 0.00% | — | 20.0 | 1.46 | 3.46 | 18.66 | 53.2 |
+| после восстановления (157–240 с) | READS | 33252 | 2 | 0.01% | http_404: 2 | 400.0 | 1.63 | 4.21 | 20.95 | 131.7 |
+| после восстановления (157–240 с) | create | 2963 | 0 | 0.00% | — | 35.6 | 2.08 | 6.81 | 26.03 | 89.5 |
+| после восстановления (157–240 с) | update | 985 | 0 | 0.00% | — | 11.8 | 1.90 | 8.92 | 25.91 | 69.6 |
+| после восстановления (157–240 с) | hide | 209 | 0 | 0.00% | — | 2.5 | 1.69 | 5.57 | 11.65 | 107.4 |
+| после восстановления (157–240 с) | WRITES | 4157 | 0 | 0.00% | — | 50.0 | 2.02 | 7.08 | 25.91 | 107.4 |
+
+X-Cache ответов GET карточки по фазам: до отказа: bypass=288, hit=14040, miss=2532; во время отказа: bypass=340, hit=23005, miss=3809; после восстановления: hit=19570, miss=3687
+
+| Очередь outbox | Значение |
+|---|---:|
+| неопубликованных строк до отказа, max | 6 |
+| пик неопубликованных строк | 5038 |
+| момент пика, с от начала окна | 161.0 |
+| возраст старейшей неопубликованной строки, max, с | 100.7 |
+| неопубликованных в момент recovered_ready | 4834 |
+| разбор до уровня «до отказа», с от recovered_ready | 5.1 |
+| до нуля неопубликованных, с от recovered_ready | 58.1 |
+| скорость разбора, строк/с | 939.7 |
+| max attempts строки | 1 |
+| строк outbox в конце | 12751 |
+| неопубликованных в конце | 0 |
+
+| Lag consumer group | Значение |
+|---|---:|
+| lag до отказа, max | 0.0 |
+| пик lag (успешные замеры) | 5133.0 |
+| момент пика, с от начала окна | 163.0 |
+| замеров с ошибкой (Kafka недоступна) | 95 |
+| первый успешный замер после recovered_ready, с | 0.3 |
+| lag в этом замере | 0.0 |
+| lag до уровня «до отказа», с от recovered_ready | 0.3 |
+| lag до нуля, с от recovered_ready | 0.3 |
+
+Ошибка замера lag (пример): `unable to dial: dial tcp 10.96.227.182:9092: connect: connection refused`
+
+relay: published=12751, publish_errors=0, db_errors=0, max_delay_ms=101123, unavailable_samples=0
+consumer: events=12751, invalidations=3752, redis_errors=0, poll_errors=29, commit_errors=0, max_delay_ms=102746, unavailable_samples=0
+
+ALL_DONE
+== восстановление: Kafka и Redis — 1 реплика, relay — 1, API без переменных кэша, replicas=2

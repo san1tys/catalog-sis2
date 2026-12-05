@@ -1,0 +1,14 @@
+date_utc=2026-12-05T12:24:49Z
+kind=kind v0.27.0 go1.25.1 darwin/arm64
+node_cpu=8 node_mem=8127900Ki
+pod=catalog-api-64f788bb89-j27rw image=docker.io/library/catalog-api:sis4 sha256:e6f80b90c57d9640e9615765a8c0d9a523327a298b25587dbe46a346f97f2817 resources={"limits":{"memory":"256Mi"},"requests":{"cpu":"100m","memory":"64Mi"}}
+pod=catalog-api-64f788bb89-mmxld image=docker.io/library/catalog-api:sis4 sha256:e6f80b90c57d9640e9615765a8c0d9a523327a298b25587dbe46a346f97f2817 resources={"limits":{"memory":"256Mi"},"requests":{"cpu":"100m","memory":"64Mi"}}
+pod=postgres-0 image=docker.io/library/postgres:16 sha256:15316c337be9290eff799ec243b007491d7602901ffc16c0428ad018f8059935 resources={"requests":{"cpu":"250m","memory":"256Mi"}}
+pod=kafka-0 image=docker.io/apache/kafka:4.3.1 sha256:33241f6eae1f4e20cd5c01dd3e38656201f7eaca675664276a87e8f440fcbaa4 resources={"limits":{"memory":"1Gi"},"requests":{"cpu":"250m","memory":"768Mi"}}
+pod=cache-invalidator-6d5d4d4cc8-65f6h image=docker.io/library/catalog-api:sis4 sha256:e6f80b90c57d9640e9615765a8c0d9a523327a298b25587dbe46a346f97f2817 resources={"limits":{"memory":"128Mi"},"requests":{"cpu":"50m","memory":"32Mi"}}
+pod=outbox-relay-55c68b67-tcq8j image=docker.io/library/catalog-api:sis4 sha256:e6f80b90c57d9640e9615765a8c0d9a523327a298b25587dbe46a346f97f2817 resources={"limits":{"memory":"128Mi"},"requests":{"cpu":"50m","memory":"32Mi"}}
+pod=redis-87fd5c586-vr5dt image=docker.io/library/redis:7-alpine sha256:49898aa0365c1577275e77a57b9ffa8a6ebd9d13eb981610a679e64185eaf0f2 resources={"limits":{"memory":"256Mi"},"requests":{"cpu":"50m","memory":"64Mi"}}
+api_args=["-store=postgres","-pg-pool","-pg-max-conns=16","-http-addr=0.0.0.0:8080","-grpc-addr=0.0.0.0:50051","-cursor-key-file=/etc/catalog/cursor-key","-shutdown-delay=5s","-shutdown-timeout=10s","-ready-timeout=1s"]
+api_env=[{"name":"CATALOG_PG_DSN","value":"<secretKeyRef>"},{"name":"CATALOG_REDIS_ADDR","value":"redis:6379"},{"name":"CATALOG_CACHE_TTL","value":"60s"}]
+outbox-relay=["relay","-brokers=kafka:9092","-topic=catalog.product-events","-batch=200","-poll=100ms","-publish-timeout=5s","-backoff-max=5s","-retention=24h","-pg-max-conns=4","-http-addr=:8081","-stats-every=10s"]
+cache-invalidator=["consume","-brokers=kafka:9092","-topic=catalog.product-events","-group=catalog-cache-invalidator","-redis-addr=redis:6379","-redis-timeout=200ms","-max-poll=500","-http-addr=:8081","-stats-every=10s"]

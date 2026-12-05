@@ -1,0 +1,5 @@
+
+GROUP                     TOPIC                  PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                         HOST            CLIENT-ID
+catalog-cache-invalidator catalog.product-events 0          7489            7489            0               catalog-events-8542c433-cb49-44e6-b83d-372d4d65df88 /10.244.0.2     catalog-events
+catalog-cache-invalidator catalog.product-events 1          6937            6937            0               catalog-events-8542c433-cb49-44e6-b83d-372d4d65df88 /10.244.0.2     catalog-events
+catalog-cache-invalidator catalog.product-events 2          7035            7035            0               catalog-events-8542c433-cb49-44e6-b83d-372d4d65df88 /10.244.0.2     catalog-events

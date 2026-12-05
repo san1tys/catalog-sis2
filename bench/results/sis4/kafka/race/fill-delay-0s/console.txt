@@ -1,0 +1,20 @@
+== 2026-12-05T12:36:10Z race-check на kind-catalog-sis4/catalog-sis4: FILL_DELAY=0s READERS=8/pod COUNT=8 ROUNDS=25
+== 1. API: 2 pod, кэш включён, инвалидация только через Kafka
+pod catalog-api-66dc954758-n5dhs (10.244.0.51): 2026/12/05 12:36:11 cache: включён, Redis redis:6379, TTL 1m0s, таймаут 50ms, bypass 1s, ключи catalog:v2:product:{id} (версионированные, tombstone), инвалидация: только consumer событий (в запросе записи выключена); PING ok
+pod catalog-api-66dc954758-rlzqc (10.244.0.52): 2026/12/05 12:36:13 cache: включён, Redis redis:6379, TTL 1m0s, таймаут 50ms, bypass 1s, ключи catalog:v2:product:{id} (версионированные, tombstone), инвалидация: только consumer событий (в запросе записи выключена); PING ok
+== 2. race: 8 читателей на pod, 8 писателей × 25 PATCH
+race: 200 обновлений × 8 товаров, 109895 GET (ошибок 0) через 2 pod; задержка инвалидации p50=67.4 p95=80.8 max=122.8 мс
+race: устаревших ответов ДО обработки инвалидации (ожидаемое окно): 29787; нарушений: после инвалидации 0, в кэше 0, финал 0 → PASS
+== 3. счётчики (cache-stats печатается раз в 10 с — ждём свежую строку)
+catalog-api-66dc954758-n5dhs: cache-stats: {"hits":54930,"misses":211,"tombstone_misses":203,"bypass":0,"errors":0,"decode_errors":0,"bypass_entered":0,"sets":211,"set_errors":0,"set_skipped_stale":0,"invalidations":0,"invalidations_noop":0,"invalidation_errors":0,"hit_rate":0.9961734462559619,"pg_reads":211}
+catalog-api-66dc954758-rlzqc: cache-stats: {"hits":54633,"misses":225,"tombstone_misses":225,"bypass":0,"errors":0,"decode_errors":0,"bypass_entered":0,"sets":225,"set_errors":0,"set_skipped_stale":0,"invalidations":0,"invalidations_noop":0,"invalidation_errors":0,"hit_rate":0.9958985015859128,"pg_reads":225}
+outbox-relay: {"outbox_oldest_ms":0,"outbox_pending":0,"relay":{"published":12951,"batches":1516,"publish_errors":10,"db_errors":0,"cleaned":0,"last_delay_ms":70,"max_delay_ms":96258,"last_error":"publish: unable to dial: dial tcp 10.96.227.182:9092: connect: connection refused"}}
+cache-invalidator: {"cache":{"hits":0,"misses":0,"tombstone_misses":0,"bypass":0,"errors":0,"decode_errors":0,"bypass_entered":0,"sets":0,"set_errors":0,"set_skipped_stale":0,"invalidations":800,"invalidations_noop":3152,"invalidation_errors":0,"hit_rate":0,"pg_reads":0},"consumer":{"polls":1504,"records":12951,"malformed":0,"commits":1504,"commit_errors":0,"poll_errors":29,"handler":{"events":12951,"invalidations":3952,"created_skipped":8999,"collapsed":0,"errors":0,"last_delay_ms":73,"max_delay_ms":100249},"last_error":"fetch /0: unable to join group session: unable to dial: dial tcp 10.96.227.182:9092: connect: connection refused"}}
+
+GROUP                     TOPIC                  PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                         HOST            CLIENT-ID
+catalog-cache-invalidator catalog.product-events 0          16183           16183           0               catalog-events-3f5cc2ff-9815-463e-bc2e-b9ef7eee39d2 /10.244.0.42    catalog-events
+catalog-cache-invalidator catalog.product-events 1          15387           15387           0               catalog-events-3f5cc2ff-9815-463e-bc2e-b9ef7eee39d2 /10.244.0.42    catalog-events
+catalog-cache-invalidator catalog.product-events 2          15593           15593           0               catalog-events-3f5cc2ff-9815-463e-bc2e-b9ef7eee39d2 /10.244.0.42    catalog-events
+{"result":"PASS","updates":200,"reads_total":109895,"read_errors":0,"violations":{"final_mismatch":0,"stale_in_cache":0,"stale_read_after_invalidation":0},"stale_before_invalidation_total":29787,"invalidation_delay_ms":{"max":122.78,"p50":67.416,"p95":80.824,"p99":114.214}}
+РЕЗУЛЬТАТ: PASS
+== восстановление: API без переменных кэша, replicas=2

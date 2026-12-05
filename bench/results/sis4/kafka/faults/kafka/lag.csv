@@ -1,0 +1,262 @@
+ts_ms,lag,end_offsets,committed,partitions,error
+1796473882377,0,34212,34212,3,
+1796473883378,0,34212,34212,3,
+1796473884378,0,34212,34212,3,
+1796473885380,0,34212,34212,3,
+1796473886379,0,34255,34255,3,
+1796473887378,0,34303,34303,3,
+1796473888378,0,34349,34355,3,
+1796473889378,0,34403,34403,3,
+1796473890378,0,34450,34450,3,
+1796473891379,0,34502,34502,3,
+1796473892381,0,34554,34554,3,
+1796473893381,0,34600,34600,3,
+1796473894380,0,34654,34654,3,
+1796473895381,0,34700,34700,3,
+1796473896380,0,34752,34752,3,
+1796473897381,0,34804,34804,3,
+1796473898380,0,34851,34851,3,
+1796473899380,0,34900,34900,3,
+1796473900380,0,34953,34953,3,
+1796473901381,0,35004,35004,3,
+1796473902380,0,35051,35051,3,
+1796473903382,0,35103,35103,3,
+1796473904380,0,35150,35150,3,
+1796473905380,0,35202,35202,3,
+1796473906380,0,35254,35254,3,
+1796473907381,0,35301,35301,3,
+1796473908383,0,35353,35353,3,
+1796473909380,0,35403,35403,3,
+1796473910380,0,35455,35455,3,
+1796473911381,0,35502,35502,3,
+1796473912380,0,35553,35553,3,
+1796473913386,0,35600,35600,3,
+1796473914381,0,35654,35654,3,
+1796473915381,0,35701,35701,3,
+1796473916381,0,35753,35753,3,
+1796473917381,0,35800,35800,3,
+1796473918386,0,35854,35854,3,
+1796473919380,0,35902,35902,3,
+1796473920381,0,35954,35954,3,
+1796473921380,0,36001,36001,3,
+1796473922381,0,36053,36053,3,
+1796473923381,0,36105,36105,3,
+1796473924381,0,36152,36152,3,
+1796473925381,0,36204,36204,3,
+1796473926382,0,36251,36251,3,
+1796473927382,0,36304,36304,3,
+1796473928386,0,36350,36350,3,
+1796473929381,0,36404,36404,3,
+1796473930381,0,36451,36451,3,
+1796473931382,0,36503,36503,3,
+1796473932382,0,36550,36550,3,
+1796473933382,0,36602,36602,3,
+1796473934381,0,36654,36654,3,
+1796473935381,0,36701,36701,3,
+1796473936382,0,36753,36753,3,
+1796473937381,0,36804,36804,3,
+1796473938381,0,36852,36852,3,
+1796473939381,0,36902,36902,3,
+1796473940381,0,36954,36954,3,
+1796473941382,0,37001,37001,3,
+1796473942381,0,37052,37052,3,
+1796473943383,0,37104,37104,3,
+1796473944382,0,37152,37152,3,
+1796473945381,0,37204,37204,3,
+1796473946381,0,37252,37252,3,
+1796473947381,0,37303,37303,3,
+1796473948381,0,37350,37350,3,
+1796473949381,0,37405,37405,3,
+1796473950381,0,37452,37452,3,
+1796473951381,0,37503,37503,3,
+1796473952382,0,37550,37550,3,
+1796473953382,0,37602,37602,3,
+1796473954382,0,37652,37652,3,
+1796473955381,0,37704,37704,3,
+1796473956382,0,37750,37750,3,
+1796473957382,0,37802,37802,3,
+1796473958382,0,37854,37854,3,
+1796473959381,0,37901,37901,3,
+1796473960382,0,37952,37952,3,
+1796473961382,,,,,unable to dial: dial tcp 10.96.227.182:9092: connect: connection refused
+1796473962384,,,,,unable to dial: dial tcp 10.96.227.182:9092: connect: connection refused
+1796473963385,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473964388,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473965390,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473966391,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473967393,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473968396,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473969398,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473970401,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473971402,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473972403,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473973404,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473974406,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473975408,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473976410,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473977410,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473978418,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473979420,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473980423,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473981425,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473982426,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473983428,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473984437,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473985438,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473986439,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473987441,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473988442,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473989445,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473990446,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473991448,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473992449,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473993457,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473994458,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473995461,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473996462,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473997463,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473998466,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796473999467,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474000469,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474001471,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474002472,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474003472,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474004473,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474005475,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474006477,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474007479,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474008481,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474009482,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474010484,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474011485,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474012486,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474013492,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474014493,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474015494,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474016494,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474017495,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474018501,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474019503,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474020504,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474021505,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474022507,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474023512,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474024514,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474025515,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474026516,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474027518,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474028519,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474029521,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474030522,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474031524,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474032524,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474033528,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474034530,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474035532,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474036532,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474037534,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474038538,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474039540,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474040542,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474041542,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474042544,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474043545,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474044547,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474045548,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474046549,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474047554,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474048556,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474049558,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474050559,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474051560,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474052563,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474053573,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474054575,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474055589,,,,,unable to dial: dial tcp: lookup kafka: i/o timeout
+1796474056590,0,37963,37963,3,
+1796474057382,0,37963,37963,3,
+1796474058382,0,37963,37963,3,
+1796474059383,0,37963,37963,3,
+1796474060383,0,37963,37963,3,
+1796474061383,0,43004,43004,3,
+1796474062382,0,43051,43051,3,
+1796474063383,0,43104,43104,3,
+1796474064383,0,43150,43150,3,
+1796474065383,0,43203,43203,3,
+1796474066381,0,43251,43251,3,
+1796474067383,0,43303,43303,3,
+1796474068382,0,43351,43351,3,
+1796474069383,0,43402,43402,3,
+1796474070382,5,43455,43450,3,
+1796474071382,0,43502,43502,3,
+1796474072383,0,43554,43554,3,
+1796474073382,0,43602,43602,3,
+1796474074383,0,43651,43651,3,
+1796474075382,0,43704,43704,3,
+1796474076383,0,43751,43751,3,
+1796474077383,0,43803,43803,3,
+1796474078382,0,43851,43851,3,
+1796474079382,0,43901,43901,3,
+1796474080382,0,43954,43954,3,
+1796474081383,0,44001,44001,3,
+1796474082383,0,44053,44053,3,
+1796474083383,0,44100,44100,3,
+1796474084382,0,44154,44154,3,
+1796474085382,0,44200,44200,3,
+1796474086383,0,44254,44254,3,
+1796474087383,0,44301,44301,3,
+1796474088383,0,44353,44353,3,
+1796474089382,0,44401,44401,3,
+1796474090382,0,44453,44453,3,
+1796474091383,0,44501,44501,3,
+1796474092382,0,44553,44553,3,
+1796474093383,0,44600,44600,3,
+1796474094382,0,44651,44651,3,
+1796474095382,0,44703,44703,3,
+1796474096383,0,44750,44750,3,
+1796474097382,0,44802,44802,3,
+1796474098385,0,44850,44850,3,
+1796474099382,0,44904,44904,3,
+1796474100382,0,44951,44951,3,
+1796474101382,0,45004,45004,3,
+1796474102382,0,45050,45050,3,
+1796474103382,0,45103,45103,3,
+1796474104382,0,45150,45150,3,
+1796474105383,0,45202,45202,3,
+1796474106382,0,45255,45255,3,
+1796474107382,0,45302,45302,3,
+1796474108382,0,45355,45355,3,
+1796474109383,0,45400,45400,3,
+1796474110382,0,45453,45453,3,
+1796474111383,0,45500,45500,3,
+1796474112382,0,45552,45552,3,
+1796474113382,0,45605,45605,3,
+1796474114382,0,45653,45653,3,
+1796474115382,0,45700,45700,3,
+1796474116383,0,45752,45752,3,
+1796474117382,0,45804,45804,3,
+1796474118383,0,45851,45851,3,
+1796474119383,0,45905,45905,3,
+1796474120383,0,45952,45952,3,
+1796474121382,0,46004,46004,3,
+1796474122383,0,46051,46051,3,
+1796474123382,0,46104,46104,3,
+1796474124382,0,46151,46151,3,
+1796474125384,0,46204,46204,3,
+1796474126382,0,46252,46252,3,
+1796474127383,0,46304,46304,3,
+1796474128382,0,46351,46351,3,
+1796474129383,0,46404,46404,3,
+1796474130384,0,46451,46451,3,
+1796474131382,0,46503,46503,3,
+1796474132382,0,46550,46550,3,
+1796474133382,0,46602,46602,3,
+1796474134382,0,46650,46650,3,
+1796474135382,0,46702,46702,3,
+1796474136383,0,46755,46755,3,
+1796474137383,0,46801,46801,3,
+1796474138392,0,46854,46854,3,
+1796474139382,0,46904,46904,3,
+1796474140383,0,46951,46951,3,
+1796474141382,0,46963,46963,3,
+1796474142384,0,46963,46963,3,

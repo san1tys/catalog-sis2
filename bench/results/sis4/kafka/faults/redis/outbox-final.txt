@@ -1,0 +1,16 @@
+ total | pending | max_attempts | retried_rows | avg_publish_delay_s | max_publish_delay_s 
+-------+---------+--------------+--------------+---------------------+---------------------
+ 12751 |       0 |            1 |            0 |               0.055 |               0.347
+(1 row)
+
+   event_type    | count 
+-----------------+-------
+ product.created |  8999
+ product.hidden  |   644
+ product.updated |  3108
+(3 rows)
+
+ last_error_sample | count 
+-------------------+-------
+(0 rows)
+

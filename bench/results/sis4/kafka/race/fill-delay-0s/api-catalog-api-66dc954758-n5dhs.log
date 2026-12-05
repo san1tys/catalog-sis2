@@ -1,0 +1,5 @@
+2026/12/05 12:36:11 cursor key: из файла /etc/catalog/cursor-key (ключей: 1, первый подписывает)
+2026/12/05 12:36:11 cache: включён, Redis redis:6379, TTL 1m0s, таймаут 50ms, bypass 1s, ключи catalog:v2:product:{id} (версионированные, tombstone), инвалидация: только consumer событий (в запросе записи выключена); PING ok
+Catalog: REST http://[::]:8080, gRPC [::]:50051; store: postgres catalog@postgres:5432/catalog pool(max=16 min=0 lifetime=1h0m0s idle=30m0s simple=false) (пул соединений)
+cache-stats: {"hits":36152,"misses":211,"tombstone_misses":203,"bypass":0,"errors":0,"decode_errors":0,"bypass_entered":0,"sets":211,"set_errors":0,"set_skipped_stale":0,"invalidations":0,"invalidations_noop":0,"invalidation_errors":0,"hit_rate":0.994197398454473,"pg_reads":211}
+cache-stats: {"hits":54930,"misses":211,"tombstone_misses":203,"bypass":0,"errors":0,"decode_errors":0,"bypass_entered":0,"sets":211,"set_errors":0,"set_skipped_stale":0,"invalidations":0,"invalidations_noop":0,"invalidation_errors":0,"hit_rate":0.9961734462559619,"pg_reads":211}
