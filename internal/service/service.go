@@ -31,10 +31,18 @@ type Service struct {
 	secret []byte       // подписывает новые курсоры
 	verify [][]byte     // принимаются при проверке: secret и предыдущие ключи (ротация)
 	cache  *cache.Cache // nil — кэш выключен: все чтения из хранилища, как раньше
+	// noWriteInvalidate — не инвалидировать кэш после успешной записи (только consumer событий outbox → Kafka).
+	noWriteInvalidate bool
 }
 
 // SetCache включает cache-aside для публичных карточек (nil — выключить). Вызывать до старта транспортов.
+// После успешных Update/Hide сервис сразу пишет в Redis tombstone новой версии (быстрый путь); надёжная
+// инвалидация — consumer событий outbox, она идемпотентна и не конфликтует с быстрым путём.
 func (s *Service) SetCache(c *cache.Cache) { s.cache = c }
+
+// SetWriteInvalidation включает (по умолчанию) или выключает инвалидацию кэша в запросе записи.
+// Выключенная оставляет только инвалидацию consumer событий (так проверяется путь через Kafka).
+func (s *Service) SetWriteInvalidation(on bool) { s.noWriteInvalidate = !on }
 
 // New создаёт сервис со случайным ключом подписи курсоров. Курсоры такого
 // сервиса не принимаются другими экземплярами: режим одного процесса.
@@ -85,15 +93,15 @@ func (s *Service) GetProduct(ctx context.Context, id int64) (*domain.Product, er
 		cache.Mark(ctx, cache.SourceBypass)
 		return s.store.GetProduct(ctx, id, false)
 	}
-	p, src, ticket := s.cache.Lookup(ctx, id)
+	p, src := s.cache.Lookup(ctx, id)
 	cache.Mark(ctx, src)
 	if src == cache.SourceHit {
 		return p, nil
 	}
 	p, err := s.store.GetProduct(ctx, id, false)
 	if err == nil && src == cache.SourceMiss {
-		// NotFound (нет товара или скрыт) и ошибки хранилища не кэшируются.
-		s.cache.Fill(ctx, id, p, ticket)
+		// NotFound (нет товара или скрыт) и ошибки хранилища не кэшируются. SET условный по версии.
+		s.cache.Fill(ctx, id, p)
 	}
 	return p, err
 }
@@ -152,7 +160,7 @@ func (s *Service) Search(ctx context.Context, q domain.SearchQuery) (*domain.Sea
 }
 
 // CreateProduct не трогает кэш: до создания id мог дать только NotFound, а NotFound не кэшируется,
-// поэтому ключа нового товара в Redis нет.
+// поэтому карточки нового товара в Redis нет. Событие product.created пишет хранилище (outbox).
 func (s *Service) CreateProduct(ctx context.Context, actor, key string, in domain.ProductInput) (*domain.Product, bool, error) {
 	if err := idempotency.ValidateKey(key); err != nil {
 		return nil, false, err
@@ -173,8 +181,9 @@ func (s *Service) UpdateProduct(ctx context.Context, id, version int64, patch do
 		return nil, err
 	}
 	p, err := s.store.UpdateProduct(ctx, id, version, patch)
-	if err == nil && s.cache != nil {
-		s.cache.Invalidate(ctx, id) // только после успешной записи; ошибка DEL запрос не портит
+	if err == nil && s.cache != nil && !s.noWriteInvalidate {
+		// Только после успешной записи; ошибка Redis запрос не портит (её исправит consumer событий).
+		_ = s.cache.Invalidate(ctx, id, p.Version)
 	}
 	return p, err
 }
@@ -183,8 +192,8 @@ func (s *Service) HideProduct(ctx context.Context, id, version int64) (int64, er
 		return 0, domain.Errorf(domain.CodeInvalid, "id and expected version must be positive")
 	}
 	v, err := s.store.HideProduct(ctx, id, version)
-	if err == nil && s.cache != nil {
-		s.cache.Invalidate(ctx, id) // скрытый товар не должен отдаваться публично из кэша
+	if err == nil && s.cache != nil && !s.noWriteInvalidate {
+		_ = s.cache.Invalidate(ctx, id, v) // скрытый товар не должен отдаваться публично из кэша
 	}
 	return v, err
 }

@@ -14,6 +14,7 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"strconv"
 	"syscall"
 	"time"
 )
@@ -43,6 +44,8 @@ func main() {
 	redisTimeout := flag.Duration("redis-timeout", envDuration(envRedisTimeout, cache.DefaultTimeout), "потолок одной операции с Redis (dial/read/write); при превышении — чтение из PostgreSQL (по умолчанию $"+envRedisTimeout+" или 50ms)")
 	redisBypass := flag.Duration("redis-bypass", envDuration(envRedisBypass, cache.DefaultBypass), "после ошибки Redis столько времени читать мимо кэша, затем одна пробная операция (по умолчанию $"+envRedisBypass+" или 1s; 0 — без окна)")
 	redisPool := flag.Int("redis-pool-size", 0, "размер пула соединений Redis (0 — по умолчанию go-redis: 10 × GOMAXPROCS)")
+	cacheWriteInval := flag.Bool("cache-write-invalidate", envBool(envCacheWriteInval, true), "после успешной записи сразу писать в Redis tombstone новой версии (по умолчанию $"+envCacheWriteInval+" или true); false — инвалидирует только consumer событий outbox → Kafka")
+	cacheFillDelay := flag.Duration("cache-fill-delay", envDuration(envCacheFillDelay, 0), "ТОЛЬКО для проверки гонки на стенде: пауза между чтением PostgreSQL и SET в Redis (по умолчанию $"+envCacheFillDelay+" или 0)")
 	cacheStatsEvery := flag.Duration("cache-stats-every", envDuration(envCacheStatsEvery, 10*time.Second), "как часто печатать cache-stats в stderr при включённом кэше (по умолчанию $"+envCacheStatsEvery+" или 10s; 0 — только при завершении)")
 	flag.Parse()
 	if *timeout <= 0 {
@@ -123,8 +126,9 @@ func main() {
 			log.Fatal("cache-ttl and redis-timeout must be positive, redis-bypass and redis-pool-size must be >= 0")
 		}
 		rb := cache.NewRedis(cache.RedisConfig{Addr: *redisAddr, Password: os.Getenv(envRedisPassword), Timeout: *redisTimeout, PoolSize: *redisPool})
-		productCache = cache.New(rb, cache.Options{TTL: *cacheTTL, Timeout: *redisTimeout, Bypass: *redisBypass})
+		productCache = cache.New(rb, cache.Options{TTL: *cacheTTL, Timeout: *redisTimeout, Bypass: *redisBypass, FillDelay: *cacheFillDelay})
 		svc.SetCache(productCache)
+		svc.SetWriteInvalidation(*cacheWriteInval)
 		pctx, cancel := context.WithTimeout(context.Background(), *redisTimeout)
 		perr := rb.Ping(pctx)
 		cancel()
@@ -133,7 +137,14 @@ func main() {
 			// Кэш опционален: API стартует и обслуживает чтения из PostgreSQL, Redis пробуется снова.
 			ping = "PING не прошёл (" + perr.Error() + "), чтения пойдут в PostgreSQL до восстановления"
 		}
-		log.Printf("cache: включён, Redis %s, TTL %s, таймаут %s, bypass %s, ключи %s{id}; %s", *redisAddr, *cacheTTL, *redisTimeout, *redisBypass, cache.KeyPrefix, ping)
+		inval := "в запросе записи и consumer событий"
+		if !*cacheWriteInval {
+			inval = "только consumer событий (в запросе записи выключена)"
+		}
+		log.Printf("cache: включён, Redis %s, TTL %s, таймаут %s, bypass %s, ключи %s{id} (версионированные, tombstone), инвалидация: %s; %s", *redisAddr, *cacheTTL, *redisTimeout, *redisBypass, cache.KeyPrefix, inval, ping)
+		if *cacheFillDelay > 0 {
+			log.Printf("cache: ВНИМАНИЕ — cache-fill-delay %s (режим проверки гонки, не для замеров)", *cacheFillDelay)
+		}
 		if *cacheStatsEvery > 0 {
 			done := make(chan struct{})
 			t := time.NewTicker(*cacheStatsEvery)
@@ -214,7 +225,22 @@ const (
 	envRedisTimeout    = "CATALOG_REDIS_TIMEOUT"
 	envRedisBypass     = "CATALOG_REDIS_BYPASS"
 	envCacheStatsEvery = "CATALOG_CACHE_STATS_EVERY"
+	envCacheWriteInval = "CATALOG_CACHE_WRITE_INVALIDATE"
+	envCacheFillDelay  = "CATALOG_CACHE_FILL_DELAY"
 )
+
+// envBool читает true/false из окружения (strconv.ParseBool); неверное значение — ошибка запуска.
+func envBool(name string, def bool) bool {
+	v := os.Getenv(name)
+	if v == "" {
+		return def
+	}
+	b, err := strconv.ParseBool(v)
+	if err != nil {
+		log.Fatalf("$%s: %v", name, err)
+	}
+	return b
+}
 
 // envDuration читает длительность из окружения (формат time.ParseDuration); неверное значение — ошибка запуска.
 func envDuration(name string, def time.Duration) time.Duration {

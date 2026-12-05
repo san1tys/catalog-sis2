@@ -78,7 +78,9 @@ echo "== 2. hit/miss, обновление, скрытие (id=$ID)"
 req GET "/v1/products/$ID"; expect "первый GET — miss" 200 miss
 req GET "/v1/products/$ID"; expect "второй GET — hit" 200 hit
 V=$(tr -d '"' <<<"$ET")
-[ "$(rcli EXISTS "catalog:v1:product:$ID")" = 1 ] && ok "ключ catalog:v1:product:$ID в Redis, TTL $(rcli TTL "catalog:v1:product:$ID") с" || bad "ключа нет в Redis"
+# Значение версионировано: "c<версия>:<json>" — карточка, "t<версия>" — tombstone (internal/cache).
+KEY="catalog:v2:product:$ID"
+[ "$(rcli GET "$KEY" | cut -c1-$(( ${#V} + 2 )))" = "c$V:" ] && ok "ключ $KEY в Redis — карточка версии $V, TTL $(rcli TTL "$KEY") с" || bad "в Redis нет карточки версии $V"
 req GET "/v1/admin/products/$ID"; expect "админский GET без X-Cache" 200 -
 NEWPRICE=$(( 4200000 + RANDOM ))
 req PATCH "/v1/admin/products/$ID" -H "If-Match: \"$((V + 10))\"" -H 'Content-Type: application/json' --data "{\"price_minor\":$NEWPRICE}"

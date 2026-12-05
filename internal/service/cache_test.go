@@ -3,6 +3,7 @@ package service_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"log"
 	"sync/atomic"
@@ -125,24 +126,27 @@ func TestCacheUpdateInvalidates(t *testing.T) {
 	if _, err := svc.UpdateProduct(context.Background(), 5, p.Version+10, price(777)); !errors.Is(err, domain.ErrVersionConflict) {
 		t.Fatalf("ожидался конфликт версии, получено %v", err)
 	}
-	if b.Dels.Load() != 0 {
-		t.Fatalf("неуспешный Update не должен делать DEL, DEL=%d", b.Dels.Load())
+	if b.Invals.Load() != 0 {
+		t.Fatalf("неуспешный Update не должен инвалидировать, инвалидаций=%d", b.Invals.Load())
 	}
 	mustGet(t, svc, 5, cache.SourceHit)
 	// Not found тоже не трогает.
 	if _, err := svc.UpdateProduct(context.Background(), 9999, 1, price(1)); !errors.Is(err, domain.ErrNotFound) {
 		t.Fatalf("ожидался NotFound, получено %v", err)
 	}
-	if b.Dels.Load() != 0 {
-		t.Fatal("Update несуществующего товара не должен делать DEL")
+	if b.Invals.Load() != 0 {
+		t.Fatal("Update несуществующего товара не должен инвалидировать")
 	}
 
 	up, err := svc.UpdateProduct(context.Background(), 5, p.Version, price(424242))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if b.Dels.Load() != 1 || c.Stats().Invalidations != 1 {
-		t.Fatalf("успешный Update: DEL=%d, stats=%+v", b.Dels.Load(), c.Stats())
+	if b.Invals.Load() != 1 || c.Stats().Invalidations != 1 {
+		t.Fatalf("успешный Update: инвалидаций=%d, stats=%+v", b.Invals.Load(), c.Stats())
+	}
+	if kind, ver := b.State(cache.Key(5)); kind != cache.KindTombstone || ver != up.Version {
+		t.Fatalf("после Update в ключе %c%d, ожидался tombstone версии %d", kind, ver, up.Version)
 	}
 	before := st.public.Load()
 	got := mustGet(t, svc, 5, cache.SourceMiss)
@@ -197,8 +201,8 @@ func TestAdminReadDoesNotTouchCache(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if b.Gets.Load()+b.Sets.Load()+b.Dels.Load() != 0 {
-		t.Fatalf("админское чтение обратилось к кэшу: GET=%d SET=%d DEL=%d", b.Gets.Load(), b.Sets.Load(), b.Dels.Load())
+	if b.Gets.Load()+b.Sets.Load()+b.Invals.Load() != 0 {
+		t.Fatalf("админское чтение обратилось к кэшу: GET=%d SET=%d INV=%d", b.Gets.Load(), b.Sets.Load(), b.Invals.Load())
 	}
 	if st.admin.Load() != 3 {
 		t.Fatalf("админских чтений хранилища %d, ожидалось 3", st.admin.Load())
@@ -222,53 +226,91 @@ func TestInvalidationErrorDoesNotFailWrite(t *testing.T) {
 	b := cachetest.NewBackend()
 	svc, _, c := newCached(t, b, cache.Options{})
 	mustGet(t, svc, 2, cache.SourceMiss)
-	b.FailDel.Store(true)
+	b.FailInvalidate.Store(true)
 	if _, err := svc.UpdateProduct(context.Background(), 2, 1, price(5)); err != nil {
-		t.Fatalf("ошибка DEL не должна делать запись неуспешной: %v", err)
+		t.Fatalf("ошибка инвалидации не должна делать запись неуспешной: %v", err)
 	}
 	if _, err := svc.HideProduct(context.Background(), 3, 1); err != nil {
-		t.Fatalf("ошибка DEL не должна делать скрытие неуспешным: %v", err)
+		t.Fatalf("ошибка инвалидации не должна делать скрытие неуспешным: %v", err)
 	}
 	if s := c.Stats(); s.InvalidationErrors != 2 || s.Invalidations != 0 {
 		t.Fatalf("счётчики: %+v", s)
 	}
 }
 
-// Гонка: чтение miss → (запись + DEL) → SET старого значения. В пределах процесса SET отменяется.
+// Гонка: чтение miss → (запись + инвалидация) → SET старого значения. Условный SET не пишет старую версию
+// поверх tombstone — ни в этом процессе, ни в другом (состояние только в Redis).
 func TestFillSkippedAfterInvalidation(t *testing.T) {
 	b := cachetest.NewBackend()
-	c := cache.New(b, cache.Options{Logger: quiet})
+	reader := cache.New(b, cache.Options{Logger: quiet})
+	writer := cache.New(b, cache.Options{Logger: quiet}) // другой pod: общего состояния в процессе нет
 	store := seedgen.NewStore(5)
 	ctx := context.Background()
-	_, src, ticket := c.Lookup(ctx, 3)
-	if src != cache.SourceMiss {
+	if _, src := reader.Lookup(ctx, 3); src != cache.SourceMiss {
 		t.Fatalf("ожидался miss, получено %q", src)
 	}
 	old, _ := store.GetProduct(ctx, 3, false) // читатель прочитал версию 1
-	c.Invalidate(ctx, 3)                      // писатель закоммитил версию 2 и удалил ключ
-	c.Fill(ctx, 3, old, ticket)               // читатель пытается положить версию 1
-	if ok, _ := b.Has(cache.Key(3)); ok {
-		t.Fatal("старая версия не должна попасть в кэш после инвалидации")
+	if err := writer.Invalidate(ctx, 3, 2); err != nil {
+		t.Fatal(err) // писатель закоммитил версию 2 → tombstone t2
 	}
-	if s := c.Stats(); s.SetSkipped != 1 || s.Sets != 0 {
+	reader.Fill(ctx, 3, old) // читатель пытается положить версию 1
+	if kind, ver := b.State(cache.Key(3)); kind != cache.KindTombstone || ver != 2 {
+		t.Fatalf("старая версия попала в кэш после инвалидации: %c%d", kind, ver)
+	}
+	if s := reader.Stats(); s.SetSkipped != 1 || s.Sets != 0 {
 		t.Fatalf("счётчики: %+v", s)
 	}
-	// Без инвалидации тот же сценарий заполняет кэш.
-	_, _, ticket = c.Lookup(ctx, 4)
+	// Tombstone — miss; карточка новой версии (2) записывается поверх tombstone 2.
+	if _, src := reader.Lookup(ctx, 3); src != cache.SourceMiss {
+		t.Fatalf("tombstone должен давать miss, получено %q", src)
+	}
+	fresh := *old
+	fresh.Version = 2
+	reader.Fill(ctx, 3, &fresh)
+	if p, src := reader.Lookup(ctx, 3); src != cache.SourceHit || p.Version != 2 {
+		t.Fatalf("после заполнения версии 2: src=%q p=%+v", src, p)
+	}
+	if s := reader.Stats(); s.TombstoneMisses != 1 || s.Sets != 1 {
+		t.Fatalf("счётчики: %+v", s)
+	}
+	// SET старого значения, успевший раньше инвалидации, заменяется tombstone.
+	if _, src := reader.Lookup(ctx, 4); src != cache.SourceMiss {
+		t.Fatal("ожидался miss")
+	}
 	p4, _ := store.GetProduct(ctx, 4, false)
-	c.Fill(ctx, 4, p4, ticket)
+	reader.Fill(ctx, 4, p4)
 	if ok, _ := b.Has(cache.Key(4)); !ok {
 		t.Fatal("ожидался SET")
+	}
+	_ = writer.Invalidate(ctx, 4, 2)
+	if kind, ver := b.State(cache.Key(4)); kind != cache.KindTombstone || ver != 2 {
+		t.Fatalf("инвалидация не заменила старую карточку: %c%d", kind, ver)
+	}
+}
+
+// Без условного SET (обычный SET + DEL) та же последовательность оставляет в кэше старую версию —
+// контроль, что тест выше действительно воспроизводит гонку.
+func TestPlainSetWouldBeStale(t *testing.T) {
+	data := map[string]int64{}
+	key := cache.Key(3)
+	readVersion := int64(1) // читатель прочитал версию 1
+	delete(data, key)       // писатель закоммитил 2 и сделал DEL
+	data[key] = readVersion // обычный SET читателя
+	if data[key] != 1 {
+		t.Fatal("контроль не воспроизвёл гонку")
+	}
+	if cache.FillAllowed(cache.EncodeTombstone(2), readVersion) {
+		t.Fatal("условный SET должен отказать версии 1 при tombstone 2")
 	}
 }
 
 func TestCorruptValueIsMiss(t *testing.T) {
 	b := cachetest.NewBackend()
 	svc, _, c := newCached(t, b, cache.Options{})
-	b.Put(cache.Key(6), []byte("{not json"))
+	b.Put(cache.Key(6), []byte("c1:{not json"))
 	mustGet(t, svc, 6, cache.SourceMiss)
 	mustGet(t, svc, 6, cache.SourceHit)
-	b.Put(cache.Key(8), []byte(`{"id":9,"status":"active","version":1}`)) // чужой id
+	b.Put(cache.Key(8), []byte(`c1:{"id":9,"status":"active","version":1}`)) // чужой id
 	if p := mustGet(t, svc, 8, cache.SourceMiss); p.ID != 8 {
 		t.Fatalf("вернулась чужая карточка %d", p.ID)
 	}
@@ -295,12 +337,12 @@ func TestBypassWindowAndProbe(t *testing.T) {
 	if st.public.Load() != 6 {
 		t.Fatalf("все чтения из хранилища: %d", st.public.Load())
 	}
-	// DEL выполняется и в окне (запись успешна несмотря на ошибку).
+	// Инвалидация выполняется и в окне (запись успешна несмотря на ошибку).
 	if _, err := svc.UpdateProduct(context.Background(), 2, 1, price(9)); err != nil {
 		t.Fatal(err)
 	}
-	if b.Dels.Load() != 1 {
-		t.Fatalf("DEL в bypass-окне: %d", b.Dels.Load())
+	if b.Invals.Load() != 1 {
+		t.Fatalf("инвалидация в bypass-окне: %d", b.Invals.Load())
 	}
 	time.Sleep(170 * time.Millisecond)
 	// Окно истекло, Redis всё ещё сбоит: одна проба, новое окно.
@@ -373,7 +415,7 @@ func TestFallbackRedisUnavailable(t *testing.T) {
 			if d := time.Since(start); d > timeout {
 				t.Fatalf("20 запросов в bypass-окне заняли %s (> таймаута %s): окно не работает", d, timeout)
 			}
-			// Запись успешна, DEL ограничен таймаутом.
+			// Запись успешна, инвалидация ограничена таймаутом.
 			start = time.Now()
 			if _, err := svc.UpdateProduct(context.Background(), 12, 1, price(31)); err != nil {
 				t.Fatalf("запись при недоступном Redis: %v", err)
@@ -425,8 +467,8 @@ func TestRealRedis(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if n := raw.Exists(ctx, cache.Key(21)).Val(); n != 0 {
-		t.Fatal("после Update ключ должен быть удалён")
+	if v := raw.Get(ctx, cache.Key(21)).Val(); v != fmt.Sprintf("t%d", up.Version) {
+		t.Fatalf("после Update в ключе %q, ожидался tombstone t%d", v, up.Version)
 	}
 	if got := mustGet(t, svc, 21, cache.SourceMiss); got.Version != up.Version || got.PriceMinor != 5151 {
 		t.Fatalf("после Update: %+v", got)
@@ -443,8 +485,8 @@ func TestRealRedis(t *testing.T) {
 	if adm, err := svc.GetProductAdmin(ctx, 22); err != nil || adm.Status != domain.StatusHidden {
 		t.Fatalf("админское чтение после Hide: %+v %v", adm, err)
 	}
-	if n := raw.Exists(ctx, cache.Key(22)).Val(); n != 0 {
-		t.Fatal("скрытый товар в кэше")
+	if v := raw.Get(ctx, cache.Key(22)).Val(); v != "t2" {
+		t.Fatalf("скрытый товар: в ключе %q, ожидался tombstone t2", v)
 	}
 
 	// Короткий TTL истекает в Redis.

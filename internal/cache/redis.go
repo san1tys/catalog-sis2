@@ -50,11 +50,48 @@ func (r *RedisBackend) Get(ctx context.Context, key string) ([]byte, error) {
 	return b, err
 }
 
-func (r *RedisBackend) Set(ctx context.Context, key string, val []byte, ttl time.Duration) error {
-	return r.c.Set(ctx, key, val, ttl).Err()
+// Lua-скрипты условной записи. Правила совпадают с FillAllowed и InvalidateNeeded (cache.go): версия значения —
+// число после первого символа ('c' — карточка "c<ver>:<json>", 't' — tombstone "t<ver>"); нераспознанное
+// значение перезаписывается. Версии товара — bigint, в Lua (double) точны до 2^53.
+var (
+	setIfNewerScript = redis.NewScript(`
+local cur = redis.call('GET', KEYS[1])
+local ver = tonumber(ARGV[1])
+if cur then
+  local cv = tonumber(string.match(cur, '^[ct](%d+)'))
+  if cv and cv > ver then return 0 end
+end
+redis.call('SET', KEYS[1], ARGV[2], 'PX', ARGV[3])
+return 1`)
+	invalidateScript = redis.NewScript(`
+local cur = redis.call('GET', KEYS[1])
+local ver = tonumber(ARGV[1])
+if cur then
+  local cv = tonumber(string.match(cur, '^[ct](%d+)'))
+  if cv and cv >= ver then return 0 end
+end
+redis.call('SET', KEYS[1], 't' .. ARGV[1], 'PX', ARGV[2])
+return 1`)
+)
+
+func ttlMillis(ttl time.Duration) int64 {
+	if ms := ttl.Milliseconds(); ms > 0 {
+		return ms
+	}
+	return 1
 }
 
-func (r *RedisBackend) Del(ctx context.Context, key string) error { return r.c.Del(ctx, key).Err() }
+// SetIfNewer — атомарный условный SET (EVALSHA; после рестарта Redis — один EVAL с загрузкой скрипта).
+func (r *RedisBackend) SetIfNewer(ctx context.Context, key string, ver int64, val []byte, ttl time.Duration) (bool, error) {
+	n, err := setIfNewerScript.Run(ctx, r.c, []string{key}, ver, val, ttlMillis(ttl)).Int()
+	return n == 1, err
+}
+
+// Invalidate — атомарная запись tombstone версии ver, если в ключе нет версии >= ver.
+func (r *RedisBackend) Invalidate(ctx context.Context, key string, ver int64, ttl time.Duration) (bool, error) {
+	n, err := invalidateScript.Run(ctx, r.c, []string{key}, ver, ttlMillis(ttl)).Int()
+	return n == 1, err
+}
 
 // Ping — проверка при старте (только для лога; на готовность pod не влияет).
 func (r *RedisBackend) Ping(ctx context.Context) error { return r.c.Ping(ctx).Err() }

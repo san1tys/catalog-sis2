@@ -31,15 +31,19 @@ func RedisAddr(t testing.TB) string {
 // ErrInjected — ошибка, которую возвращает Backend при Fail = true.
 var ErrInjected = errors.New("cachetest: injected failure")
 
-// Backend — cache.Backend в памяти. TTL хранится, но не истекает (тестам он не нужен).
+// Backend — cache.Backend в памяти с теми же правилами условной записи, что Lua-скрипты Redis
+// (cache.FillAllowed, cache.InvalidateNeeded). TTL хранится, но не истекает (тестам он не нужен).
 type Backend struct {
 	mu   sync.Mutex
 	data map[string][]byte
 	ttl  map[string]time.Duration
 
-	Gets, Sets, Dels atomic.Int64
-	Fail             atomic.Bool // все операции возвращают ErrInjected
-	FailDel          atomic.Bool // только DEL возвращает ErrInjected
+	Gets, Sets, Invals atomic.Int64 // вызовы Get, SetIfNewer, Invalidate (включая неуспешные)
+	Fail               atomic.Bool  // все операции возвращают ErrInjected
+	FailInvalidate     atomic.Bool  // только Invalidate возвращает ErrInjected
+	// BeforeWrite, если задан, вызывается внутри SetIfNewer/Invalidate до захвата блокировки
+	// (для тестов гонок: позволяет вклинить другую операцию).
+	BeforeWrite func(op, key string)
 }
 
 func NewBackend() *Backend {
@@ -60,37 +64,76 @@ func (b *Backend) Get(ctx context.Context, key string) ([]byte, error) {
 	return append([]byte(nil), v...), nil
 }
 
-func (b *Backend) Set(ctx context.Context, key string, val []byte, ttl time.Duration) error {
+func (b *Backend) SetIfNewer(ctx context.Context, key string, ver int64, val []byte, ttl time.Duration) (bool, error) {
 	b.Sets.Add(1)
 	if b.Fail.Load() {
-		return ErrInjected
+		return false, ErrInjected
+	}
+	if b.BeforeWrite != nil {
+		b.BeforeWrite("set", key)
 	}
 	b.mu.Lock()
 	defer b.mu.Unlock()
+	if !cache.FillAllowed(b.data[key], ver) {
+		return false, nil
+	}
 	b.data[key] = append([]byte(nil), val...)
 	b.ttl[key] = ttl
-	return nil
+	return true, nil
 }
 
-func (b *Backend) Del(ctx context.Context, key string) error {
-	b.Dels.Add(1)
-	if b.Fail.Load() || b.FailDel.Load() {
-		return ErrInjected
+func (b *Backend) Invalidate(ctx context.Context, key string, ver int64, ttl time.Duration) (bool, error) {
+	b.Invals.Add(1)
+	if b.Fail.Load() || b.FailInvalidate.Load() {
+		return false, ErrInjected
+	}
+	if b.BeforeWrite != nil {
+		b.BeforeWrite("invalidate", key)
 	}
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	delete(b.data, key)
-	delete(b.ttl, key)
-	return nil
+	if !cache.InvalidateNeeded(b.data[key], ver) {
+		return false, nil
+	}
+	b.data[key] = cache.EncodeTombstone(ver)
+	b.ttl[key] = ttl
+	return true, nil
 }
 
 func (b *Backend) Close() error { return nil }
 
-// Has сообщает, есть ли ключ, и его TTL.
+// Value возвращает сырое значение ключа (nil — ключа нет).
+func (b *Backend) Value(key string) []byte {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if v, ok := b.data[key]; ok {
+		return append([]byte(nil), v...)
+	}
+	return nil
+}
+
+// State разбирает значение ключа: вид ('c' карточка, 't' tombstone, 0 — ключа нет или формат не распознан) и версия.
+func (b *Backend) State(key string) (kind byte, ver int64) {
+	v := b.Value(key)
+	if v == nil {
+		return 0, 0
+	}
+	kind, ver, _, ok := cache.ParseValue(v)
+	if !ok {
+		return 0, 0
+	}
+	return kind, ver
+}
+
+// Has сообщает, есть ли в ключе карточка (не tombstone), и TTL ключа.
 func (b *Backend) Has(key string) (bool, time.Duration) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	_, ok := b.data[key]
+	v, ok := b.data[key]
+	if ok {
+		kind, _, _, parsed := cache.ParseValue(v)
+		ok = parsed && kind == cache.KindCard
+	}
 	return ok, b.ttl[key]
 }
 
