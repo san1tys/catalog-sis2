@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/adilbek/catalog-sis2/internal/cache"
 	"github.com/adilbek/catalog-sis2/internal/domain"
 	"github.com/adilbek/catalog-sis2/internal/service"
 	"github.com/adilbek/catalog-sis2/internal/transport/restconv"
@@ -182,7 +183,12 @@ func (a *api) getProduct(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	p, err := a.svc.GetProduct(r.Context(), id)
+	ctx, trace := cache.WithTrace(r.Context())
+	p, err := a.svc.GetProduct(ctx, id)
+	// X-Cache: hit | miss | bypass — откуда взята карточка (и для 404: miss/bypass — ответ из PostgreSQL).
+	if src := trace.Source(); src != cache.SourceNone {
+		w.Header().Set(cache.HeaderXCache, string(src))
+	}
 	if err != nil {
 		return err
 	}
