@@ -1,0 +1,65 @@
+# SIS #4: consumer событий товара → инвалидация карточек в Redis (cmd/catalog-events consume, образ catalog-api:sis4).
+# Consumer group catalog-cache-invalidator; на каждое событие (батч сводится к максимальной версии по товару)
+# в ключ Redis пишется tombstone версии (Lua, монотонно по версии: повтор и переупорядочивание безопасны).
+# Offset коммитится только после успешной инвалидации; при недоступном Redis — повтор до успеха (lag растёт).
+# TTL tombstone = TTL карточки у API (CATALOG_CACHE_TTL), иначе запоздавший SET старой версии мог бы пережить tombstone.
+# Применяет bench/sis4/kafka-up.sh.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cache-invalidator
+  labels:
+    app.kubernetes.io/name: cache-invalidator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: cache-invalidator
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: cache-invalidator
+    spec:
+      terminationGracePeriodSeconds: 15
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+      containers:
+        - name: consumer
+          image: catalog-api:sis4
+          imagePullPolicy: IfNotPresent
+          command: ["/catalog-events"]
+          args:
+            - consume
+            - -brokers=kafka:9092
+            - -topic=catalog.product-events
+            - -group=catalog-cache-invalidator
+            - -redis-addr=redis:6379
+            - -redis-timeout=200ms
+            - -max-poll=500
+            - -http-addr=:8081
+            - -stats-every=10s
+          env:
+            - name: CATALOG_CACHE_TTL
+              value: 60s
+          ports:
+            - name: health
+              containerPort: 8081
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: health
+            periodSeconds: 10
+            timeoutSeconds: 2
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]

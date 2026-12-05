@@ -56,6 +56,9 @@ type params struct {
 	StartedUTC      string  `json:"started_utc"`
 	FinishedUTC     string  `json:"finished_utc"`
 	MeasuredSeconds float64 `json:"measured_seconds_actual"`
+	// Начало окна измерения (UnixNano/1e6): offset_ns в raw.csv отсчитывается от него. Для привязки внешних событий
+	// (отказы Kafka/Redis в bench/sis4/run-kafka-faults.sh). В старых прогонах поля нет.
+	MeasureStartMs int64 `json:"measure_start_unix_ms,omitempty"`
 	// Профиль популярных товаров (-hot-ids > 0); в прогонах без него поля отсутствуют.
 	HotIDs     int    `json:"hot_ids,omitempty"`
 	HotPercent int    `json:"hot_percent,omitempty"`
@@ -415,7 +418,7 @@ func main() {
 		Mode:      "closed-loop readers + fixed-rate writer; keep-alive клиент→сервер; сервер открывает новую сессию PostgreSQL на каждую операцию (S0, без пула)",
 		GoVersion: runtime.Version(), OS: runtime.GOOS, Arch: runtime.GOARCH, GOMAXPROCS: runtime.GOMAXPROCS(0),
 		StartedUTC: started.UTC().Format(time.RFC3339), FinishedUTC: finished.UTC().Format(time.RFC3339),
-		MeasuredSeconds: finished.Sub(measureStart).Seconds(),
+		MeasuredSeconds: finished.Sub(measureStart).Seconds(), MeasureStartMs: measureStart.UnixMilli(),
 	}
 	if *readRate > 0 {
 		p.ReadRate, p.MaxInflight = *readRate, *maxInflight

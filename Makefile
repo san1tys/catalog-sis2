@@ -3,6 +3,7 @@
 build:
 	go build -o bin/server ./cmd/server
 	go build -o bin/bench ./cmd/bench
+	go build -o bin/catalog-events ./cmd/catalog-events
 
 run: build
 	./bin/server
@@ -150,10 +151,11 @@ WARMUP          ?= 15s
 DURATION        ?= 120s
 SIS4_LINUX = GOOS=linux GOARCH=$(or $(GOARCH_LINUX),arm64) CGO_ENABLED=0
 .PHONY: sis4-build-tools sis4-kind-up sis4-k8s-check sis4-baseline sis4-baseline-calibrate sis4-kind-down
-sis4-build-tools: ## linux-бинарники seed, migrate, loadgen для образа инструментов catalog-tools:sis4 (+ хостовый bin/loadgen для -aggregate)
+sis4-build-tools: ## linux-бинарники seed, migrate, loadgen, catalog-events для образа инструментов catalog-tools:sis4 (+ хостовый bin/loadgen для -aggregate)
 	$(SIS4_LINUX) go build -o bin/linux/seed ./cmd/seed
 	$(SIS4_LINUX) go build -o bin/linux/migrate ./cmd/migrate
 	$(SIS4_LINUX) go build -o bin/linux/loadgen ./cmd/loadgen
+	$(SIS4_LINUX) go build -o bin/linux/catalog-events ./cmd/catalog-events
 	go build -o bin/loadgen ./cmd/loadgen
 sis4-kind-up: sis4-build-tools ## кластер kind, образы, PostgreSQL 16, seed 1 030 927 товаров, индексы S1, Deployment на 2 pod (идемпотентно)
 	@bench/sis4/kind-up.sh
@@ -185,3 +187,22 @@ sis4-redis-check: ## короткая проверка на стенде: miss/h
 	@OUT=$(REDIS_OUT)/check bench/sis4/redis-check.sh
 sis4-redis-compare: ## таблица baseline vs uniform и hot/off vs hot/on в $(REDIS_OUT)/compare.md (только чтение результатов)
 	python3 -I bench/sis4/redis-compare.py --root $(REDIS_OUT) > /dev/null
+
+# ---- SIS #4: Kafka — transactional outbox → Kafka → инвалидация кэша (тот же kind-стенд; HPA — следующий этап) ----
+KAFKA_OUT   ?= bench/results/sis4/kafka
+FAULT_AT    ?= 60
+FAULT_FOR   ?= 90
+FAULT_READ_RATE  ?= 400
+FAULT_WRITE_RATE ?= 50
+FAULT_DURATION   ?= 240
+.PHONY: sis4-kafka-up sis4-kafka-race sis4-kafka-faults sis4-kafka-fault-kafka sis4-kafka-fault-redis
+sis4-kafka-up: sis4-build-tools ## образы (+ /catalog-events), migrate (product_outbox), Redis, Kafka KRaft (1 узел), топик, outbox-relay и cache-invalidator (идемпотентно)
+	@STAND_OUT=$(KAFKA_OUT)/stand bench/sis4/kafka-up.sh
+sis4-kafka-race: ## гонка GET/инвалидация на 2 pod (инвалидация только через Kafka): FILL_DELAY=0s и 200ms → $(KAFKA_OUT)/race/
+	@FILL_DELAY=0s OUT=$(KAFKA_OUT)/race/fill-delay-0s bench/sis4/kafka-race-check.sh
+	@FILL_DELAY=200ms OUT=$(KAFKA_OUT)/race/fill-delay-200ms bench/sis4/kafka-race-check.sh
+sis4-kafka-fault-kafka: ## отказ Kafka (scale 0 на FAULT_FOR с) под нагрузкой → $(KAFKA_OUT)/faults/kafka/ (≈8 мин)
+	@FAULT=kafka FAULT_AT=$(FAULT_AT) FAULT_FOR=$(FAULT_FOR) READ_RATE=$(FAULT_READ_RATE) WRITE_RATE=$(FAULT_WRITE_RATE) DURATION=$(FAULT_DURATION) OUT=$(KAFKA_OUT)/faults/kafka bench/sis4/run-kafka-faults.sh
+sis4-kafka-fault-redis: ## отказ Redis (scale 0 на FAULT_FOR с) под нагрузкой → $(KAFKA_OUT)/faults/redis/ (≈8 мин)
+	@FAULT=redis FAULT_AT=$(FAULT_AT) FAULT_FOR=$(FAULT_FOR) READ_RATE=$(FAULT_READ_RATE) WRITE_RATE=$(FAULT_WRITE_RATE) DURATION=$(FAULT_DURATION) OUT=$(KAFKA_OUT)/faults/redis bench/sis4/run-kafka-faults.sh
+sis4-kafka-faults: sis4-kafka-fault-kafka sis4-kafka-fault-redis ## оба сценария отказа подряд

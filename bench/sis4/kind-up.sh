@@ -7,7 +7,7 @@
 #  4) PostgreSQL 16 (StatefulSet + PVC), catalog_seed на 1 030 927 товаров (Job seed; пропускается, если checksum совпал),
 #     рабочая база catalog = TEMPLATE catalog_seed (если её нет) + индексы S1 (Job migrate);
 #  5) API: kubectl apply -f deploy/k8s/ (Deployment на 2 pod + Service), rollout status.
-# Нужны: docker, kubectl, kind, jq; бинарники bin/linux/{seed,migrate,loadgen} (make sis4-build-tools).
+# Нужны: docker, kubectl, kind, jq; бинарники bin/linux/{seed,migrate,loadgen,catalog-events} (make sis4-build-tools).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 . bench/sis4/k8s-lib.sh
@@ -19,7 +19,7 @@ SECRET_FILES="password admin-dsn pg-dsn cursor-key image.tar"
 wipe_tmp() { for f in $SECRET_FILES; do rm -f -- "${TMP:?}/$f"; done; rmdir -- "${TMP:?}" 2>/dev/null || true; }
 trap wipe_tmp EXIT
 
-for b in seed migrate loadgen; do [ -x "bin/linux/$b" ] || { echo "нет bin/linux/$b (make sis4-build-tools)" >&2; exit 1; }; done
+for b in seed migrate loadgen catalog-events; do [ -x "bin/linux/$b" ] || { echo "нет bin/linux/$b (make sis4-build-tools)" >&2; exit 1; }; done
 
 echo "== 1. кластер kind $CLUSTER"
 if cluster_exists; then echo "уже есть"; else "$KIND" create cluster --config "$LOCAL/kind.yaml" --wait 180s; fi

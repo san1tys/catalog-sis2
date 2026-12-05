@@ -350,14 +350,16 @@ make sis4-kind-down    # удалить ТОЛЬКО кластер catalog-sis4
 | `-redis-timeout` | `CATALOG_REDIS_TIMEOUT` | `50ms` | потолок одной операции (dial/read/write, ожидание пула), без повторов |
 | `-redis-bypass` | `CATALOG_REDIS_BYPASS` | `1s` | после ошибки Redis столько времени читать мимо кэша |
 | `-cache-stats-every` | `CATALOG_CACHE_STATS_EVERY` | `10s` | период строки `cache-stats: {...}` в stderr (и при завершении) |
+| `-cache-write-invalidate` | `CATALOG_CACHE_WRITE_INVALIDATE` | `true` | после успешной записи сразу писать tombstone новой версии; `false` — инвалидирует только consumer событий Kafka |
+| `-cache-fill-delay` | `CATALOG_CACHE_FILL_DELAY` | `0` | **только для проверки гонки**: пауза между чтением PostgreSQL и `SET` |
 
-- **Чтение.** Ключ `catalog:v1:product:{id}` (`v1` — версия формата значения, JSON карточки). Hit — ответ из Redis без PostgreSQL; miss — PostgreSQL, затем `SET` с TTL, только если товар найден и активен. 404 (нет товара или скрыт) и ошибки PostgreSQL не кэшируются. REST отдаёт источник заголовком `X-Cache: hit | miss | bypass` (`bypass` — кэш выключен или недоступен); контракт gRPC не меняется.
+- **Чтение.** Ключ `catalog:v2:product:{id}`. Значение версионировано: `c<версия>:<json>` — карточка, `t<версия>` — tombstone (карточки версии меньше указанной устарели). Hit — ответ из Redis без PostgreSQL; tombstone или пустой ключ — miss: PostgreSQL, затем **условный** `SET` с TTL (Lua: записать, только если в ключе нет карточки или tombstone более новой версии), только если товар найден и активен. 404 (нет товара или скрыт) и ошибки PostgreSQL не кэшируются. REST отдаёт источник заголовком `X-Cache: hit | miss | bypass` (`bypass` — кэш выключен или недоступен); контракт gRPC не меняется.
 - **Админское чтение** `GET /v1/admin/products/{id}` всегда идёт в PostgreSQL (primary), кэш не читает и не пишет, `X-Cache` не ставится.
-- **Инвалидация.** После успешных `PATCH` и `DELETE` (скрытие) — `DEL` ключа; неуспешные (412, 404, ошибка) кэш не трогают. `POST` инвалидации не требует: новый id раньше давал только 404, а 404 не кэшируется. Ошибка `DEL` не делает запись неуспешной (счётчик `invalidation_errors`), устаревание тогда ограничено TTL. Гонка «чтение miss → запись + `DEL` → `SET` старой версии» внутри процесса сужена счётчиками инвалидаций: `SET` пропускается, если после чтения была инвалидация этого id (`set_skipped_invalidated`); между pod окно остаётся и ограничено TTL.
+- **Инвалидация.** После успешных `PATCH` и `DELETE` (скрытие) сервис пишет tombstone новой версии (Lua: только если в ключе нет версии не меньше); неуспешные (412, 404, ошибка) кэш не трогают. `POST` инвалидации не требует: новый id раньше давал только 404, а 404 не кэшируется. Ошибка Redis не делает запись неуспешной (счётчик `invalidation_errors`): надёжную инвалидацию той же версией делает consumer событий outbox → Kafka (раздел ниже). Гонка «чтение miss → запись + инвалидация → `SET` старой версии» закрыта и между pod: условный `SET` версии N не пишет поверх tombstone N+1 (`set_skipped_stale`), а `SET`, успевший раньше, заменяется tombstone.
 - **Ограничение: кэш вместе с репликой PostgreSQL (`-pg-replica-dsn`).** Публичный miss читает реплику. Если она ещё не получила только что выполненные `PATCH` или `DELETE`, а `DEL` уже прошёл, в кэш попадёт старая версия, в том числе ещё не скрытая. Тогда задержка реплики в несколько миллисекунд растягивается до TTL. Сочетание кэша и реплики не проверялось: на kind-стенде реплики нет. Если оно нужно, на miss читайте карточку с primary или используйте короткий TTL.
 - **Fallback.** Ошибка или таймаут Redis — ответ из PostgreSQL (запрос успешен) и bypass-окно: чтения не ходят в Redis, затем один пробный запрос; `DEL` выполняется и в окне. Отмена запроса клиентом сбоем Redis не считается. Redis не входит в `/readyz`.
-- **Счётчики** (`cache-stats`): `hits`, `misses`, `bypass`, `errors`, `bypass_entered`, `sets`, `set_errors`, `set_skipped_invalidated`, `invalidations`, `invalidation_errors`, `hit_rate`, `pg_reads` (= misses + bypass).
-- **Тесты** `internal/service/cache_test.go`, `internal/transport/httpserver/xcache_test.go`: miss → hit без обращения к хранилищу, обновление и неуспешное обновление, скрытие (публичный 404, админский 200), админское чтение без кэша, fallback на закрытом порту и «молчащем» TCP-сервере (время ≤ таймаут + запас, bypass-окно), `X-Cache`. С реальным Redis: `docker run -d --rm -p 16379:6379 redis:7-alpine`, затем `CATALOG_TEST_REDIS_ADDR=127.0.0.1:16379 go test -count=1 ./internal/service/`.
+- **Счётчики** (`cache-stats`): `hits`, `misses`, `tombstone_misses`, `bypass`, `errors`, `decode_errors`, `bypass_entered`, `sets`, `set_errors`, `set_skipped_stale`, `invalidations`, `invalidations_noop`, `invalidation_errors`, `hit_rate`, `pg_reads` (= misses + bypass). До SIS #4/Kafka ключи были `catalog:v1:…` без версии, счётчик назывался `set_skipped_invalidated` — так записаны результаты `bench/results/sis4/redis/`.
+- **Тесты** `internal/cache/versioned_test.go` (правила условной записи, повтор и переупорядочивание инвалидаций, параллельные «pod», паритет Lua с Go на реальном Redis), `internal/service/cache_test.go`, `internal/transport/httpserver/xcache_test.go`: miss → hit без обращения к хранилищу, обновление и неуспешное обновление, скрытие (публичный 404, админский 200), админское чтение без кэша, fallback на закрытом порту и «молчащем» TCP-сервере (время ≤ таймаут + запас, bypass-окно), `X-Cache`. С реальным Redis: `docker run -d --rm -p 16379:6379 redis:7-alpine`, затем `CATALOG_TEST_REDIS_ADDR=127.0.0.1:16379 go test -count=1 ./internal/cache/ ./internal/service/`.
 
 На kind-стенде (`deploy/k8s/local/redis.yaml`: Redis 7, без персистентности, `maxmemory 128mb allkeys-lru`; базовый `deploy/k8s/deployment.yaml` Redis не требует, кэш включается `kubectl set env deployment/catalog-api CATALOG_REDIS_ADDR=redis:6379 CATALOG_CACHE_TTL=60s`, выключается `CATALOG_REDIS_ADDR-`):
 
@@ -370,6 +372,22 @@ make sis4-redis-compare  # bench/results/sis4/redis/compare.md: p50/p95/p99 get,
 ```
 
 Серии идут через `bench/sis4/run-baseline.sh` с `CACHE=on|off` (перед каждым повтором — свежая `catalog`, рестарт PostgreSQL и `FLUSHALL` Redis; `INFO` Redis до/после и CPU pod Redis в `cpu.csv`). loadgen считает `X-Cache` ответов get (`cache_hits`, `cache_misses`, `cache_bypass`, `cache_hit_rate` в `summary.json`/`summary.csv`); `-hot-ids N -hot-percent P -hot-seed S` — N фиксированных активных id из `[max_id/4, 3·max_id/4]`, которые не задевают записи loadgen. В конце серий Deployment возвращается к 2 репликам без Redis env. Итоги — [bench/results/sis4/redis/REPORT.md](bench/results/sis4/redis/REPORT.md).
+
+## Kafka: outbox событий и инвалидация кэша
+
+Изменение товара (`POST`, `PATCH`, `DELETE` — все пути записи `internal/store/postgres`) в **той же транзакции** пишет строку в `product_outbox` (`internal/store/postgres/outbox.sql`, применяет `cmd/migrate`, идемпотентно): `product_id`, `version` (новая версия товара — монотонна), `event_type` (`product.created|updated|hidden`), `payload`. Неуспешная запись (412, 404, ошибка FK) и идемпотентный повтор события не дают. Откат миграции: остановить API новой версии, затем `DROP TABLE product_outbox`.
+
+- **Relay** (`cmd/catalog-events relay`, Deployment `outbox-relay`, `deploy/k8s/events/`): транзакция `SELECT … WHERE published_at IS NULL ORDER BY id LIMIT 200 FOR UPDATE SKIP LOCKED` → публикация в топик `catalog.product-events` (ключ — id товара, идемпотентный producer, `acks=all`) → `published_at = now()` → `COMMIT`. Ошибка Kafka — `ROLLBACK` (строки остаются, `attempts`/`last_error` отмечаются), пауза 200 мс … 5 с с джиттером. At-least-once: сбой между публикацией и `COMMIT` даёт дубликат. Опубликованные строки старше `-retention` (24 ч) удаляются пачками.
+- **Consumer** (`cmd/catalog-events consume`, Deployment `cache-invalidator`, группа `catalog-cache-invalidator`): порция записей сводится к максимальной версии по товару, для каждого — tombstone этой версии в Redis (см. выше; `product.created` не инвалидирует). Offset коммитится **только после** успешной обработки порции; при недоступном Redis порция повторяется до успеха (lag растёт). Дубликаты и переупорядочивание безопасны: инвалидация монотонна по версии. TTL tombstone = TTL карточки у API.
+- **Стенд:** `deploy/k8s/local/kafka.yaml` — Apache Kafka 4.3.1, KRaft, один узел (broker+controller), RF 1, heap 512 МБ, PVC 2 ГБ (данные и offset группы переживают scale 0 → 1), автосоздание топиков выключено.
+
+```sh
+make sis4-kafka-up         # образы (+ /catalog-events), migrate, Redis, Kafka, топик (3 партиции), relay и consumer — идемпотентно
+make sis4-kafka-race       # гонка GET/инвалидация на 2 pod → bench/results/sis4/kafka/race/ (FILL_DELAY=0s и 200ms)
+make sis4-kafka-faults     # отказ Kafka и Redis под нагрузкой → bench/results/sis4/kafka/faults/{kafka,redis}/ (≈16 мин; по отдельности sis4-kafka-fault-kafka / -redis)
+```
+
+Тесты: `internal/events` (свёртка батча, повтор/переупорядочивание, коммит только после обработки, отмена без коммита; с `CATALOG_TEST_PG_DSN` — запись outbox в транзакции изменения, relay при недоступной Kafka, два relay без дублей, очистка). Итоги — [bench/results/sis4/kafka/REPORT.md](bench/results/sis4/kafka/REPORT.md). HPA — следующий этап.
 
 ---
 
@@ -395,6 +413,7 @@ make sis4-redis-compare  # bench/results/sis4/redis/compare.md: p50/p95/p99 get,
 | `cmd/bench` | сравнение REST и gRPC (SIS #2) |
 | `cmd/migrate`, `cmd/seed`, `cmd/loadgen`, `cmd/outboxbench` | миграции, наполнение, нагрузка и замер outbox (SIS #3) |
 | `compose*.yaml`, `bench/sis3/` | стенды и скрипты замеров |
-| `internal/cache` | опциональный Redis cache-aside публичных карточек (SIS #4) |
+| `internal/cache` | опциональный Redis cache-aside публичных карточек, версионированные значения и tombstone (SIS #4) |
+| `internal/events`, `cmd/catalog-events` | outbox → Kafka (relay), consumer инвалидации кэша, lag, проверка гонки (SIS #4) |
 | `deploy/k8s/`, `Dockerfile`, `bench/sis4/` | манифесты Kubernetes, образ, проверка двух экземпляров, kind-стенд (`deploy/k8s/local/`), базовый замер и замеры с Redis (SIS #4) |
 | `bench/results/` | отчёты и сырые результаты |
